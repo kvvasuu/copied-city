@@ -1,7 +1,8 @@
 import { createActions, type Entity } from "koota";
 import { Vector3, type Vector3Like } from "three";
-import { findGround } from "../components/collision/colliders";
-import { CameraShot, Interactable, Position } from "../ecs/traits";
+import { findGround } from "../collision/colliders";
+import { Position } from "../ecs/traits";
+import { CameraShot, Interactable } from "../interaction/traits";
 import { Time } from "../time/traits";
 import { Training } from "../training/traits";
 import { DROP_LIFETIME, DROP_TIME, UPGRADE_HEIGHT, UPGRADE_TIME } from "./config";

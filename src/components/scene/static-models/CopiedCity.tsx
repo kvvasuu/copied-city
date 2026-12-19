@@ -3,8 +3,9 @@ import { useGLTF } from "@react-three/drei";
 import { createRef, type JSX } from "react";
 import { Mesh, MeshStandardMaterial } from "three";
 import type { GLTF } from "three/examples/jsm/Addons.js";
+import { TOWER_POSITION } from "../../../tower/config";
 import StaticCollider from "../../collision/StaticCollider";
-import TowerNode, { TOWER_POSITION } from "./TowerNode";
+import TowerNode from "./TowerNode";
 import useBakedGLTF from "./useBakedGLTF";
 
 type GLTFResult = GLTF & {

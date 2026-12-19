@@ -4,17 +4,19 @@ import { lerp } from "math";
 import { easing } from "math/time";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
-import { Hologram, IsTower } from "../../combat/traits";
-import { IsLocked, Position } from "../../ecs/traits";
-import { useCameraStore } from "../../stores/cameraStore";
+import { findContact, findGround } from "../../collision/colliders";
+import { Position } from "../../ecs/traits";
+import { characterStatus } from "../../player/characterStatus";
 import { EXHAUSTED_JUMP_SPEED, EXHAUSTED_SPEED } from "../../player/config";
 import { isExhausted } from "../../player/values";
+import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
+import { IsLocked } from "../../targeting/traits";
+import { Hologram } from "../../tower/traits";
+import { getTower } from "../../tower/values";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
-import { findContact, findGround } from "../collision/colliders";
 import { FIELD_X } from "../scene/static-models/ForceField";
-import { characterStatus } from "./characterStatus";
 
 const CAPSULE_RADIUS = 0.34;
 const CAPSULE_HALF_LENGTH = 0.3;
@@ -208,7 +210,7 @@ export default function CharacterController({ children }: { children: ReactNode 
       }
 
       // No way back from the tower once it's defended
-      if (position.x > FIELD_X - CAPSULE_RADIUS && world.queryFirst(IsTower, Hologram)) {
+      if (position.x > FIELD_X - CAPSULE_RADIUS && getTower(world).has(Hologram)) {
         position.x = FIELD_X - CAPSULE_RADIUS;
         linvel.x = Math.min(linvel.x, 0);
       }

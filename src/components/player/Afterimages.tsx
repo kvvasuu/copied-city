@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Skeleton, SkinnedMesh } from "three";
 import { interleavedGradientNoise, positionView, screenCoordinate, smoothstep, uniform } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
+import { characterStatus } from "../../player/characterStatus";
 import { useStatusStore } from "../../stores/statusStore";
-import { characterStatus } from "./characterStatus";
 
 const COUNT = 4;
 /** In seconds. */

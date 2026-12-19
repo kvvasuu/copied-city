@@ -1,7 +1,7 @@
 import { impulseField, ImpulseShapes } from "@pmndrs/klipp";
 import { vec3 } from "math";
 import { gameTime } from "../../gameClock";
-import { characterStatus } from "../player/characterStatus";
+import { characterStatus } from "../../player/characterStatus";
 import useImpact from "../player/useImpact";
 
 /** How far the hardest impact pushes the camera, in meters. */

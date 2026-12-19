@@ -24,7 +24,7 @@ import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
 import { DROP_FADE_TIME, DROP_TIME } from "../../../items/config";
 import { Expires, PickedUp } from "../../../items/traits";
-import { characterStatus } from "../../player/characterStatus";
+import { characterStatus } from "../../../player/characterStatus";
 import { createEventProgress, NEVER } from "./eventProgress";
 
 /** Of the whole item. The sizes below are in meters before it. */

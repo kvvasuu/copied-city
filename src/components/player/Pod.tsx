@@ -8,7 +8,7 @@ import { bool, cameraPosition, interleavedGradientNoise, screenCoordinate, smoot
 import { MeshStandardNodeMaterial } from "three/webgpu";
 import { useStatusStore } from "../../stores/statusStore";
 import Afterimages from "./Afterimages";
-import { characterStatus } from "./characterStatus";
+import { characterStatus } from "../../player/characterStatus";
 import Manual from "./Manual";
 import usePodMotion from "./usePodMotion";
 

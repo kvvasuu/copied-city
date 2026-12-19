@@ -1,7 +1,7 @@
 import type { Entity } from "koota";
 import { useTag } from "koota/react";
 import type { Vector3Tuple } from "three";
-import { IsFocused } from "../../ecs/traits";
+import { IsFocused } from "../../interaction/traits";
 import Billboard from "../world-ui/Billboard";
 import Box from "../world-ui/Box";
 import Fade from "../world-ui/Fade";

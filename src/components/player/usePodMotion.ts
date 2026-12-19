@@ -12,10 +12,10 @@ import {
   type Object3D,
 } from "three";
 import { gameTime } from "../../gameClock";
+import { characterStatus } from "../../player/characterStatus";
 import { isExhausted } from "../../player/values";
 import { useStatusStore } from "../../stores/statusStore";
 import { world } from "../../world";
-import { characterStatus } from "./characterStatus";
 import useImpact from "./useImpact";
 
 /** Forward tilt at full speed, in radians. */

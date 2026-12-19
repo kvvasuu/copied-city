@@ -1,13 +1,13 @@
 import { createActions } from "koota";
 import { combatActions } from "../combat/actions";
-import { IsTower } from "../combat/traits";
-import { kickUpDust } from "../components/player/dust";
 import { Position } from "../ecs/traits";
+import { kickUpDust } from "../effects/dust";
 import { playerActions } from "../player/actions";
 import { useCameraStore } from "../stores/cameraStore";
 import { saveResult } from "../stores/recordStore";
 import { useStatusStore } from "../stores/statusStore";
 import { Time } from "../time/traits";
+import { getTower } from "../tower/values";
 import { LAST_WAVE } from "./config";
 import { Victory } from "./traits";
 
@@ -26,7 +26,7 @@ export const victoryActions = createActions((world) => ({
   /** All of it bursts out. */
   flare: () => {
     world.set(Victory, { ...world.get(Victory)!, stage: "saved" });
-    const tower = world.queryFirst(IsTower)!.get(Position)!;
+    const tower = getTower(world).get(Position)!;
     const { x, z } = tower;
     combatActions(world).shake(tower, 3, 1);
     kickUpDust({ x, y: 0.3, z }, { x, y: 1, z }, 7, 2);

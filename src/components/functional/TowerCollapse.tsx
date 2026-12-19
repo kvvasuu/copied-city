@@ -2,8 +2,8 @@ import { BlendHints } from "@pmndrs/klipp";
 import { Aim, Body, Extension, Noise, VirtualCamera } from "@pmndrs/klipp/react";
 import type { Vector3Tuple } from "three";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { TOWER_POSITION } from "../../tower/config";
 import { NEVER } from "../scene/interactive/eventProgress";
-import { TOWER_POSITION } from "../scene/static-models/TowerNode";
 import useTowerLostAt from "../scene/static-models/useTowerLostAt";
 
 const [x, , z] = TOWER_POSITION;

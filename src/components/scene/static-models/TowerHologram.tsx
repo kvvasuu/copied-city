@@ -17,13 +17,14 @@ import {
   vec3,
 } from "three/tsl";
 import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
-import { Hologram, IsTower, LastHit } from "../../../combat/traits";
+import { LastHit } from "../../../combat/traits";
 import { gameTime } from "../../../gameClock";
+import { Hologram, IsTower } from "../../../tower/traits";
 import { CHARGE_TIME, FLARE_TIME } from "../../../victory/config";
 import { Victory } from "../../../victory/traits";
 import { world } from "../../../world";
-import { createEventProgress, createEventTime, NEVER, progressSince, towerPulse } from "../interactive/eventProgress";
 import { RED } from "../../world-ui/theme";
+import { createEventProgress, createEventTime, NEVER, progressSince, towerPulse } from "../interactive/eventProgress";
 import useTowerLostAt from "./useTowerLostAt";
 
 /** In meters. */

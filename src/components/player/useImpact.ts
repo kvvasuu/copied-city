@@ -2,8 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { clamp, vec3, type Vec3 } from "math";
 import { easing } from "math/time";
 import { useState } from "react";
+import { characterStatus } from "../../player/characterStatus";
 import { useStatusStore } from "../../stores/statusStore";
-import { characterStatus } from "./characterStatus";
 
 /**
  * Speed lost in one physics step that counts as an impact, in m/s. Walking changes it by 0.6 at most, stepping off a

@@ -1,7 +1,7 @@
 import { useQueryFirst } from "koota/react";
-import { IsLocked } from "../../ecs/traits";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
+import { IsLocked } from "../../targeting/traits";
 import Billboard from "../world-ui/Billboard";
 import Crosshair from "../world-ui/Crosshair";
 import Fade from "../world-ui/Fade";

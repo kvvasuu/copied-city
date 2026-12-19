@@ -1,0 +1,86 @@
+import { createQuery, Not, system } from "koota";
+import { random } from "math/random";
+import { Destroyed, DropChance } from "../combat/traits";
+import { Position } from "../ecs/traits";
+import { enemyActions } from "../enemies/actions";
+import { DRONE, HEAVY } from "../enemies/config";
+import { IsEnemy } from "../enemies/traits";
+import { itemActions } from "../items/actions";
+import { Time } from "../time/traits";
+import { towerActions } from "../tower/actions";
+import { isTowerLost } from "../tower/values";
+import { victoryActions } from "../victory/actions";
+import { LAST_WAVE } from "../victory/config";
+import { Victory } from "../victory/traits";
+import { drawPause, HEAVY_TURN, MIN_TURN } from "./config";
+import { drawFormation } from "./formations";
+import { avoidHeavies, findPlace, findStart, isHidden, isNear } from "./places";
+import { Wave } from "./traits";
+
+const alive = createQuery(IsEnemy, Not(Destroyed));
+
+/** Whether one of the `count` still to come is in the next of the `groups`. By chance, but all until the last one. */
+const isNext = (count: number, groups: number) => Math.random() * groups < count;
+
+/** Lets the enemies of the wave come, one after the other. */
+export const spawnEnemies = system((world) => {
+  const { elapsed } = world.get(Time)!;
+  const wave = world.get(Wave)!;
+  if (elapsed < wave.nextSpawn || isTowerLost(world)) return;
+
+  const { count, interval, spread, place } = wave.formation;
+
+  if (wave.left === 0) {
+    const side = Math.random() * 2 * Math.PI;
+    // Tries another one in the next frame. Wide groups have to come from the side of the player, also twice in a row
+    if (isHidden(side, spread) || (spread < MIN_TURN && isNear(side, wave.side, MIN_TURN))) return;
+    wave.side = side;
+    wave.turn = random.sign(Math.random);
+    wave.left = count;
+
+    if (isNext(wave.heavies, wave.groups)) {
+      wave.heavies--;
+      const heavySide = avoidHeavies(world, side + random.sign(Math.random) * HEAVY_TURN);
+      enemyActions(world).spawnHeavy(findPlace(heavySide, HEAVY), heavySide + Math.PI);
+    }
+    if (isNext(wave.drones, wave.groups)) {
+      wave.drones--;
+      enemyActions(world).spawnDrone(findPlace(side, DRONE));
+    }
+    wave.groups--;
+  }
+
+  const side = avoidHeavies(world, wave.side + wave.turn * spread * place(count - wave.left, count));
+  const start = findStart(side);
+  // None where the way is blocked
+  if (start) enemyActions(world).spawnRunner(start, side + Math.PI);
+
+  wave.left--;
+  if (wave.left > 0) {
+    wave.nextSpawn = elapsed + interval;
+    return;
+  }
+  wave.formation = drawFormation(wave.number, wave.formation);
+  wave.nextSpawn = wave.groups > 0 ? elapsed + drawPause(wave.number) : Infinity;
+});
+
+/**
+ * The last enemy of a wave leaves an upgrade and no drop. The tower recovers then, also from shots still in the air.
+ * The next wave waits until the player has taken the upgrade. After the last wave the player has won, and it only comes
+ * if they go on.
+ */
+export const endWave = system((world) => {
+  const { number, nextSpawn, end } = world.get(Wave)!;
+  if (number === 0 || nextSpawn < Infinity || isTowerLost(world)) return;
+
+  const enemy = world.queryFirst(alive);
+  if (!enemy) {
+    towerActions(world).restore();
+    const { stage } = world.get(Victory)!;
+    if (number !== LAST_WAVE || stage === "over") itemActions(world).showUpgrade(end);
+    else if (!stage) victoryActions(world).win();
+    return;
+  }
+  end.copy(enemy.get(Position)!);
+  if (enemy.has(DropChance) && world.query(alive).length === 1) enemy.remove(DropChance);
+});

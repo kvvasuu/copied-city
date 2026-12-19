@@ -2,19 +2,21 @@ import { createActions, Not } from "koota";
 import { lerp, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
-import { Destroyed, IsTower, Shards } from "../combat/traits";
-import { characterStatus } from "../components/player/characterStatus";
-import { kickUpDust } from "../components/player/dust";
+import { Destroyed, Shards } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
-import { IsEnemy, Wave } from "../enemies/traits";
+import { kickUpDust } from "../effects/dust";
+import { IsEnemy } from "../enemies/traits";
 import { playerActions } from "../player/actions";
+import { characterStatus } from "../player/characterStatus";
 import { saveResult } from "../stores/recordStore";
+import { getTower } from "../tower/values";
+import { Wave } from "../waves/traits";
 import { BLASTS, SWEEP_SPEED, THROW_LIFT, THROW_RADIUS, THROW_SPEED } from "./config";
 
 const away = new Vector3();
 
 export const defeatActions = createActions((world) => {
-  const getTower = () => world.queryFirst(IsTower)!.get(Position)!;
+  const getPosition = () => getTower(world).get(Position)!;
 
   /** A blast like the one of an enemy, `height` above something. Doesn't touch the player. */
   const blast = ({ x, z }: Vector3, height: number, radius: number) => {
@@ -39,7 +41,7 @@ export const defeatActions = createActions((world) => {
 
     /** One of the blasts on the tower, each higher than the last. */
     blastTower: (index: number) => {
-      const tower = getTower();
+      const tower = getPosition();
       const part = index / (BLASTS - 1);
       const side = Math.random() * 2 * Math.PI;
       // The tower gets thinner to the top
@@ -51,7 +53,7 @@ export const defeatActions = createActions((world) => {
 
     /** The tower falls apart, and takes the enemies with it. */
     collapse: () => {
-      const tower = getTower();
+      const tower = getPosition();
       blast(tower, 2, 1.3);
       blast(tower, 5.5, 0.8);
       raiseDust(tower, [0, 0.3, 0], 6, 2.6);
@@ -69,7 +71,7 @@ export const defeatActions = createActions((world) => {
 
     /** What fell hits the ground. */
     land: () => {
-      const tower = getTower();
+      const tower = getPosition();
       raiseDust(tower, [2.5, 0.2, 1.5], 3.5, 2);
       raiseDust(tower, [-2, 0.2, -2.5], 3.5, 2);
       combatActions(world).shake(tower, 1.5, 0.8);

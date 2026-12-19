@@ -1,16 +1,16 @@
+import { BlendHints } from "@pmndrs/klipp";
 import { Aim, Body, Extension, useWhileOnScreen, VirtualCamera } from "@pmndrs/klipp/react";
 import { useFrame } from "@react-three/fiber";
 import { useState } from "react";
-import { combatActions } from "../../combat/actions";
-import { enemyActions } from "../../enemies/actions";
 import { afterSeconds } from "../../gameClock";
+import { characterStatus } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
+import { towerActions } from "../../tower/actions";
+import { TOWER_POSITION } from "../../tower/config";
+import { waveActions } from "../../waves/actions";
 import { world } from "../../world";
-import { characterStatus } from "../player/characterStatus";
-import { TOWER_POSITION } from "../scene/static-models/TowerNode";
-import { BlendHints } from "@pmndrs/klipp";
 
 /** How close to the tower the player has to come, in meters. */
 const TRIGGER_DISTANCE = 22;
@@ -23,7 +23,7 @@ const [towerX, , towerZ] = TOWER_POSITION;
 /** Turns the hologram on in front of the camera. `onEnd` isn't called if the player goes back to the menu before. */
 function Reveal({ onEnd }: { onEnd: () => void }) {
   useWhileOnScreen(() => {
-    combatActions(world).showHologram();
+    towerActions(world).showHologram();
     return afterSeconds(SHOW_TIME, onEnd);
   });
   return null;
@@ -56,7 +56,7 @@ export default function TowerIntro() {
     setStage("done");
     useCameraStore.setState({ cinematicMode: false, towerShot: false });
     useRecordStore.setState({ towerReached: true });
-    enemyActions(world).startWave();
+    waveActions(world).start();
   };
 
   return (

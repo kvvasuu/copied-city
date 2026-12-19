@@ -1,7 +1,8 @@
 import { createQuery, R, Self, type Entity, type World } from "koota";
 import { Sphere, Vector3, type Ray, type Vector3Like } from "three";
-import { Lockable, Position } from "../ecs/traits";
-import { Hittable } from "./traits";
+import { Hittable } from "../combat/traits";
+import { Position } from "../ecs/traits";
+import { Lockable } from "../targeting/traits";
 
 const hittables = createQuery(R(Position, Lockable, Hittable), Self);
 

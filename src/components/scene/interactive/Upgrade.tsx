@@ -18,8 +18,9 @@ import {
   vec3,
 } from "three/tsl";
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
-import { IsFocused, Position } from "../../../ecs/traits";
+import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
+import { IsFocused } from "../../../interaction/traits";
 import { UPGRADE_HEIGHT, UPGRADE_TIME } from "../../../items/config";
 import { IsHidden, PickedUp } from "../../../items/traits";
 import { useStatusStore } from "../../../stores/statusStore";

@@ -1,11 +1,11 @@
 import { useTrait } from "koota/react";
 import { useEffect, useState } from "react";
 import { positionGeometry, uniform, vec2 } from "three/tsl";
-import { BREAK_TIME } from "../../enemies/config";
-import { Wave } from "../../enemies/traits";
 import { afterSeconds, gameTime } from "../../gameClock";
 import { useStatusStore } from "../../stores/statusStore";
 import { LAST_WAVE } from "../../victory/config";
+import { BREAK_TIME } from "../../waves/config";
+import { Wave } from "../../waves/traits";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
 import Shape from "../world-ui/Shape";

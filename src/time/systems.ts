@@ -1,6 +1,6 @@
-import type { World } from "koota";
+import { system } from "koota";
 import { Time } from "./traits";
 
-export function updateTime(world: World, elapsed: number) {
+export const updateTime = system((world, elapsed: number) => {
   world.set(Time, { delta: elapsed - world.get(Time)!.elapsed, elapsed });
-}
+});

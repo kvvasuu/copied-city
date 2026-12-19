@@ -1,13 +1,14 @@
 import type { Obstacles } from "@pmndrs/klipp";
-import type { Entity } from "koota";
+import { createQuery, system, type Entity, type World } from "koota";
 import { degreesToRadians, vec2, vec3 } from "math";
 import { Vector3, type Camera } from "three";
-import { moveTag } from "../../ecs/moveTag";
-import { IsLockCandidate, IsLocked, Lockable, Position } from "../../ecs/traits";
-import { useCameraStore } from "../../stores/cameraStore";
-import { useStatusStore } from "../../stores/statusStore";
-import { world } from "../../world";
+import { moveTag } from "../ecs/moveTag";
+import { Position } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
+import { useCameraStore } from "../stores/cameraStore";
+import { useStatusStore } from "../stores/statusStore";
+import { targetingActions } from "./actions";
+import { IsLockCandidate, IsLocked, Lockable } from "./traits";
 
 /** Distances from the player, in meters. The lock lets go right next to the target, where its direction jumps around. */
 const MIN_DISTANCE = 0.8;
@@ -15,6 +16,8 @@ const LOCK_DISTANCE = 25;
 const RELEASE_DISTANCE = 30;
 /** How far from the middle of the screen a target can be. */
 const MIN_ALIGNMENT = Math.cos(degreesToRadians(40));
+
+const lockables = createQuery(Lockable, Position);
 
 const direction = new Vector3();
 const ahead = vec3.create();
@@ -30,13 +33,13 @@ function isWithin(entity: Entity, maxDistance: number) {
 }
 
 /** The target in reach and in sight that is the nearest to the middle of the screen. */
-function findCandidate(camera: Camera, obstacles: Obstacles | null) {
+function findCandidate(world: World, camera: Camera, obstacles: Obstacles | null) {
   let best: Entity | undefined;
   let bestAlignment = MIN_ALIGNMENT;
 
   camera.position.toArray(from);
   camera.getWorldDirection(direction).toArray(ahead);
-  for (const entity of world.query(Lockable, Position)) {
+  for (const entity of world.query(lockables)) {
     if (!isWithin(entity, LOCK_DISTANCE)) continue;
 
     const { x, y, z } = entity.get(Position)!;
@@ -51,27 +54,16 @@ function findCandidate(camera: Camera, obstacles: Obstacles | null) {
 }
 
 /** Lets go of the locked target once it's out of reach, otherwise returns it. */
-export function updateLocked() {
+export const updateLocked = system((world) => {
   const locked = world.queryFirst(IsLocked);
   if (!locked || isWithin(locked, RELEASE_DISTANCE)) return locked;
-  locked.remove(IsLocked);
-}
+  targetingActions(world).release();
+});
 
 /** Moves `IsLockCandidate` to the target `Q` would lock on. */
-export function updateCandidate(camera: Camera, obstacles: Obstacles | null) {
+export const updateCandidate = system((world, camera: Camera, obstacles: Obstacles | null) => {
   const { cinematicMode, view } = useCameraStore.getState();
   const canLock =
     !world.queryFirst(IsLocked) && view === "follow" && !cinematicMode && useStatusStore.getState().controlsEnabled;
-  moveTag(IsLockCandidate, canLock ? findCandidate(camera, obstacles) : undefined);
-}
-
-export function toggleLock() {
-  const locked = world.queryFirst(IsLocked);
-  const candidate = world.queryFirst(IsLockCandidate);
-  if (locked) locked.remove(IsLocked);
-  else if (candidate) {
-    candidate.remove(IsLockCandidate);
-    candidate.add(IsLocked);
-    useCameraStore.setState({ zoomed: false });
-  }
-}
+  moveTag(world, IsLockCandidate, canLock ? findCandidate(world, camera, obstacles) : undefined);
+});

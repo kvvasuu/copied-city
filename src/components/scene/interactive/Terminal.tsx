@@ -6,13 +6,14 @@ import { useRef, useState } from "react";
 import { BoxGeometry, type Mesh } from "three";
 import { color, floor, fract, hash, max, normalGeometry, step, uv } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
-import { Interactable, Position } from "../../../ecs/traits";
+import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
+import { Interactable } from "../../../interaction/traits";
+import { STARTS } from "../../../player/characterStatus";
+import { blockShots } from "../../../shooting/obstacles";
 import { IsTerminal } from "../../../training/traits";
 import StaticCollider from "../../collision/StaticCollider";
 import InteractionHint from "../../interaction/InteractionHint";
-import { STARTS } from "../../player/characterStatus";
-import { blockShots } from "../../shooting/shooting";
 import { CREAM } from "../../world-ui/theme";
 
 /** In meters. */

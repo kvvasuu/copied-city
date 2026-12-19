@@ -1,9 +1,10 @@
 import type { OrbitFollowBodyThree, PanTiltAimThree } from "@pmndrs/klipp/three";
 import { useThree } from "@react-three/fiber";
 import { useEffect, type RefObject } from "react";
-import { IsLocked } from "../../ecs/traits";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
+import { targetingActions } from "../../targeting/actions";
+import { IsLocked } from "../../targeting/traits";
 import { world } from "../../world";
 import useKeyPress from "./useKeyPress";
 
@@ -23,7 +24,7 @@ export default function CameraInput({ orbitRef, panTiltRef }: CameraInputProps) 
     // The next camera starts facing where the player looks now. Damped, as it can still be blending out.
     const next = view === "firstPerson" ? panTiltRef.current : orbitRef.current;
     next?.setFromRotation(camera.quaternion, { damping: 0.1 });
-    world.queryFirst(IsLocked)?.remove(IsLocked);
+    targetingActions(world).release();
     useCameraStore.setState({ view });
   });
 

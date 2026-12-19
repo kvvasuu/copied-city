@@ -12,12 +12,10 @@ import {
 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { gameTime } from "../../gameClock";
+import type { Shots } from "../../shooting/shots";
 
 interface ShotConfig {
-  /** Where each shot starts, and when, in seconds of the game. */
-  starts: InstancedBufferAttribute;
-  /** The direction of each shot, and how far it gets. */
-  ways: InstancedBufferAttribute;
+  shots: Shots;
   /** How big each shot is, as a multiple of the sizes below. */
   sizes?: InstancedBufferAttribute;
   /** In meters per second. */
@@ -37,9 +35,9 @@ interface ShotConfig {
 
 /** Flies each shot from its start along its way, all in the shader. For balls with a radius of 1. */
 export default function createShotMaterial(config: ShotConfig) {
-  const { speed, muzzleDistance } = config;
-  const start = instancedDynamicBufferAttribute<"vec4">(config.starts, "vec4");
-  const way = instancedDynamicBufferAttribute<"vec4">(config.ways, "vec4");
+  const { shots, speed, muzzleDistance } = config;
+  const start = instancedDynamicBufferAttribute<"vec4">(shots.starts, "vec4");
+  const way = instancedDynamicBufferAttribute<"vec4">(shots.ways, "vec4");
   const scale = config.sizes ? instancedDynamicBufferAttribute<"float">(config.sizes, "float") : float(1);
   const travelled = gameTime.sub(start.w).mul(speed);
   // 0 in the air, then up to 1 after the hit

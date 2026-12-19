@@ -3,12 +3,6 @@ import { Vector3 } from "three";
 
 export const Health = trait({ value: 100, max: 100 });
 
-/** What the player defends. */
-export const IsTower = trait();
-
-/** The light around the tower, and since when it's on, in seconds of the game. */
-export const Hologram = trait({ shownAt: 0 });
-
 /** A ball around the middle of its `Lockable` that shots hit. */
 export const Hittable = trait(() => ({
   radius: 0.5,

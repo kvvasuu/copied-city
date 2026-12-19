@@ -2,12 +2,17 @@ import { createActions, type Entity } from "koota";
 import { vec3, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
-import { DropChance, IsTower, Shards, Sway } from "../combat/traits";
-import { kickUpDust } from "../components/player/dust";
+import { DropChance, Shards, Sway } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
+import { kickUpDust } from "../effects/dust";
+import { addShot, clearShots } from "../shooting/shots";
 import { Time } from "../time/traits";
+import { towerActions } from "../tower/actions";
+import { TOWER_POSITION } from "../tower/config";
+import { getTower } from "../tower/values";
+import { getDropChance } from "../waves/config";
+import { Wave } from "../waves/traits";
 import {
-  BREAK_TIME,
   DRONE,
   DRONE_SWAY,
   FALL_SPEED,
@@ -16,15 +21,10 @@ import {
   RUNNER,
   RUNNER_DAMAGE,
   RUNNER_SPEED,
-  getDrones,
-  getDropChance,
-  getGroups,
-  getHeavies,
   type EnemyConfig,
 } from "./config";
-import { clearEnemyShots, fireEnemyShot } from "./enemyShots";
-import { drawFormation } from "./formations";
-import { IsDrone, IsEnemy, IsHeavy, IsRunner, Landing, Shooter, Wave } from "./traits";
+import { damages, enemyShots, sizes } from "./shots";
+import { IsDrone, IsEnemy, IsHeavy, IsRunner, Landing, Shooter } from "./traits";
 
 /** Of something with a weight of 1, in meters. */
 const DUST_SIZE = 1.6;
@@ -32,8 +32,10 @@ const DUST_SIZE = 1.6;
 const SHIELD_RADIUS = 2.7;
 const SHIELD_HEIGHT = 2.4;
 
+const [towerX, , towerZ] = TOWER_POSITION;
 const from = vec3.create();
 const to = vec3.create();
+const direction = vec3.create();
 
 export const enemyActions = createActions((world) => {
   /** Lets an enemy come from the sky to `position` on the ground. `heading` is the way to the tower from there. */
@@ -48,48 +50,7 @@ export const enemyActions = createActions((world) => {
     return enemy;
   };
 
-  /** Lets the next wave come after a break. */
-  const startWave = () => {
-    const wave = world.get(Wave)!;
-    const number = wave.number + 1;
-    const startsAt = world.get(Time)!.elapsed + BREAK_TIME;
-    // Not in place, so that the title of the wave notices it
-    world.set(Wave, {
-      ...wave,
-      number,
-      groups: getGroups(number),
-      drones: getDrones(number),
-      heavies: getHeavies(number),
-      formation: drawFormation(number),
-      nextSpawn: startsAt,
-      startsAt,
-      left: 0,
-    });
-  };
-
-  const clear = () => {
-    world.query(IsEnemy).destroyAll();
-    clearEnemyShots();
-  };
-
   return {
-    startWave,
-
-    /** Takes every enemy away, and no new ones come. */
-    reset: () => {
-      clear();
-      const wave = world.get(Wave)!;
-      const nothing = { number: 0, groups: 0, drones: 0, heavies: 0, left: 0 };
-      world.set(Wave, { ...wave, ...nothing, nextSpawn: Infinity, startsAt: Infinity });
-    },
-
-    /** Goes to the next wave without the rest of this one. Only for debugging. */
-    skipWave: () => {
-      if (world.get(Wave)!.number === 0) return;
-      clear();
-      startWave();
-    },
-
     spawnRunner: (position: Vec3, heading: number) => {
       const runner = spawn(RUNNER, position, heading);
       runner.add(IsRunner);
@@ -104,6 +65,12 @@ export const enemyActions = createActions((world) => {
 
     spawnDrone: (position: Vec3) => {
       spawn(DRONE, position).add(IsDrone, Shooter(DRONE));
+    },
+
+    /** Takes every enemy away, and what they have shot. */
+    clear: () => {
+      world.query(IsEnemy).destroyAll();
+      clearShots(enemyShots);
     },
 
     /** Something hits the ground. */
@@ -125,7 +92,7 @@ export const enemyActions = createActions((world) => {
 
     hitTower: (runner: Entity) => {
       combatActions(world).explode(runner);
-      combatActions(world).damageTower(RUNNER_DAMAGE);
+      towerActions(world).damage(RUNNER_DAMAGE);
     },
 
     /** Lets a shooter that has landed start to shoot. Drones also fly from side to side. */
@@ -136,31 +103,35 @@ export const enemyActions = createActions((world) => {
       if (!shooter.has(IsDrone)) return;
 
       const middle = shooter.get(Position)!.clone();
-      const { x, z } = world.queryFirst(IsTower)!.get(Position)!;
-      const way = new Vector3(middle.z - z, 0, x - middle.x).setLength(DRONE_SWAY);
+      const way = new Vector3(middle.z - towerZ, 0, towerX - middle.x).setLength(DRONE_SWAY);
       shooter.add(Sway({ middle, way, since: elapsed }));
     },
 
     /** Shoots from a shooter at the light around the tower. */
     fire: (shooter: Entity) => {
       const { elapsed } = world.get(Time)!;
-      const tower = world.queryFirst(IsTower)!.get(Position)!;
+      const { interval, shotDamage, shotSize } = shooter.get(Shooter)!;
       const shards = shooter.get(Shards)!;
-      const config = shooter.get(Shooter)!;
-      shards.firesAt = elapsed + config.interval;
+      shards.firesAt = elapsed + interval;
+
       shooter.get(Position)!.toArray(from);
-      vec3.set(to, from[0] - tower.x, 0, from[2] - tower.z);
+      vec3.set(to, from[0] - towerX, 0, from[2] - towerZ);
       vec3.scale(to, vec3.normalize(to, to), SHIELD_RADIUS);
-      vec3.set(to, to[0] + tower.x, SHIELD_HEIGHT, to[2] + tower.z);
+      vec3.set(to, to[0] + towerX, SHIELD_HEIGHT, to[2] + towerZ);
       from[1] += shards.height;
-      fireEnemyShot(from, to, elapsed, config);
+
+      vec3.normalize(direction, vec3.subtract(direction, to, from));
+      const shot = addShot(enemyShots, from, direction, vec3.distance(from, to), elapsed);
+      damages[shot] = shotDamage;
+      sizes.setX(shot, shotSize);
+      sizes.needsUpdate = true;
     },
 
     /** A shot of an enemy gets to the tower. */
     landShot: (damage: number) => {
       // As hard as a runner that takes as much
-      combatActions(world).shake(world.queryFirst(IsTower)!.get(Position)!, damage / RUNNER_DAMAGE);
-      combatActions(world).damageTower(damage);
+      combatActions(world).shake(getTower(world).get(Position)!, damage / RUNNER_DAMAGE);
+      towerActions(world).damage(damage);
     },
   };
 });

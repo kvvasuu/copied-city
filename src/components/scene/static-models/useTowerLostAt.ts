@@ -1,5 +1,6 @@
 import { useQueryFirst, useTrait } from "koota/react";
-import { Health, IsTower, LastHit } from "../../../combat/traits";
+import { Health, LastHit } from "../../../combat/traits";
+import { IsTower } from "../../../tower/traits";
 import { NEVER } from "../interactive/eventProgress";
 
 /** When the tower lost the last of its life, in seconds of the game. `NEVER` while it has some. */

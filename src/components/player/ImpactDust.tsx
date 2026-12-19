@@ -18,8 +18,8 @@ import {
   vec4,
 } from "three/tsl";
 import { SpriteNodeMaterial } from "three/webgpu";
-import { characterStatus } from "./characterStatus";
-import { kickUpDust, PUFFS, puffs } from "./dust";
+import { kickUpDust, PUFFS, puffs } from "../../effects/dust";
+import { characterStatus } from "../../player/characterStatus";
 import useImpact from "./useImpact";
 
 /** Sprites in each puff. */

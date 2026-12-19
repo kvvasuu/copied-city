@@ -2,8 +2,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import type { Object3D } from "three";
 import { InspectorBase, type Material, type Mesh, type WebGPURenderer } from "three/webgpu";
-import { enemyActions } from "../../enemies/actions";
 import { useStatusStore } from "../../stores/statusStore";
+import { waveActions } from "../../waves/actions";
 import { world } from "../../world";
 import useKeyPress from "../functional/useKeyPress";
 import { debugPanel } from "./DebugPanel";
@@ -58,7 +58,7 @@ function Stats() {
   const [passes] = useState(() => new PassTimer());
   const [stats] = useState(() => ({ since: 0, frames: 0, slowest: 0, jsStart: 0, js: 0, last: 0, collecting: false }));
 
-  useKeyPress("KeyN", () => enemyActions(world).skipWave());
+  useKeyPress("KeyN", () => waveActions(world).skip());
 
   useEffect(() => {
     const backend = renderer.backend as unknown as TimedBackend;

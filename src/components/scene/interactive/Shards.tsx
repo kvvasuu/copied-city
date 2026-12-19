@@ -31,8 +31,8 @@ import { Position } from "../../../ecs/traits";
 import { EXPLODE_DISTANCE } from "../../../enemies/config";
 import { gameTime } from "../../../gameClock";
 import { useStatusStore } from "../../../stores/statusStore";
+import { TOWER_POSITION } from "../../../tower/config";
 import { world } from "../../../world";
-import { TOWER_POSITION } from "../static-models/TowerNode";
 import { NEVER, progressSince } from "./eventProgress";
 
 /** Of the glowing core, as a part of the whole. */

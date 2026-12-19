@@ -49,7 +49,9 @@ Many of these are canary versions, so their APIs can still change.
 
 | Path | What is there |
 | --- | --- |
-| `src/combat`, `src/enemies`, `src/items`, `src/training`, `src/upgrades` | The rules of the game, each with its `traits`, `actions` and `systems` |
+| `src/waves`, `src/enemies`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
+| `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades` | What the player has and does, built the same way |
+| `src/training`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
 | `src/schedule.ts` | The order in which the systems run in each frame |
 | `src/components/functional` | The cameras, the input and the game loop |
 | `src/components/player` | The character controller, and how the pod moves |

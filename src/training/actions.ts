@@ -2,7 +2,8 @@ import { createActions, Not } from "koota";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
 import { Destroyed, DropChance, Sway } from "../combat/traits";
-import { Interactable, Position } from "../ecs/traits";
+import { Position } from "../ecs/traits";
+import { Interactable } from "../interaction/traits";
 import { Time } from "../time/traits";
 import {
   DUMMY_ARMOR,

@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useState } from "react";
 import { atan, length, max, mix, positionGeometry, step, uniform, vec2 } from "three/tsl";
 import { afterSeconds, gameTime } from "../../gameClock";
+import { characterStatus } from "../../player/characterStatus";
 import { useStatusStore } from "../../stores/statusStore";
 import Billboard from "../world-ui/Billboard";
 import Fade from "../world-ui/Fade";
@@ -10,7 +11,6 @@ import Shape from "../world-ui/Shape";
 import { coverage } from "../world-ui/shapes";
 import { BROWN } from "../world-ui/theme";
 import { getDashRecharge } from "./CharacterController";
-import { characterStatus } from "./characterStatus";
 
 const RADIUS = 190;
 const THICKNESS = 6;

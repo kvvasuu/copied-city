@@ -1,14 +1,13 @@
-import { combatActions } from "./combat/actions";
-import { resetCharacter } from "./components/player/characterStatus";
-import { IsLocked } from "./ecs/traits";
-import { enemyActions } from "./enemies/actions";
 import { itemActions } from "./items/actions";
 import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
 import { useStatusStore, type StatusStore } from "./stores/statusStore";
+import { targetingActions } from "./targeting/actions";
+import { towerActions } from "./tower/actions";
 import { trainingActions } from "./training/actions";
 import { upgradeActions } from "./upgrades/actions";
 import { victoryActions } from "./victory/actions";
+import { waveActions } from "./waves/actions";
 import { world } from "./world";
 
 export function startGame() {
@@ -19,15 +18,14 @@ export function startGame() {
 /** Puts everything where a run starts. */
 function reset(start: StatusStore["start"]) {
   useStatusStore.setState(({ run }) => ({ paused: false, page: null, run: run + 1, start }));
-  world.queryFirst(IsLocked)?.remove(IsLocked);
-  enemyActions(world).reset();
+  targetingActions(world).release();
+  waveActions(world).reset();
   itemActions(world).reset();
   trainingActions(world).reset();
   upgradeActions(world).reset();
-  combatActions(world).resetTower();
+  towerActions(world).reset();
   victoryActions(world).reset();
   playerActions(world).reset();
-  resetCharacter();
 }
 
 /** Opens the main menu. */
@@ -43,6 +41,6 @@ export function startAtTower() {
   useStatusStore.setState({ gameStarted: true });
   const { view } = useCameraStore.getState();
   useCameraStore.setState({ ...useCameraStore.getInitialState(), cameraMode: "gameplay", view });
-  combatActions(world).showHologram();
-  enemyActions(world).startWave();
+  towerActions(world).showHologram();
+  waveActions(world).start();
 }

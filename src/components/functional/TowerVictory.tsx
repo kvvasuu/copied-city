@@ -7,12 +7,12 @@ import { degreesToRadians, deltaAngle, radiansToDegrees, remapClamp } from "math
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Vector3, type Camera, type Vector3Like, type Vector3Tuple } from "three";
 import { gameTime } from "../../gameClock";
+import { characterStatus } from "../../player/characterStatus";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { TOWER_POSITION } from "../../tower/config";
 import { LEAVE_TIME } from "../../victory/config";
 import { Victory } from "../../victory/traits";
 import { world } from "../../world";
-import { characterStatus } from "../player/characterStatus";
-import { TOWER_POSITION } from "../scene/static-models/TowerNode";
 
 const [x, , z] = TOWER_POSITION;
 

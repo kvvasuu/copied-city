@@ -4,12 +4,13 @@ import type { OrbitFollowBodyThree, PanTiltAimThree } from "@pmndrs/klipp/three"
 import { useQueryFirst } from "koota/react";
 import { radiansToDegrees } from "math";
 import { useMemo, useRef } from "react";
-import { IsLocked, Lockable, Position } from "../../ecs/traits";
+import { Position } from "../../ecs/traits";
+import { characterStatus, STARTS } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useMainStore } from "../../stores/mainStore";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { useStatusStore } from "../../stores/statusStore";
-import { characterStatus, STARTS } from "../player/characterStatus";
+import { IsLocked, Lockable } from "../../targeting/traits";
 import TargetLock from "../targeting/TargetLock";
 import CameraInput from "./CameraInput";
 import ImpactImpulse from "./ImpactImpulse";

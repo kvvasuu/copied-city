@@ -4,11 +4,13 @@ import type { Mesh } from "three";
 import { gameTime } from "../../gameClock";
 import { EXHAUSTED_FIRE_RATE } from "../../player/config";
 import { isExhausted } from "../../player/values";
+import { shootingActions } from "../../shooting/actions";
+import { MUZZLE_DISTANCE, RANGE, SPEED } from "../../shooting/config";
+import { playerShots } from "../../shooting/shots";
 import { useStatusStore } from "../../stores/statusStore";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
 import createShotMaterial from "./createShotMaterial";
-import { COUNT, fire, MUZZLE_DISTANCE, RANGE, SPEED, starts, ways } from "./shooting";
 
 /** How long a shot bursts where it hits, in seconds. */
 const BURST_TIME = 0.15;
@@ -16,8 +18,7 @@ const BURST_TIME = 0.15;
 const LIFETIME = RANGE / SPEED + BURST_TIME;
 
 const shotMaterial = createShotMaterial({
-  starts,
-  ways,
+  shots: playerShots,
   speed: SPEED,
   radius: 0.05,
   length: 1.6,
@@ -61,7 +62,7 @@ export default function Shots() {
         const rate = isExhausted(world) ? EXHAUSTED_FIRE_RATE : getUpgradeValue(world, "fireRate");
         // From the last shot and not from now, so the frame rate doesn't slow the fire down
         nextShot.current = Math.max(nextShot.current, time - delta) + 1 / rate;
-        fire(camera);
+        shootingActions(world).fire(camera);
       }
       if (mesh.current) mesh.current.visible = time < nextShot.current + LIFETIME;
     },
@@ -70,7 +71,7 @@ export default function Shots() {
   );
 
   return (
-    <mesh ref={mesh} material={shotMaterial} count={COUNT} frustumCulled={false}>
+    <mesh ref={mesh} material={shotMaterial} count={playerShots.count} frustumCulled={false}>
       <sphereGeometry args={[1, 12, 8]} />
     </mesh>
   );

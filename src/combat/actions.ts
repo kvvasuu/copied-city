@@ -2,11 +2,12 @@ import { impulseField, ImpulseShapes } from "@pmndrs/klipp";
 import { createActions, type Entity } from "koota";
 import { vec3, type Vec3 } from "math";
 import { Vector3 } from "three";
-import { characterStatus } from "../components/player/characterStatus";
-import { IsLockCandidate, IsLocked, Lockable, Position, Velocity } from "../ecs/traits";
+import { Position, Velocity } from "../ecs/traits";
 import { itemActions } from "../items/actions";
 import { playerActions } from "../player/actions";
+import { characterStatus } from "../player/characterStatus";
 import { useRecordStore } from "../stores/recordStore";
+import { IsLockCandidate, IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
 import { getUpgradeValue } from "../upgrades/values";
 import {
@@ -20,7 +21,6 @@ import {
   RECOIL_LIFT,
   RECOIL_SPEED,
   STAGGER_TIME,
-  WAVE_REPAIR,
 } from "./config";
 import {
   Armored,
@@ -28,8 +28,6 @@ import {
   DropChance,
   Health,
   Hittable,
-  Hologram,
-  IsTower,
   LastHit,
   LostPieces,
   Shards,
@@ -37,7 +35,6 @@ import {
   Sway,
   type ShardsShape,
 } from "./traits";
-import { isTowerLost } from "./values";
 
 interface TargetConfig {
   /** On the ground under it, where its drop lands. */
@@ -187,36 +184,6 @@ export const combatActions = createActions((world) => {
         direction: vec3.scale(push, push, RAM_PUSH),
         duration: 0.25,
       });
-    },
-
-    repairTower: (amount: number) => {
-      world.queryFirst(IsTower)?.set(Health, ({ value, max }) => ({ value: Math.min(value + amount, max), max }));
-    },
-
-    /** Gives the tower a part of its `Health` back after a wave, if it has less than that. */
-    restoreTower: () => {
-      const tower = world.queryFirst(IsTower)!;
-      const { value, max } = tower.get(Health)!;
-      if (value < max * WAVE_REPAIR) tower.set(Health, { value: max * WAVE_REPAIR, max });
-    },
-
-    damageTower: (amount: number) => {
-      if (isTowerLost(world)) return;
-      const tower = world.queryFirst(IsTower);
-      tower?.set(Health, ({ value, max }) => ({ value: Math.max(value - amount, 0), max }));
-      tower?.set(LastHit, { time: world.get(Time)!.elapsed });
-    },
-
-    showHologram: () => {
-      world.queryFirst(IsTower)?.add(Hologram({ shownAt: world.get(Time)!.elapsed }));
-    },
-
-    /** Gives the tower all of its `Health` back and turns its hologram off. */
-    resetTower: () => {
-      const tower = world.queryFirst(IsTower);
-      tower?.remove(Hologram);
-      tower?.set(Health, ({ max }) => ({ value: max, max }));
-      tower?.set(LastHit, { time: -1e6 });
     },
   };
 });

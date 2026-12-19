@@ -6,7 +6,7 @@ import { AdditiveBlending } from "three";
 import { color, float, mix, range, sin, smoothstep, uniform, uv, vec3, vec4 } from "three/tsl";
 import { SpriteNodeMaterial } from "three/webgpu";
 import { gameTime } from "../../gameClock";
-import { characterStatus } from "../player/characterStatus";
+import { characterStatus } from "../../player/characterStatus";
 import useImpact from "../player/useImpact";
 
 const config = {

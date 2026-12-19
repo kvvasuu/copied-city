@@ -3,8 +3,8 @@ import { Extension, type LensProps } from "@pmndrs/klipp/react";
 import { useFrame } from "@react-three/fiber";
 import { vec2 } from "math";
 import { useEffect, useRef } from "react";
+import { characterStatus } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
-import { characterStatus } from "../player/characterStatus";
 
 const velocity = vec2.create();
 

@@ -1,4 +1,7 @@
+import { MeshObstacles } from "@pmndrs/klipp/react";
+import { MeshObstaclesThree } from "@pmndrs/klipp/three";
 import { degreesToRadians } from "math";
+import { shotObstacles } from "../../shooting/obstacles";
 import { useMainStore } from "../../stores/mainStore";
 import StaticCollider from "../collision/StaticCollider";
 import InteractionSystem from "../interaction/InteractionSystem";
@@ -6,7 +9,6 @@ import ImpactDust from "../player/ImpactDust";
 import Player from "../player/Player";
 import EnemyShots from "../shooting/EnemyShots";
 import Shots from "../shooting/Shots";
-import { shotObstacles } from "../shooting/shooting";
 import AimCrosshair from "../targeting/AimCrosshair";
 import LockMarker from "../targeting/LockMarker";
 import AirParticles from "./AirParticles";
@@ -19,8 +21,6 @@ import CopiedCity, { cityCollider, Ground } from "./static-models/CopiedCity";
 import ForceField from "./static-models/ForceField";
 import PMNDRS from "./static-models/PMNDRS";
 import { towerHologram } from "./static-models/TowerHologram";
-import { MeshObstacles } from "@pmndrs/klipp/react";
-import { MeshObstaclesThree } from "@pmndrs/klipp/three";
 
 export function Scene() {
   const terrain = useMainStore((state) => state.terrain);

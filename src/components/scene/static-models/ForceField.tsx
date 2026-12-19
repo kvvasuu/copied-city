@@ -17,9 +17,9 @@ import {
   vec2,
 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
-import { Hologram, IsTower } from "../../../combat/traits";
 import { gameTime } from "../../../gameClock";
-import { characterStatus } from "../../player/characterStatus";
+import { characterStatus } from "../../../player/characterStatus";
+import { Hologram, IsTower } from "../../../tower/traits";
 import { createEventProgress, NEVER } from "../interactive/eventProgress";
 
 /** Across the only way to the tower, which is on the side with the lower x. In meters. */

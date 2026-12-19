@@ -1,10 +1,10 @@
-import { Not, type World } from "koota";
+import { Not, system, type World } from "koota";
 import { vec3 } from "math";
 import { Armored } from "../combat/traits";
-import { characterStatus } from "../components/player/characterStatus";
-import { IsLocked } from "../ecs/traits";
 import { IsDrop, PickedUp } from "../items/traits";
+import { characterStatus } from "../player/characterStatus";
 import { useStatusStore } from "../stores/statusStore";
+import { IsLocked } from "../targeting/traits";
 import { Time } from "../time/traits";
 import { trainingActions } from "./actions";
 import { LEAVE_DISTANCE, READ_TIME, STAGES, TERMINAL_POSITION, type Lesson } from "./config";
@@ -21,7 +21,7 @@ const isLearned: Record<Lesson, (world: World, since: number) => boolean> = {
   dash: (world) => !world.queryFirst(IsDummy, Armored),
 };
 
-export function updateTraining(world: World) {
+export const updateTraining = system((world) => {
   const { stage, since, learned } = world.get(Training)!;
   if (stage === null) return;
 
@@ -36,4 +36,4 @@ export function updateTraining(world: World) {
   // The ones that fall apart count too, so the next ones don't come at once
   if (world.queryFirst(IsDummy)) return;
   if (dummies.length > 0 || learned) trainingActions(world).advance();
-}
+});

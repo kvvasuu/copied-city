@@ -1,9 +1,4 @@
-import { degreesToRadians, remapClamp } from "math";
-import { random } from "math/random";
 import type { ShardsShape } from "../combat/traits";
-
-/** How likely an enemy is to leave a drop, from 0 to 1. Lower the more of them come. */
-export const getDropChance = (wave: number) => remapClamp(wave, 1, 8, 0.3, 0.1);
 
 /** One kind of enemies. */
 export interface EnemyConfig {
@@ -75,9 +70,6 @@ export const HEAVY: ShooterConfig = {
   shotDamage: 8,
   shotSize: 2,
 };
-/** From the middle of the group it comes with, and how much room it has to both sides. In radians around the tower. */
-export const HEAVY_TURN = degreesToRadians(35);
-export const HEAVY_ROOM = degreesToRadians(11);
 
 /** Of their shots, in meters per second. Slow enough to watch. */
 export const SHOT_SPEED = 9;
@@ -91,26 +83,7 @@ export const STUCK_DEPTH = 0.6;
 export const REST_TIME = 0.35;
 export const RISE_TIME = 0.45;
 
-/** How many groups of runners come in a wave. */
-export const getGroups = (wave: number) => 3 + wave;
-/** None in the first one. */
-export const getDrones = (wave: number) => (wave > 1 ? 1 + Math.round(0.6 * wave) : 0);
-/** None in the first two. */
-export const getHeavies = (wave: number) => (wave > 2 ? Math.ceil(wave / 2) - 1 : 0);
-/** How likely a group is to come right after the last one, from 0 to 1. */
-const getRushChance = (wave: number) => remapClamp(wave, 1, 8, 0, 0.2);
-/** From the last runner of a group to the next group, in seconds. Not the same each time, so it can't be expected. */
-export const drawPause = (wave: number) =>
-  random.bool(Math.random, getRushChance(wave)) ? 0.5 : random.float(Math.random, 2.5, 6);
-/** Before every wave, in seconds. The screen shows its number then. */
-export const BREAK_TIME = 3;
-/** A narrow group comes at least this far from the last one, in radians around the tower. */
-export const MIN_TURN = degreesToRadians(60);
-/** Nothing comes this close to the place right behind the tower, in radians around it. */
-export const HIDDEN_TURN = degreesToRadians(35);
-
-/** From the tower, in meters. */
-export const SPAWN_DISTANCE = { min: 13, max: 22 };
+/** From a runner to the tower, in meters. */
 export const EXPLODE_DISTANCE = 3.4;
 /** From the player to a runner or a heavy one, in meters. Less than `RAM_DISTANCE`, so a dash comes first. */
 export const TOUCH_DISTANCE = 1;
