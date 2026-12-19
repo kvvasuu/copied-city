@@ -4,7 +4,7 @@ import StaticCollider from "../collision/StaticCollider";
 import InteractionSystem from "../interaction/InteractionSystem";
 import ImpactDust from "../player/ImpactDust";
 import Player from "../player/Player";
-import DroneShots from "../shooting/DroneShots";
+import EnemyShots from "../shooting/EnemyShots";
 import Shots from "../shooting/Shots";
 import { shotObstacles } from "../shooting/shooting";
 import AimCrosshair from "../targeting/AimCrosshair";
@@ -70,7 +70,7 @@ export function Scene() {
       <AirParticles />
       <Player />
       <Shots />
-      <DroneShots />
+      <EnemyShots />
       <ImpactDust />
     </group>
   );

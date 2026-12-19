@@ -5,6 +5,7 @@ import { Destroyed, DropChance, Sway } from "../combat/traits";
 import { Interactable, Position } from "../ecs/traits";
 import { Time } from "../time/traits";
 import {
+  DUMMY_ARMOR,
   DUMMY_HEALTH,
   DUMMY_RADIUS,
   DUMMY_SHAPE,
@@ -15,11 +16,12 @@ import {
 import { IsDummy, IsTerminal, Training } from "./traits";
 
 export const trainingActions = createActions((world) => {
-  const spawnDummy = ({ position, height, way, leavesDrop }: DummyConfig) => {
+  const spawnDummy = ({ position, height, way, leavesDrop, armored }: DummyConfig) => {
     const dummy = combatActions(world).spawnTarget({
       position,
       height,
       shape: DUMMY_SHAPE,
+      armor: armored ? DUMMY_ARMOR : undefined,
       health: DUMMY_HEALTH,
       hitRadius: DUMMY_RADIUS,
     });

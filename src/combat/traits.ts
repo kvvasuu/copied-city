@@ -16,6 +16,14 @@ export const Hittable = trait(() => ({
   hitBy: -1e6,
 }));
 
+/** Goes around something until a ram or a blast breaks it. Shots bounce off it. */
+export const Armored = trait(() => ({ shape: { radius: 1, front: 1, back: 1, spin: 0 } as ShardsShape }));
+/** A shot has bounced off its armor. */
+export const HasDeflected = trait();
+
+/** Pushed back as its armor broke. It can't do anything until the `end`, in seconds of the game. */
+export const Staggered = trait(() => ({ push: new Vector3(), end: 0 }));
+
 /** How likely it is to leave a drop, from 0 to 1. Without it there is none. */
 export const DropChance = trait({ value: 1 });
 
@@ -49,6 +57,8 @@ export const Shards = trait(() => ({
   appearedAt: 0,
   /** When it shoots next, in seconds of the game. It glows up before that. */
   firesAt: 1e6,
+  /** Light pieces without a core. */
+  isArmor: false,
 }));
 
 /** When each two of its eight pieces fell off, in seconds of the game. They do with every quarter of lost `Health`. */

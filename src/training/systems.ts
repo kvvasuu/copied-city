@@ -1,5 +1,6 @@
 import { Not, type World } from "koota";
 import { vec3 } from "math";
+import { Armored } from "../combat/traits";
 import { characterStatus } from "../components/player/characterStatus";
 import { IsLocked } from "../ecs/traits";
 import { IsDrop, PickedUp } from "../items/traits";
@@ -17,7 +18,7 @@ const isLearned: Record<Lesson, (world: World, since: number) => boolean> = {
   collect: (world, since) =>
     !world.queryFirst(IsDrop, Not(PickedUp)) && world.get(Time)!.elapsed > since + READ_TIME,
   lock: (world) => !!world.queryFirst(IsLocked),
-  dash: () => characterStatus.dashing,
+  dash: (world) => !world.queryFirst(IsDummy, Armored),
 };
 
 export function updateTraining(world: World) {

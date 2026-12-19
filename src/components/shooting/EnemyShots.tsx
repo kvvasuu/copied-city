@@ -1,19 +1,19 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh } from "three";
-import { DRONE_DISTANCE, DRONE_SHOT_SPEED } from "../../enemies/config";
-import { COUNT, starts, ways } from "../../enemies/droneShots";
+import { DRONE, SHOT_SPEED } from "../../enemies/config";
+import { COUNT, starts, ways } from "../../enemies/enemyShots";
 import { gameTime } from "../../gameClock";
 import createShotMaterial from "./createShotMaterial";
 
 const BURST_TIME = 0.3;
 /** The longest a shot can be seen, in seconds. The tower is a bit closer than that. */
-const LIFETIME = DRONE_DISTANCE.max / DRONE_SHOT_SPEED + BURST_TIME;
+const LIFETIME = DRONE.distance.max / SHOT_SPEED + BURST_TIME;
 
 const material = createShotMaterial({
   starts,
   ways,
-  speed: DRONE_SHOT_SPEED,
+  speed: SHOT_SPEED,
   radius: 0.2,
   length: 0.4,
   muzzleDistance: 0,
@@ -23,8 +23,8 @@ const material = createShotMaterial({
   brightness: 4,
 });
 
-/** Glowing balls that the drones shoot at the tower. */
-export default function DroneShots() {
+/** Glowing balls that the enemies shoot at the tower. */
+export default function EnemyShots() {
   const mesh = useRef<Mesh>(null);
 
   useFrame(() => {

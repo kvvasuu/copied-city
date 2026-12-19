@@ -12,8 +12,8 @@ export const ways = new InstancedBufferAttribute(new Float32Array(COUNT * 4).fil
 const way = vec3.create();
 let next = 0;
 
-/** Shoots `from` a drone, and stops at `to`. */
-export function fireDroneShot(from: Vec3, to: Vec3, time: number) {
+/** Shoots `from` an enemy, and stops at `to`. */
+export function fireEnemyShot(from: Vec3, to: Vec3, time: number) {
   const distance = vec3.distance(from, to);
   vec3.normalize(way, vec3.subtract(way, to, from));
   starts.setXYZW(next, ...from, time);
@@ -24,8 +24,8 @@ export function fireDroneShot(from: Vec3, to: Vec3, time: number) {
 }
 
 /** Takes every shot out of the air. */
-export function clearDroneShots() {
+export function clearEnemyShots() {
   for (let shot = 0; shot < COUNT; shot++) starts.setW(shot, -1e6);
   starts.needsUpdate = true;
 }
-clearDroneShots();
+clearEnemyShots();

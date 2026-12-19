@@ -5,6 +5,7 @@ import { random } from "math/random";
 import { createRef } from "react";
 import { InstancedBufferAttribute, Ray, type Camera, type Object3D } from "three";
 import castHittables from "../../combat/castHittables";
+import { Hittable } from "../../combat/traits";
 import { IsLocked, Lockable, Position, Velocity } from "../../ecs/traits";
 import { gameTime } from "../../gameClock";
 import { useCameraStore } from "../../stores/cameraStore";
@@ -53,6 +54,7 @@ const end = vec3.create();
 const direction = vec3.create();
 const stray = vec3.create();
 const lead = vec3.create();
+const normal = vec3.create();
 let next = 0;
 
 /** How far something gets from `origin` before it hits an obstacle. */
@@ -79,6 +81,14 @@ function aimAt(target: Entity) {
   if (velocity) vec3.scaleAndAdd(aim, aim, velocity.toArray(lead), vec3.distance(from, aim) / SPEED);
 }
 
+/** Lets a shot leave `from` there in this `direction`. */
+function send(shot: number, time: number) {
+  starts.setXYZW(shot, ...from, time);
+  ways.setXYZW(shot, ...direction, findHit(from, direction));
+  starts.needsUpdate = true;
+  ways.needsUpdate = true;
+}
+
 /** Shoots from the player at the locked target, or else around what is in the middle of the screen. */
 export function fire(camera: Camera) {
   characterStatus.renderPosition.toArray(from);
@@ -91,9 +101,22 @@ export function fire(camera: Camera) {
     vec3.normalize(direction, direction);
   }
 
-  starts.setXYZW(next, ...from, gameTime.value - MUZZLE_DISTANCE / SPEED);
-  ways.setXYZW(next, ...direction, findHit(from, direction));
-  starts.needsUpdate = true;
-  ways.needsUpdate = true;
+  send(next, gameTime.value - MUZZLE_DISTANCE / SPEED);
   next = (next + 1) % COUNT;
+}
+
+/** Lets a shot that has flown this `distance` bounce off something, and hit others on its new way. */
+export function deflect(shot: number, distance: number, target: Entity) {
+  vec3.set(from, starts.getX(shot), starts.getY(shot), starts.getZ(shot));
+  vec3.set(direction, ways.getX(shot), ways.getY(shot), ways.getZ(shot));
+  vec3.scaleAndAdd(from, from, direction, distance);
+
+  target.get(Position)!.toArray(normal);
+  normal[1] += target.get(Lockable)!.height / 2;
+  vec3.normalize(normal, vec3.subtract(normal, from, normal));
+  vec3.scaleAndAdd(direction, direction, normal, -2 * vec3.dot(direction, normal));
+
+  send(shot, gameTime.value);
+  // Otherwise it would hit the same one on its way out
+  target.get(Hittable)!.hitBy = starts.getW(shot);
 }

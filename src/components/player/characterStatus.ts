@@ -16,6 +16,8 @@ export const characterStatus = {
   linvel: new Vector3(),
   /** Velocity that a blast gives the player in the next physics step, zero without one. */
   blast: new Vector3(),
+  /** The same as the player bounces off something. The controls still work then. */
+  recoil: new Vector3(),
   inputDir: new Vector3(),
   /** Whether the player faces where it aims and not where it goes. */
   aiming: false,
@@ -43,6 +45,7 @@ export function resetCharacter() {
   characterStatus.quaternion.setFromAxisAngle(Object3D.DEFAULT_UP, rotationY);
   characterStatus.linvel.set(0, 0, 0);
   characterStatus.blast.set(0, 0, 0);
+  characterStatus.recoil.set(0, 0, 0);
   characterStatus.dashing = false;
   characterStatus.dashReset = false;
 }

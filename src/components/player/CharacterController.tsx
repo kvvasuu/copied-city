@@ -95,7 +95,7 @@ export default function CharacterController({ children }: { children: ReactNode 
   useFrame(
     ({ camera, delta }) => {
       if (!sceneRendered) return;
-      const { position, quaternion, linvel, blast, inputDir } = characterStatus;
+      const { position, quaternion, linvel, blast, recoil, inputDir } = characterStatus;
       const { forward, backward, leftward, rightward, dash, jump } = getKeys();
 
       motion.previousPosition.copy(position);
@@ -109,6 +109,14 @@ export default function CharacterController({ children }: { children: ReactNode 
         motion.sinceBlast = 0;
       }
       blast.set(0, 0, 0);
+      if (recoil.lengthSq() > 0) {
+        linvel.copy(recoil);
+        recoil.set(0, 0, 0);
+        motion.onGround = false;
+        motion.jumping = true;
+        // Ends the dash
+        motion.sinceDash = Math.max(motion.sinceDash, DASH_TIME);
+      }
       const stunned = motion.sinceBlast < STUN_TIME;
       const exhausted = isExhausted(world);
 

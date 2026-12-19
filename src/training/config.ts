@@ -6,6 +6,7 @@ export const DUMMY_HEALTH = 40;
 /** Of the ball that shots hit, in meters. */
 export const DUMMY_RADIUS = 0.6;
 export const DUMMY_SHAPE: ShardsShape = { radius: 0.48, front: 0.66, back: 0.66, spin: 0.5 };
+export const DUMMY_ARMOR: ShardsShape = { radius: 0.8, front: 1.05, back: 1.05, spin: -0.5 };
 
 /** On the small plaza next to the road, with nothing on the ground around it. */
 export const TERMINAL_POSITION: Vec3 = [37.5, 0, 4.5];
@@ -20,6 +21,7 @@ export interface DummyConfig {
   /** How far it goes to both sides. */
   way?: Vec3;
   leavesDrop?: boolean;
+  armored?: boolean;
 }
 
 /** How long the player has to read what it doesn't have to do by itself, in seconds. */
@@ -38,5 +40,5 @@ export const STAGES: { lesson: Lesson; dummies: DummyConfig[] }[] = [
       { position: [40.3, 0, 6.8], height: 2.3, way: [1.1, 0, 0] },
     ],
   },
-  { lesson: "dash", dummies: [] },
+  { lesson: "dash", dummies: [{ position: [34.5, 0, 8], height: 1.3, armored: true }] },
 ];

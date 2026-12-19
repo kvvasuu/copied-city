@@ -1,6 +1,8 @@
-import { useTrait } from "koota/react";
+import { useQueryFirst, useTrait } from "koota/react";
 import { useEffect, useState } from "react";
+import { Armored, HasDeflected } from "../../combat/traits";
 import { afterSeconds } from "../../gameClock";
+import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { STAGES } from "../../training/config";
 import { Training } from "../../training/traits";
@@ -15,16 +17,23 @@ const HINTS = [
   { lesson: "shoot", keys: ["Left mouse"], action: "Shoot" },
   { lesson: "collect", action: "Drops repair the tower", width: 331 },
   { lesson: "lock", keys: ["Q"], action: "Lock on" },
-  { lesson: "dash", keys: ["Shift"], action: "Dash" },
+  { lesson: "dash", keys: ["Shift"], action: "Dash into armor", width: 336 },
 ];
 
-/** What the training teaches now, until the player has done it. */
+/**
+ * What the training teaches now, until the player has done it. In a fight only how to break armor, once shots bounce
+ * off it and the player has never done that.
+ */
 function useLesson() {
   const training = useTrait(world, Training);
-  return training && training.stage !== null && !training.learned ? STAGES[training.stage].lesson : undefined;
+  const armored = useQueryFirst(Armored, HasDeflected);
+  const armorBroken = useRecordStore((state) => state.armorBroken);
+
+  if (training && training.stage !== null) return training.learned ? undefined : STAGES[training.stage].lesson;
+  return armored && !armorBroken ? "dash" : undefined;
 }
 
-/** Next to the pod: how to move as a run starts on the road, then what the training teaches. */
+/** Next to the pod: how to move as a run starts on the road, then what the player has to learn. */
 export default function Manual() {
   const [isStart, setStart] = useState(false);
   const current = useLesson() ?? (isStart ? "move" : undefined);

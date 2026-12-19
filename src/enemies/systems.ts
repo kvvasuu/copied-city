@@ -3,7 +3,7 @@ import { deltaAngle, lerp, remapClamp, smoothstep, vec3 } from "math";
 import { random } from "math/random";
 import { easing } from "math/time";
 import { combatActions } from "../combat/actions";
-import { Destroyed, DropChance, IsTower, Shards } from "../combat/traits";
+import { Destroyed, DropChance, IsTower, Shards, Staggered } from "../combat/traits";
 import { isTowerLost } from "../combat/values";
 import { characterStatus, distanceToPlayer } from "../components/player/characterStatus";
 import { shotObstacles } from "../components/shooting/shooting";
@@ -15,33 +15,38 @@ import { LAST_WAVE } from "../victory/config";
 import { Victory } from "../victory/traits";
 import { enemyActions } from "./actions";
 import {
-  DRONE_DISTANCE,
-  DRONE_SHOT_SPEED,
+  DRONE,
   EXPLODE_DISTANCE,
   FALL_SPEED,
   FALL_TIME,
   GROUP_SIZE,
   GROUP_SPREAD,
+  HEAVY,
+  HEAVY_ROOM,
+  HEAVY_TOUCH_DISTANCE,
+  HEAVY_TURN,
   MIN_TURN,
   REST_TIME,
   RISE_TIME,
-  RUNNER_HEIGHT,
+  RUNNER,
   RUNNER_RADIUS,
-  RUNNER_TILT,
+  SHOT_SPEED,
   SPAWN_DISTANCE,
   SPAWN_INTERVAL,
   STUCK_DEPTH,
   TOUCH_DISTANCE,
   getGroupInterval,
+  type ShooterConfig,
 } from "./config";
-import { COUNT, starts, ways } from "./droneShots";
-import { IsDrone, IsEnemy, IsRunner, Landing, Wave } from "./traits";
+import { COUNT, starts, ways } from "./enemyShots";
+import { IsDrone, IsEnemy, IsHeavy, IsRunner, Landing, Shooter, Wave } from "./traits";
 
-const landing = createQuery(Position, Shards, R(Landing, Global(Time)), IsRunner, Not(Destroyed), Self);
+const falling = createQuery(Position, Shards, R(Landing, Global(Time)), Not(IsDrone), Not(Destroyed), Self);
 const arriving = createQuery(Position, R(Landing, Global(Time)), IsDrone, Not(Destroyed), Self);
-const armed = createQuery(R(Shards, Global(Time)), IsDrone, Not(Landing), Not(Destroyed), Self);
+const armed = createQuery(R(Shards, Shooter, Global(Time)), Not(Landing), Not(Staggered), Not(Destroyed), Self);
 const flying = createQuery(R(Position, Velocity, Global(Time)), IsRunner, Not(Landing), Not(Destroyed), Self);
-const touchable = createQuery(R(Position), IsRunner, Not(Destroyed), Self);
+const runners = createQuery(R(Position), IsRunner, Not(Destroyed), Self);
+const heavies = createQuery(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
 const alive = createQuery(IsEnemy, Not(Destroyed));
 
 const tower = vec3.create();
@@ -58,18 +63,37 @@ function isHidden(side: number) {
   return isNear(side, Math.atan2(tower[0] - x, tower[2] - z));
 }
 
+/** Turns a `side` away from the heavy ones, so that nothing flies through them. */
+function avoidHeavies(world: World, side: number) {
+  world.query(heavies).each(({ x, z }) => {
+    const heavySide = Math.atan2(x - tower[0], z - tower[2]);
+    const turn = deltaAngle(heavySide, side);
+    if (Math.abs(turn) < HEAVY_ROOM) side = heavySide + (turn < 0 ? -HEAVY_ROOM : HEAVY_ROOM);
+  });
+  return side;
+}
+
 /** Sets `start` to the farthest place on `side` with a clear way to the tower. Fails if that is too close. */
 function findStart(side: number) {
   vec3.set(outwards, Math.sin(side), 0, Math.cos(side));
   vec3.scaleAndAdd(near, tower, outwards, EXPLODE_DISTANCE);
   vec3.scaleAndAdd(far, tower, outwards, SPAWN_DISTANCE.max);
-  near[1] = far[1] = RUNNER_HEIGHT;
+  near[1] = far[1] = RUNNER.height;
   const clear = shotObstacles.current?.cast(near, far, RUNNER_RADIUS) ?? 1;
   const distance = lerp(EXPLODE_DISTANCE, SPAWN_DISTANCE.max, clear);
 
   vec3.scaleAndAdd(start, tower, outwards, distance);
   return distance >= SPAWN_DISTANCE.min;
 }
+
+/** Sets `start` to a place for a shooter on `side`. */
+function findPlace(side: number, { distance }: ShooterConfig) {
+  vec3.set(outwards, Math.sin(side), 0, Math.cos(side));
+  vec3.scaleAndAdd(start, tower, outwards, random.float(Math.random, distance.min, distance.max));
+}
+
+/** Whether one of the `count` still to come is in the next of the `groups`. By chance, but all until the last one. */
+const isNext = (count: number, groups: number) => Math.random() * groups < count;
 
 export function spawnEnemies(world: World) {
   const { elapsed } = world.get(Time)!;
@@ -84,12 +108,16 @@ export function spawnEnemies(world: World) {
     wave.side = side;
     wave.left = GROUP_SIZE;
 
-    // By chance, but all of them until the last group
-    if (Math.random() * wave.groups < wave.drones) {
+    if (isNext(wave.heavies, wave.groups)) {
+      wave.heavies--;
+      const heavySide = avoidHeavies(world, side + (Math.random() < 0.5 ? HEAVY_TURN : -HEAVY_TURN));
+      findPlace(heavySide, HEAVY);
+      enemyActions(world).spawnHeavy(start, heavySide + Math.PI);
+    }
+    if (isNext(wave.drones, wave.groups)) {
       wave.drones--;
-      vec3.set(outwards, Math.sin(side), 0, Math.cos(side));
-      const distance = random.float(Math.random, DRONE_DISTANCE.min, DRONE_DISTANCE.max);
-      enemyActions(world).spawnDrone(vec3.scaleAndAdd(start, tower, outwards, distance));
+      findPlace(side, DRONE);
+      enemyActions(world).spawnDrone(start);
     }
     wave.groups--;
   }
@@ -97,7 +125,7 @@ export function spawnEnemies(world: World) {
   // Each one in its own part of the side, and none where the way is blocked
   wave.left--;
   const part = (wave.left + Math.random()) / GROUP_SIZE;
-  const side = wave.side + lerp(-GROUP_SPREAD, GROUP_SPREAD, part);
+  const side = avoidHeavies(world, wave.side + lerp(-GROUP_SPREAD, GROUP_SPREAD, part));
   if (findStart(side)) enemyActions(world).spawnRunner(start, side + Math.PI);
 
   if (wave.left > 0) wave.nextSpawn = elapsed + SPAWN_INTERVAL;
@@ -124,20 +152,18 @@ export function endWave(world: World) {
   if (enemy.has(DropChance) && world.query(alive).length === 1) enemy.remove(DropChance);
 }
 
-/** Runners fall straight down and get stuck in the ground with their front. Then they rise and turn it to the tower. */
-export function landRunners(world: World) {
-  world.query(landing).each((position, shards, { at }, { delta, elapsed }, enemy) => {
+/** Runners and heavy ones fall straight down and get stuck in the ground with their front. Then they rise. */
+export function landOnGround(world: World) {
+  world.query(falling).each((position, shards, { at, tilt, weight }, { delta, elapsed }, enemy) => {
     const landed = elapsed - at;
-    if (landed < 0) {
-      position.y = -landed * FALL_SPEED - STUCK_DEPTH;
-      return;
-    }
-    if (landed < delta) enemyActions(world).land(enemy);
+    const risen = smoothstep(REST_TIME, REST_TIME + RISE_TIME * weight, landed);
+    position.y = Math.max(-landed, 0) * FALL_SPEED + lerp(-STUCK_DEPTH, 0, risen);
+    shards.tilt = lerp(Math.PI, tilt, risen);
 
-    const risen = smoothstep(REST_TIME, REST_TIME + RISE_TIME, landed);
-    position.y = lerp(-STUCK_DEPTH, 0, risen);
-    shards.tilt = lerp(Math.PI, RUNNER_TILT, risen);
-    if (risen === 1) enemyActions(world).launch(enemy);
+    if (landed >= 0 && landed < delta) enemyActions(world).land(enemy);
+    if (risen < 1) return;
+    if (enemy.has(IsRunner)) enemyActions(world).launch(enemy);
+    else enemyActions(world).arm(enemy);
   });
 }
 
@@ -152,18 +178,18 @@ export function landDrones(world: World) {
   });
 }
 
-export function fireDrones(world: World) {
+export function fireShooters(world: World) {
   if (isTowerLost(world)) return;
-  world.query(armed).each(({ firesAt }, { elapsed }, drone) => {
-    if (elapsed >= firesAt) enemyActions(world).fire(drone);
+  world.query(armed).each(({ firesAt }, _, { elapsed }, shooter) => {
+    if (elapsed >= firesAt) enemyActions(world).fire(shooter);
   });
 }
 
-/** Takes life from the tower for each shot of a drone that got there since the last frame. */
-export function landDroneShots(world: World) {
+/** Takes life from the tower for each shot that got there since the last frame. */
+export function landEnemyShots(world: World) {
   const { delta, elapsed } = world.get(Time)!;
   for (let shot = 0; shot < COUNT; shot++) {
-    const since = elapsed - starts.getW(shot) - ways.getW(shot) / DRONE_SHOT_SPEED;
+    const since = elapsed - starts.getW(shot) - ways.getW(shot) / SHOT_SPEED;
     if (since >= 0 && since < delta) enemyActions(world).landShot();
   }
 }
@@ -179,11 +205,17 @@ export function moveRunners(world: World) {
   });
 }
 
-/** Runners that touch the player blow up there, also the ones that fall or rest. The tower loses nothing then. */
+/**
+ * Runners that touch the player blow up there, also the ones that fall or rest. The tower loses nothing then. Off heavy
+ * ones the player only bounces.
+ */
 export function touchPlayer(world: World) {
   if (characterStatus.dashing) return;
 
-  world.query(touchable).each((position, runner) => {
-    if (distanceToPlayer(position, RUNNER_HEIGHT) < TOUCH_DISTANCE) combatActions(world).explode(runner);
+  world.query(runners).each((position, runner) => {
+    if (distanceToPlayer(position, RUNNER.height) < TOUCH_DISTANCE) combatActions(world).explode(runner);
+  });
+  world.query(heavies).each((position) => {
+    if (distanceToPlayer(position, HEAVY.height) < HEAVY_TOUCH_DISTANCE) combatActions(world).bouncePlayer(position);
   });
 }

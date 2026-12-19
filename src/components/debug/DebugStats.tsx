@@ -2,7 +2,9 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import type { Object3D } from "three";
 import { InspectorBase, type Material, type Mesh, type WebGPURenderer } from "three/webgpu";
+import { enemyActions } from "../../enemies/actions";
 import { useStatusStore } from "../../stores/statusStore";
+import { world } from "../../world";
 import useKeyPress from "../functional/useKeyPress";
 import { debugPanel } from "./DebugPanel";
 
@@ -56,6 +58,8 @@ function Stats() {
   const [passes] = useState(() => new PassTimer());
   const [stats] = useState(() => ({ since: 0, frames: 0, slowest: 0, jsStart: 0, js: 0, last: 0, collecting: false }));
 
+  useKeyPress("KeyN", () => enemyActions(world).skipWave());
+
   useEffect(() => {
     const backend = renderer.backend as unknown as TimedBackend;
     const { inspector } = renderer;
@@ -99,6 +103,7 @@ function Stats() {
         ...gpu.map(([name, time]) => row(`  ${name}`, ms(time))),
         row("Draw calls", String(drawCalls)),
         row("Triangles", `${(triangles / 1000).toFixed(0)}k`),
+        row("Next wave", "N"),
       ].join("\n");
       Object.assign(stats, { since: now, frames: 0, slowest: 0, js: 0 });
       passes.reset();
@@ -109,7 +114,7 @@ function Stats() {
   return null;
 }
 
-/** The backquote key shows how long frames take. Costs nothing while hidden. */
+/** The backquote key shows how long frames take, and lets another key skip waves. Costs nothing while hidden. */
 export default function DebugStats() {
   const debug = useStatusStore((state) => state.debug);
   useKeyPress("Backquote", () => useStatusStore.setState({ debug: !debug }));

@@ -26,7 +26,7 @@ import {
 } from "three/tsl";
 import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import { DESTROY_TIME } from "../../../combat/config";
-import { Destroyed, LastHit, LostPieces, Shards as ShardsTrait } from "../../../combat/traits";
+import { Armored, Destroyed, LastHit, LostPieces, Shards as ShardsTrait } from "../../../combat/traits";
 import { Position } from "../../../ecs/traits";
 import { EXPLODE_DISTANCE } from "../../../enemies/config";
 import { gameTime } from "../../../gameClock";
@@ -38,7 +38,7 @@ import { NEVER, progressSince } from "./eventProgress";
 /** Of the glowing core, as a part of the whole. */
 const CORE_SCALE = 0.4;
 /** From the middle to the pieces, in meters. */
-const GAP = { rest: 0.03, hit: 0.09, charged: 0.12, lost: 0.5, burst: 0.9, blast: 2.6 };
+const GAP = { rest: 0.03, armor: 0.09, hit: 0.09, charged: 0.12, lost: 0.5, burst: 0.9, blast: 2.6 };
 /** How big the core gets as it blows up, as a multiple of the radius. */
 const BLAST_SCALE = 3.9;
 /** How far the pieces fall, in meters. */
@@ -56,6 +56,9 @@ const CHARGE_DISTANCE = 9;
 const AIM_TIME = 0.8;
 const AIM_SCALE = 0.7;
 
+/** The pieces, and the ones of the armor. */
+const COLORS = { body: "#37342d", armor: "#b5ae98" };
+
 /** Eight pieces, and as many smaller ones inside that make the core. */
 const PIECES = 16;
 const PIECE_VERTICES = 12;
@@ -64,8 +67,8 @@ const PIECE_VERTICES = 12;
 const COUNT = 32;
 /** Where the middle is, and when it shoots next, in seconds of the game. */
 const places = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
-/** The tilt and the heading. */
-const turns = new InstancedBufferAttribute(new Float32Array(COUNT * 2), 2);
+/** The tilt and the heading, and 1 for armor. */
+const turns = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
 /** The radius, the length of the front and of the back, and the spin. All zeros draw nothing. */
 const shapes = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 /** When it appeared, was hit and was destroyed, in seconds of the game, and whether it blows up. */
@@ -94,7 +97,8 @@ function createPieces() {
  */
 function createMaterial() {
   const place = instancedDynamicBufferAttribute<"vec4">(places, "vec4");
-  const turned = instancedDynamicBufferAttribute<"vec2">(turns, "vec2");
+  const turned = instancedDynamicBufferAttribute<"vec3">(turns, "vec3");
+  const armor = turned.z;
   const shape = instancedDynamicBufferAttribute<"vec4">(shapes, "vec4");
   const event = instancedDynamicBufferAttribute<"vec4">(events, "vec4");
   const loss = instancedDynamicBufferAttribute<"vec4">(losses, "vec4");
@@ -131,12 +135,14 @@ function createMaterial() {
     .add(scattered.mul(GAP.burst))
     .add(thrown.mul(GAP.lost))
     .add(burst.mul(mix(GAP.burst, GAP.blast, event.w)))
+    .add(armor.mul(GAP.armor))
     .add(GAP.rest);
   const pieceScale = smoothstep(0.4, 1, max(destroyed, lost)).oneMinus().mul(smoothstep(0, 0.6, appeared));
   const coreScale = smoothstep(0.1, 0.5, destroyed)
     .oneMinus()
     .mul(smoothstep(0.4, 1, appeared))
     .mul(hit.mul(0.3).add(flash).add(aimed.mul(AIM_SCALE)).add(1))
+    .mul(armor.oneMinus())
     .mul(CORE_SCALE);
 
   /** Turns a vector of the first piece into the one of each. */
@@ -178,7 +184,8 @@ function createMaterial() {
   const heat = max(hit.mul(0.6), blast).toVarying();
 
   // Flat, as the pieces turn and the normals don't
-  const material = new MeshStandardNodeMaterial({ color: "#37342d", flatShading: true });
+  const material = new MeshStandardNodeMaterial({ flatShading: true });
+  material.colorNode = mix(color(COLORS.body), color(COLORS.armor), armor.toVarying());
   material.positionNode = ahead.add(place.xyz).add(vec3(0, fall.add(hover), 0));
   // Brighter than white for the bloom
   material.emissiveNode = mix(color("#ff2a12").mul(glow).mul(4), color("#ffe9c4").mul(heat.add(1)), heat);
@@ -189,25 +196,38 @@ const geometry = createPieces();
 const material = createMaterial();
 
 const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed));
+const armoredOnes = createQuery(R(Position, ShardsTrait, Armored), Not(Destroyed));
 const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed));
+const neverHit = { time: -NEVER };
+const nothingLost = { at: [NEVER, NEVER, NEVER, NEVER] };
 const notDestroyed = { start: NEVER, blast: 0 };
 let count = 0;
 
 function write(
   { x, y, z }: Vector3Like,
-  { shape, height, heading, tilt, appearedAt, firesAt }: TraitRecord<typeof ShardsTrait>,
+  shards: TraitRecord<typeof ShardsTrait>,
   hit: TraitRecord<typeof LastHit>,
   lost: TraitRecord<typeof LostPieces>,
   destroyed = notDestroyed,
+  shape = shards.shape,
+  isArmor = shards.isArmor,
 ) {
   if (count === COUNT) return;
+  const { height, heading, tilt, appearedAt, firesAt } = shards;
   places.setXYZW(count, x, y + height, z, firesAt);
-  turns.setXY(count, tilt, heading);
+  turns.setXYZ(count, tilt, heading, isArmor ? 1 : 0);
   shapes.setXYZW(count, shape.radius, shape.front, shape.back, shape.spin);
   events.setXYZW(count, appearedAt, hit.time, destroyed.start, destroyed.blast);
   losses.set(lost.at, count * 4);
   count++;
 }
+
+/** The armor around something that `write` draws too. */
+const writeArmor = (
+  position: Vector3Like,
+  shards: TraitRecord<typeof ShardsTrait>,
+  { shape }: TraitRecord<typeof Armored>,
+) => write(position, shards, neverHit, nothingLost, notDestroyed, shape, true);
 
 /** Draws everything with the `Shards` trait at once. */
 export default function Shards() {
@@ -217,6 +237,7 @@ export default function Shards() {
     if (!mesh.current) return;
     count = 0;
     world.query(wholeOnes).each(write);
+    world.query(armoredOnes).each(writeArmor);
     world.query(brokenOnes).each(write);
 
     // Also drawn behind the loading screen, so that nothing compiles when the first one shows up
