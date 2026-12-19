@@ -4,6 +4,7 @@ import { lerp } from "math";
 import { easing } from "math/time";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
+import { Hologram, IsTower } from "../../combat/traits";
 import { IsLocked, Position } from "../../ecs/traits";
 import { useCameraStore } from "../../stores/cameraStore";
 import { EXHAUSTED_JUMP_SPEED, EXHAUSTED_SPEED } from "../../player/config";
@@ -12,6 +13,7 @@ import { useStatusStore } from "../../stores/statusStore";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
 import { findContact, findGround } from "../collision/colliders";
+import { FIELD_X } from "../scene/static-models/ForceField";
 import { characterStatus } from "./characterStatus";
 
 const CAPSULE_RADIUS = 0.34;
@@ -203,6 +205,12 @@ export default function CharacterController({ children }: { children: ReactNode 
         if (depth <= 0) break;
         position.addScaledVector(normal, depth);
         linvel.addScaledVector(normal, Math.max(-linvel.dot(normal), 0));
+      }
+
+      // No way back from the tower once it's defended
+      if (position.x > FIELD_X - CAPSULE_RADIUS && world.queryFirst(IsTower, Hologram)) {
+        position.x = FIELD_X - CAPSULE_RADIUS;
+        linvel.x = Math.min(linvel.x, 0);
       }
     },
     { phase: "physics", id: "character" },

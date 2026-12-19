@@ -16,6 +16,7 @@ import Shards from "./interactive/Shards";
 import Terminal from "./interactive/Terminal";
 import RotatingCube from "./RotatingCube";
 import CopiedCity, { cityCollider, Ground } from "./static-models/CopiedCity";
+import ForceField from "./static-models/ForceField";
 import PMNDRS from "./static-models/PMNDRS";
 import { towerHologram } from "./static-models/TowerHologram";
 import { MeshObstacles } from "@pmndrs/klipp/react";
@@ -58,6 +59,7 @@ export function Scene() {
         </MeshObstacles>
       </group>
 
+      <ForceField />
       <PickableItems />
       <Terminal />
       <Shards />
