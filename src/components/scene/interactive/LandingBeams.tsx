@@ -22,7 +22,7 @@ const TRAIL_LENGTH = 14;
 const APPEAR_TIME = 0.15;
 const FADE_TIME = 0.9;
 
-const COUNT = 2 * GROUP_SIZE;
+const COUNT = 3 * GROUP_SIZE;
 /** The place on the ground, as x and z, and when something lands there, in seconds of the game. */
 const landings = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
 

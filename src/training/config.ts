@@ -12,9 +12,6 @@ export const TERMINAL_POSITION: Vec3 = [37.5, 0, 4.5];
 /** The training ends once the player is this far from the terminal, in meters. */
 export const LEAVE_DISTANCE = 22;
 
-/** Where the upgrade shows up that the training ends with. */
-export const REWARD_POSITION: Vec3 = [36.5, 0, 7.5];
-
 export interface DummyConfig {
   /** On the ground under it, where its drop lands. */
   position: Vec3;

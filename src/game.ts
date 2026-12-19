@@ -3,6 +3,7 @@ import { resetCharacter } from "./components/player/characterStatus";
 import { IsLocked } from "./ecs/traits";
 import { enemyActions } from "./enemies/actions";
 import { itemActions } from "./items/actions";
+import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
 import { useStatusStore } from "./stores/statusStore";
 import { trainingActions } from "./training/actions";
@@ -18,10 +19,11 @@ export function startGame() {
 export function quitToMenu() {
   world.queryFirst(IsLocked)?.remove(IsLocked);
   enemyActions(world).reset();
-  itemActions(world).removeItems();
+  itemActions(world).reset();
   trainingActions(world).reset();
   upgradeActions(world).reset();
   combatActions(world).resetTower();
+  playerActions(world).reset();
   resetCharacter();
 
   useCameraStore.setState(useCameraStore.getInitialState());

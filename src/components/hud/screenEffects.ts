@@ -2,11 +2,13 @@ import { Color } from "three";
 import {
   abs,
   float,
+  floor,
   length,
   max,
   min,
   mix,
   mod,
+  remapClamp,
   round,
   screenCoordinate,
   screenUV,
@@ -16,8 +18,10 @@ import {
   vec2,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { NEVER, progressSince, towerPulse } from "../scene/interactive/eventProgress";
 import { boxDistance } from "../world-ui/shapes";
-import { LIGHT } from "../world-ui/theme";
+import { LIGHT, RED } from "../world-ui/theme";
+import { tearRows } from "./tear";
 import { HUD_HEIGHT, screenPoint, screenWidth, sharp, toPixels } from "./units";
 
 /** How much of each there is, from 0 to 1. */
@@ -25,13 +29,16 @@ export const cinematicBars = uniform(0);
 export const logoOpacity = uniform(0);
 export const menuGrid = uniform(0);
 export const lifeOpacity = uniform(0);
-/** What is left of the tower. */
+/** What is left of the tower, and when it was hit last, in seconds of the game. */
 export const life = uniform(1);
+export const towerHitAt = uniform(-NEVER);
 
 /** For nodes that mix colors as the screen shows them. */
 export const displayColor = (color: string) => uniform(new Color(color).convertLinearToSRGB());
 
 const light = displayColor(LIGHT);
+/** Brighter than the one of the theme, because it's thin and gone in a moment. */
+const alarm = displayColor(RED).mul(1.4);
 
 /** Of the bars of cinematic shots, as a part of the screen. */
 export const BAR_HEIGHT = 0.09;
@@ -44,6 +51,13 @@ const LOGO_SIZE = 80;
 const LIFE_LEFT = 92;
 const LIFE_TOP = 63.5;
 const LIFE_WIDTH = 351;
+/** How long a hit tears it into rows, in seconds, how high they are and how far they can jump. */
+const LIFE_TEAR_TIME = 0.5;
+const LIFE_ROW = 4;
+const LIFE_TEAR = 60;
+/** It gets red from the first to the second, as a part of all life. Never as red as a hit, so that one still shows. */
+const LOW_LIFE = [0.6, 0.1];
+const LOW_LIFE_RED = 0.7;
 /** Of the grid, also in `Loading.css`, and how much its lines darken. */
 const CELL = 7;
 const LINE = 1.6;
@@ -81,10 +95,15 @@ function logoDistance() {
     .div(scale);
 }
 
-/** A bar with a thin line and some marks around it. Where it is empty it is see-through. */
+/**
+ * A bar with a thin line and some marks around it. Where it is empty it is see-through.
+ * The less is left, the redder it is. A hit turns it all red for a moment, together with the hologram.
+ */
 function lifeBar(color: Node<"vec3">) {
   const end = LIFE_WIDTH / 2;
-  const x = screenPoint.x.sub(LIFE_LEFT + end);
+  const torn = progressSince(towerHitAt, LIFE_TEAR_TIME).oneMinus();
+  const shift = tearRows(floor(screenPoint.y.div(LIFE_ROW)), torn, 0.7).mul(LIFE_TEAR);
+  const x = screenPoint.x.sub(LIFE_LEFT + end).add(shift);
   const y = screenPoint.y.sub(LIFE_TOP);
   const toLine = y.sub(17);
 
@@ -98,7 +117,9 @@ function lifeBar(color: Node<"vec3">) {
 
   const full = mix(0.25, 1, step(x.div(LIFE_WIDTH).add(0.5), life));
   const opacity = max(max(sharp(marks), sharp(bar).mul(full)), sharp(thinLine).mul(0.5));
-  return mix(color, light, opacity.mul(lifeOpacity).mul(0.9));
+  const low = remapClamp(life, LOW_LIFE[1], LOW_LIFE[0], LOW_LIFE_RED, 0);
+  const red = max(low, towerPulse(towerHitAt));
+  return mix(color, mix(light, alarm, red), opacity.mul(lifeOpacity).mul(0.9));
 }
 
 /** What lies over the whole picture: a shadow along the edges, the bars of cinematic shots, the logo and the life. */

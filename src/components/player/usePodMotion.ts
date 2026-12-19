@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { clamp, degreesToRadians, quat, remap, remapClamp, smoothstep, vec3, type Vec3 } from "math";
+import { clamp, degreesToRadians, lerp, quat, remap, remapClamp, smoothstep, vec3, type Vec3 } from "math";
 import { easing, spring, spring3 } from "math/time";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
@@ -11,7 +11,10 @@ import {
   type AnimationMixer,
   type Object3D,
 } from "three";
+import { gameTime } from "../../gameClock";
+import { isExhausted } from "../../player/values";
 import { useStatusStore } from "../../stores/statusStore";
+import { world } from "../../world";
 import { characterStatus } from "./characterStatus";
 import useImpact from "./useImpact";
 
@@ -32,6 +35,12 @@ const MAX_BUMP_SPEED = 7;
 const FALL_TILT = 0.15;
 /** How far the body dips on landing, in meters. */
 const MAX_DIP = 0.18;
+/** Without energy the head hangs and the body sinks, in radians and meters. */
+const SLUMP_TILT = 0.5;
+const SLUMP_DIP = 0.28;
+/** How far the arms hang then, as if it jumped, and how fast its own animation is. */
+const SLUMP_LIFT = -1.4;
+const SLUMP_PACE = 0.3;
 /** Falling speed that lifts the arms all the way. */
 const LIFT_SPEED = 6;
 
@@ -96,6 +105,7 @@ const createMotion = () => ({
   bump: spring3.create(),
   pitch: spring.create(),
   roll: spring.create(),
+  slump: spring.create(),
   /** The velocity a moment ago. */
   trail: spring3.create(),
   lastVertical: 0,
@@ -110,7 +120,7 @@ const flow = vec3.create();
 
 /**
  * Gives the pod weight. It tilts where it goes, leans back to brake and into turns, bounces off walls, dips on landing, and
- * its arms trail behind when it jumps, falls and dashes.
+ * its arms trail behind when it jumps, falls and dashes. Without energy it slumps and sways.
  */
 export default function usePodMotion(
   group: RefObject<Object3D | null>,
@@ -154,7 +164,7 @@ export default function usePodMotion(
   useFrame(({ delta }) => {
     if (!group.current) return;
     const { linvel, inputDir } = characterStatus;
-    const { dip, lift, sweep, sway, bump, pitch, roll, trail } = motion;
+    const { dip, lift, sweep, sway, bump, pitch, roll, slump, trail } = motion;
     linvel.toArray(velocity);
     quat.invert(facing, characterStatus.quaternion.toArray(facing));
 
@@ -178,19 +188,25 @@ export default function usePodMotion(
     // These don't overshoot: a tilt that does looks like a pendulum
     spring.damp(pitch, tilt * heading[2] + brake + falling * FALL_TILT, 0.17, delta);
     spring.damp(roll, bank - tilt * heading[0], 0.2, delta);
-    group.current.rotation.x = pitch.value - soften(swing[2], BUMP_SWING, MAX_BUMP_LEAN);
-    group.current.rotation.z = roll.value + soften(swing[0], BUMP_SWING, MAX_BUMP_LEAN);
+    // With an overshoot, so it wakes up with a jerk
+    const weak = spring.update(slump, isExhausted(world) ? 1 : 0, 0.3, 0.55, delta).value;
+    const time = gameTime.value;
+    const droop = weak * (SLUMP_TILT + 0.07 * Math.sin(time * 2.3));
+    group.current.rotation.x = pitch.value - soften(swing[2], BUMP_SWING, MAX_BUMP_LEAN) + droop;
+    group.current.rotation.z =
+      roll.value + soften(swing[0], BUMP_SWING, MAX_BUMP_LEAN) + weak * 0.12 * Math.sin(time * 1.4);
+    mixer.timeScale = lerp(1, SLUMP_PACE, clamp(weak, 0, 1));
 
     // Jumping and landing push the body the other way
     dip.velocity -= linvel.y - motion.lastVertical;
     motion.lastVertical = linvel.y;
     spring.update(dip, 0, 0.14, 0.4, delta);
-    group.current.position.y = soften(dip.value, 0.3, MAX_DIP);
+    group.current.position.y = soften(dip.value, 0.3, MAX_DIP) - weak * (SLUMP_DIP + 0.05 * Math.sin(time * 1.9));
 
     // Only a dash is fast enough for the air to push the arms back. They swing past their usual pose when it stops.
     const drag = remapClamp(speed, WALK_SPEED, MAX_SPEED, 0, 1);
     vec3.transformQuat(flow, vec3.normalize(flow, flow), facing);
-    spring.update(lift, falling, 0.18, 0.45, delta);
+    spring.update(lift, lerp(falling, SLUMP_LIFT, weak), 0.18, 0.45, delta);
     spring.update(sweep, flow[2] * drag, 0.12, 0.4, delta);
     spring.update(sway, flow[0] * drag, 0.12, 0.4, delta);
     if (!arms.current) return;

@@ -1,7 +1,8 @@
 import type { World } from "koota";
 import { landShots, ramTargets, sway, updateDestroyed } from "./combat/systems";
-import { landEnemies, moveRunners, spawnRunners, touchPlayer } from "./enemies/systems";
+import { endWave, landEnemies, moveRunners, spawnRunners, touchPlayer } from "./enemies/systems";
 import { collectDrops, removePickedUp } from "./items/systems";
+import { recoverEnergy } from "./player/systems";
 import { updateTraining } from "./training/systems";
 
 /** What happens in each frame, in this order, once the player has moved. */
@@ -13,7 +14,9 @@ const schedule = [
   touchPlayer,
   ramTargets,
   landShots,
+  endWave,
   updateDestroyed,
+  recoverEnergy,
   updateTraining,
   collectDrops,
   removePickedUp,

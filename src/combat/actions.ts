@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 import { characterStatus } from "../components/player/characterStatus";
 import { IsLockCandidate, IsLocked, Lockable, Position, Velocity } from "../ecs/traits";
 import { itemActions } from "../items/actions";
+import { playerActions } from "../player/actions";
 import { Time } from "../time/traits";
 import { BLAST_LIFT, BLAST_RADIUS, BLAST_SPEED, DESTROY_TIME, RAM_PUSH, RAM_THROW } from "./config";
 import {
@@ -15,6 +16,7 @@ import {
   Hologram,
   IsTower,
   LastHit,
+  LostPieces,
   Shards,
   Sway,
   type ShardsShape,
@@ -54,20 +56,26 @@ export const combatActions = createActions((world) => {
       dissipationDistance: 25,
     });
 
-  /** Takes `damage` from the `Health` of something. With none left it falls apart and can leave a drop. */
+  /** Lets as many pieces fall off as the `part` of its `Health` that it has lost. */
+  const losePieces = (entity: Entity, part: number) => {
+    const { elapsed } = world.get(Time)!;
+    const { at } = entity.get(LostPieces)!;
+    for (let i = 0; i < Math.floor(part * at.length); i++) at[i] = Math.min(at[i], elapsed);
+  };
+
+  /** Takes `damage` from the `Health` of something, and pieces with it. With none left it falls apart and can leave a drop. */
   const hit = (entity: Entity, damage: number) => {
     entity.get(LastHit)!.time = world.get(Time)!.elapsed;
 
     const { value, max } = entity.get(Health)!;
     entity.set(Health, { value: Math.max(value - damage, 0), max });
-    if (value > damage) return;
+    if (value > damage) return losePieces(entity, 1 - (value - damage) / max);
 
     destroy(entity);
     const position = entity.get(Position)!;
     shake(position, 0.6);
     if (Math.random() < (entity.get(DropChance)?.value ?? 0)) {
-      // On the ground, also from something that was still falling
-      itemActions(world).spawnDrop([position.x, 0, position.z]);
+      itemActions(world).spawnDrop(position);
     }
   };
 
@@ -82,6 +90,7 @@ export const combatActions = createActions((world) => {
         Hittable({ radius: hitRadius }),
         LastHit,
         Lockable({ height: 2 * height }),
+        LostPieces,
         Position(new Vector3(...position)),
         Shards({ shape, height, heading, tilt, appearedAt: world.get(Time)!.elapsed }),
         Velocity,
@@ -89,7 +98,7 @@ export const combatActions = createActions((world) => {
 
     destroy,
 
-    /** Blows something up. That throws the player away from it, except in a dash. */
+    /** Blows something up. That throws the player away from it and takes its energy, except in a dash. */
     explode: (entity: Entity) => {
       destroy(entity, 1);
       const position = entity.get(Position)!;
@@ -98,6 +107,7 @@ export const combatActions = createActions((world) => {
       away.subVectors(characterStatus.position, position).setY(0);
       if (characterStatus.dashing || away.lengthSq() > BLAST_RADIUS ** 2) return;
       characterStatus.blast.copy(away).setLength(BLAST_SPEED).setY(BLAST_LIFT);
+      playerActions(world).loseEnergy();
     },
 
     /** Destroys something that the player dashes into with this `velocity`, and throws its pieces ahead. */

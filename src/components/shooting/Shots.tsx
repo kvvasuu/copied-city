@@ -4,6 +4,8 @@ import type { Mesh } from "three";
 import { color, instancedDynamicBufferAttribute, max, min, mix, positionGeometry, select, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { gameTime } from "../../gameClock";
+import { EXHAUSTED_FIRE_RATE } from "../../player/config";
+import { isExhausted } from "../../player/values";
 import { useStatusStore } from "../../stores/statusStore";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
@@ -85,8 +87,9 @@ export default function Shots() {
     ({ camera, delta }) => {
       const time = gameTime.value;
       if (useStatusStore.getState().firing && time >= nextShot.current) {
+        const rate = isExhausted(world) ? EXHAUSTED_FIRE_RATE : getUpgradeValue(world, "fireRate");
         // From the last shot and not from now, so the frame rate doesn't slow the fire down
-        nextShot.current = Math.max(nextShot.current, time - delta) + 1 / getUpgradeValue(world, "fireRate");
+        nextShot.current = Math.max(nextShot.current, time - delta) + 1 / rate;
         fire(camera);
       }
       if (mesh.current) mesh.current.visible = time < nextShot.current + LIFETIME;

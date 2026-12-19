@@ -2,7 +2,7 @@ import { trait } from "koota";
 
 export const IsPickable = trait();
 
-/** Not there for the player yet. Its shaders can compile before it shows up. */
+/** Not there for the player yet. */
 export const IsHidden = trait();
 
 /** A small item that the player collects on the way, without `E`. */

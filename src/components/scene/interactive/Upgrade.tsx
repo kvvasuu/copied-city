@@ -3,7 +3,7 @@ import type { Entity } from "koota";
 import { useTag, useTrait } from "koota/react";
 import { spring } from "math/time";
 import { useRef, useState } from "react";
-import { BoxGeometry, type Group, type Mesh } from "three";
+import { BoxGeometry, CylinderGeometry, type Group, type Mesh } from "three";
 import {
   color,
   dot,
@@ -17,7 +17,7 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { MeshStandardNodeMaterial } from "three/webgpu";
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 import { IsFocused, Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
 import { UPGRADE_HEIGHT, UPGRADE_TIME } from "../../../items/config";
@@ -42,6 +42,13 @@ const SPIN_SPEED = 0.6;
 /** Eight cubes and the core. */
 const COUNT = 9;
 const geometry = new BoxGeometry();
+
+/** From the upgrade to the sky, so that the player finds it. In meters. */
+const LINE_RADIUS = 0.04;
+const LINE_HEIGHT = 60;
+const lineGeometry = new CylinderGeometry(LINE_RADIUS, LINE_RADIUS, LINE_HEIGHT, 8, 1, true);
+lineGeometry.translate(0, LINE_HEIGHT / 2, 0);
+const lineMaterial = new MeshBasicNodeMaterial({ color: "#ffb52e", fog: false });
 
 /**
  * Eight cubes around a glowing core, as one. They move apart as the mesh's `userData.open` goes from 0 to 1.
@@ -94,11 +101,13 @@ export default function Upgrade({ entity }: { entity: Entity }) {
   const pickedUp = useTrait(entity, PickedUp);
   const spin = useRef<Group>(null);
   const mesh = useRef<Mesh>(null);
+  const line = useRef<Mesh>(null);
   const [open] = useState(() => spring.create());
   const [size] = useState(() => spring.create());
+  const [lineWidth] = useState(() => spring.create());
 
   useFrame(({ delta }) => {
-    if (!spin.current || !mesh.current) return;
+    if (!spin.current || !mesh.current || !line.current) return;
     spring.damp(open, focused ? 1 : 0, OPEN_TIME, delta);
     mesh.current.userData.open = open.value;
     spin.current.rotation.y = gameTime.value * SPIN_SPEED;
@@ -106,10 +115,16 @@ export default function Upgrade({ entity }: { entity: Entity }) {
     spring.damp(size, hidden ? 0 : 1, REVEAL_TIME, delta);
     spin.current.scale.setScalar(size.value);
     spin.current.visible = size.value > 0.01 || !sceneRendered;
+
+    spring.damp(lineWidth, hidden || pickedUp ? 0 : 1, REVEAL_TIME, delta);
+    line.current.scale.set(lineWidth.value, 1, lineWidth.value);
+    line.current.visible = lineWidth.value > 0.01 || !sceneRendered;
   });
 
   return (
-    <group position={entity.get(Position)}>
+    // A copy, as the place changes when the upgrade shows up
+    <group position={entity.get(Position)!.toArray()}>
+      <mesh ref={line} geometry={lineGeometry} material={lineMaterial} position-y={UPGRADE_HEIGHT} frustumCulled={false} />
       <InteractionHint entity={entity} labelPosition={[0, 0.75, 0]} />
       <group ref={spin} position={[0, UPGRADE_HEIGHT, 0]}>
         <mesh
@@ -120,6 +135,7 @@ export default function Upgrade({ entity }: { entity: Entity }) {
           quaternion={DIAGONAL_QUAT}
           userData-open={0}
           userData-pickedUpAt={pickedUp?.start ?? NEVER}
+          frustumCulled={false}
           castShadow
           receiveShadow
         />

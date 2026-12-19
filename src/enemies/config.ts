@@ -1,4 +1,4 @@
-import { degreesToRadians } from "math";
+import { degreesToRadians, remapClamp } from "math";
 import type { ShardsShape } from "../combat/traits";
 
 /** In points of `Health`. */
@@ -6,7 +6,7 @@ export const RUNNER_HEALTH = 40;
 /** What it takes from the tower, in points of `Health`. */
 export const RUNNER_DAMAGE = 10;
 /** In meters per second. */
-export const RUNNER_SPEED = 2.8;
+export const RUNNER_SPEED = 3;
 /** How likely it is to leave a drop, from 0 to 1. */
 export const RUNNER_DROP_CHANCE = 0.3;
 
@@ -27,13 +27,18 @@ export const FALL_SPEED = 40;
 /** How much lower it is with its front in the ground, in meters. */
 export const STUCK_DEPTH = 0.6;
 /** How long it stays there, and how long it then takes to rise, in seconds. */
-export const REST_TIME = 0.4;
-export const RISE_TIME = 0.5;
+export const REST_TIME = 0.35;
+export const RISE_TIME = 0.45;
 
 export const GROUP_SIZE = 4;
-/** Between two enemies of a group and between two groups, in seconds. */
-export const SPAWN_INTERVAL = 0.6;
-export const GROUP_INTERVAL = 5;
+/** Between two enemies of a group, in seconds. */
+export const SPAWN_INTERVAL = 0.45;
+/** How many come in a wave. */
+export const getGroups = (wave: number) => 2 + 2 * wave;
+/** From the last enemy of a group to the next group, in seconds. Shorter until the fifth wave. */
+export const getGroupInterval = (wave: number) => remapClamp(wave, 1, 5, 4.2, 3);
+/** From the choice of an upgrade to the next wave, in seconds. */
+export const BREAK_TIME = 3;
 /** How far a group is spread to both sides, in radians around the tower. */
 export const GROUP_SPREAD = degreesToRadians(25);
 /** At least this far from the last group and from the place right behind the tower, in radians. */

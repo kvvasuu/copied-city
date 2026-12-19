@@ -16,6 +16,7 @@ import {
   RUNNER_SHAPE,
   RUNNER_SPEED,
   SPAWN_INTERVAL,
+  getGroups,
 } from "./config";
 import { IsRunner, Landing, Wave } from "./traits";
 
@@ -23,15 +24,18 @@ import { IsRunner, Landing, Wave } from "./traits";
 const DUST_SIZE = 1.6;
 
 export const enemyActions = createActions((world) => ({
-  /** Lets the enemies come. */
-  start: () => {
-    world.get(Wave)!.nextSpawn = world.get(Time)!.elapsed + SPAWN_INTERVAL;
+  /** Lets the next wave come in `delay` seconds. */
+  startWave: (delay = SPAWN_INTERVAL) => {
+    const wave = world.get(Wave)!;
+    wave.number++;
+    wave.groups = getGroups(wave.number);
+    wave.nextSpawn = world.get(Time)!.elapsed + delay;
   },
 
   /** Takes every enemy away, and no new ones come. */
   reset: () => {
     world.query(IsRunner).destroyAll();
-    world.set(Wave, { nextSpawn: Infinity, side: 0, left: 0 });
+    Object.assign(world.get(Wave)!, { number: 0, groups: 0, nextSpawn: Infinity, left: 0 });
   },
 
   /** Lets a runner fall to `position` on the ground. `heading` is the way to the tower from there. */
@@ -57,7 +61,7 @@ export const enemyActions = createActions((world) => ({
     const position = runner.get(Position)!;
     const { x, z } = position;
     runner.get(Velocity)!.set(0, 0, 0);
-    combatActions(world).shake(position, 0.4);
+    combatActions(world).shake(position, 0.25);
     kickUpDust({ x, y: 0, z }, { x, y: 1, z }, DUST_SIZE);
   },
 

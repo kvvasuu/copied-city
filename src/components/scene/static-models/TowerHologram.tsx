@@ -5,7 +5,7 @@ import { color, floor, fract, mix, sin, smoothstep, step, uv } from "three/tsl";
 import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
 import { Hologram, IsTower, LastHit } from "../../../combat/traits";
 import { gameTime } from "../../../gameClock";
-import { createEventProgress, NEVER } from "../interactive/eventProgress";
+import { createEventProgress, createEventTime, NEVER, towerPulse } from "../interactive/eventProgress";
 import { RED } from "../../world-ui/theme";
 
 /** In meters. */
@@ -14,9 +14,8 @@ const GLOW_HEIGHT = 4;
 const SQUARES_HEIGHT = 3;
 const MIDDLE = 2;
 
-/** How long it takes to rise, and how long it's red after a hit, in seconds. */
+/** How long it takes to rise, in seconds. */
 const APPEAR_TIME = 1;
-const HIT_TIME = 1.2;
 
 /** Of the squares around the tower and from its bottom to the top. */
 const CELLS = 200;
@@ -45,8 +44,7 @@ const createHologramMaterial = (colorNode: Node<"vec3">, opacity: Node<"float">)
   return material;
 };
 
-/** Goes from 1 to 0 after a hit. */
-const createHit = () => smoothstep(0.35, 1, createEventProgress("hitAt", HIT_TIME)).oneMinus();
+const createHit = () => towerPulse(createEventTime("hitAt"));
 
 /** White light from the ground. A hit turns it red, and it goes higher. */
 function createGlowMaterial() {

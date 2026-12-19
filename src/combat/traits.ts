@@ -42,5 +42,8 @@ export const Shards = trait(() => ({
   appearedAt: 0,
 }));
 
+/** When each two of its eight pieces fell off, in seconds of the game. They do with every quarter of lost `Health`. */
+export const LostPieces = trait(() => ({ at: [1e6, 1e6, 1e6, 1e6] }));
+
 /** Goes from `middle` by `way`, back, and as far to the other side. */
 export const Sway = trait(() => ({ middle: new Vector3(), way: new Vector3() }));

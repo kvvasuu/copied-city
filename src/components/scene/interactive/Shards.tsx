@@ -10,6 +10,7 @@ import {
   hash,
   instancedDynamicBufferAttribute,
   max,
+  min,
   mix,
   normalGeometry,
   positionGeometry,
@@ -25,7 +26,7 @@ import {
 } from "three/tsl";
 import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import { DESTROY_TIME } from "../../../combat/config";
-import { Destroyed, LastHit, Shards as ShardsTrait } from "../../../combat/traits";
+import { Destroyed, LastHit, LostPieces, Shards as ShardsTrait } from "../../../combat/traits";
 import { Position } from "../../../ecs/traits";
 import { EXPLODE_DISTANCE } from "../../../enemies/config";
 import { gameTime } from "../../../gameClock";
@@ -37,12 +38,14 @@ import { NEVER, progressSince } from "./eventProgress";
 /** Of the glowing core, as a part of the whole. */
 const CORE_SCALE = 0.4;
 /** From the middle to the pieces, in meters. */
-const GAP = { rest: 0.03, hit: 0.09, charged: 0.12, burst: 0.9, blast: 2.6 };
+const GAP = { rest: 0.03, hit: 0.09, charged: 0.12, lost: 0.5, burst: 0.9, blast: 2.6 };
 /** What the core turns into as it blows up, in meters. */
 const BLAST_RADIUS = 1.4;
 /** How far the pieces fall, in meters. */
 const FALL = 1.1;
 const HIT_TIME = 0.25;
+/** How long a piece that a hit breaks off takes to fall and disappear. */
+const LOSE_TIME = 0.7;
 /** How long the pieces take to come together. */
 const APPEAR_TIME = 0.6;
 /** Up and down, in meters. */
@@ -55,7 +58,7 @@ const PIECES = 16;
 const PIECE_VERTICES = 12;
 
 /** What can be drawn at once, with what falls apart. */
-const COUNT = 24;
+const COUNT = 32;
 /** Where the middle is. */
 const places = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
 /** The tilt and the heading. */
@@ -64,6 +67,8 @@ const turns = new InstancedBufferAttribute(new Float32Array(COUNT * 2), 2);
 const shapes = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 /** When it appeared, was hit and was destroyed, in seconds of the game, and whether it blows up. */
 const events = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
+/** When each two of the pieces fell off, in seconds of the game. */
+const losses = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 
 /** Every piece as the same eighth of an octahedron, with its inner corner in the middle. */
 function createPieces() {
@@ -81,24 +86,35 @@ function createPieces() {
 }
 
 /**
- * The pieces come together as it shows up, and a hit pushes them away from the core for a moment. Once it's destroyed
- * they fly apart and fall.
+ * The pieces come together as it shows up, and a hit pushes them away from the core for a moment. Some fall off with
+ * the life it loses. Once it's destroyed the others fly apart and fall.
  */
 function createMaterial() {
   const place = instancedDynamicBufferAttribute<"vec3">(places, "vec3");
   const turned = instancedDynamicBufferAttribute<"vec2">(turns, "vec2");
   const shape = instancedDynamicBufferAttribute<"vec4">(shapes, "vec4");
   const event = instancedDynamicBufferAttribute<"vec4">(events, "vec4");
+  const loss = instancedDynamicBufferAttribute<"vec4">(losses, "vec4");
 
   const piece = vertexIndex.div(uint(PIECE_VERTICES));
   const isCore = piece.greaterThanEqual(uint(PIECES / 2));
   const isBack = piece.bitAnd(4).notEqual(0);
+  // One in front and the one across from it in the back fall off together
+  const pair = piece.bitXor(piece.shiftRight(1).bitAnd(2)).bitAnd(3);
+  const [first, second, third] = [0, 1, 2].map((i) => pair.equal(uint(i)));
+  const lostAt = select(
+    isCore,
+    float(NEVER),
+    select(first, loss.x, select(second, loss.y, select(third, loss.z, loss.w))),
+  );
 
   const appeared = progressSince(event.x, APPEAR_TIME);
   const scattered = appeared.oneMinus().pow(3);
   const hit = progressSince(event.y, HIT_TIME).oneMinus().pow(2);
   const destroyed = progressSince(event.z, DESTROY_TIME);
   const burst = destroyed.oneMinus().pow(3).oneMinus();
+  const lost = progressSince(lostAt, LOSE_TIME);
+  const thrown = lost.oneMinus().pow(3).oneMinus();
   const flash = smoothstep(0, 0.1, destroyed).mul(smoothstep(0.1, 0.45, destroyed).oneMinus());
   const blast = flash.mul(event.w);
   const toTower = distance(place.xz, vec2(TOWER_POSITION[0], TOWER_POSITION[2]));
@@ -108,9 +124,10 @@ function createMaterial() {
     .mul(GAP.hit)
     .add(charged.mul(GAP.charged))
     .add(scattered.mul(GAP.burst))
+    .add(thrown.mul(GAP.lost))
     .add(burst.mul(mix(GAP.burst, GAP.blast, event.w)))
     .add(GAP.rest);
-  const pieceScale = smoothstep(0.4, 1, destroyed).oneMinus().mul(smoothstep(0, 0.6, appeared));
+  const pieceScale = smoothstep(0.4, 1, max(destroyed, lost)).oneMinus().mul(smoothstep(0, 0.6, appeared));
   const coreScale = smoothstep(0.1, 0.5, destroyed)
     .oneMinus()
     .mul(smoothstep(0.4, 1, appeared))
@@ -133,7 +150,7 @@ function createMaterial() {
   const size = vec3(shape.x, select(isBack, shape.z, shape.y), shape.x);
   const corner = positionGeometry.mul(size);
   const coreCorner = mix(corner.mul(coreScale), positionGeometry.mul(flash.mul(BLAST_RADIUS)), event.w);
-  const tumble = vec3(2, 1.3, 0.8).mul(burst.add(scattered).mul(hash(piece).add(0.6)));
+  const tumble = vec3(2, 1.3, 0.8).mul(burst.add(scattered).add(thrown).mul(hash(piece).add(0.6)));
   const outwards = turn(vec3(1, 1, 1).normalize());
   const whole = select(
     isCore,
@@ -141,8 +158,10 @@ function createMaterial() {
     turn(rotate(corner.mul(pieceScale), tumble)).add(outwards.mul(gap)),
   );
 
-  const ahead = rotate(rotate(whole, vec3(turned.x, gameTime.mul(shape.w), 0)), vec3(0, turned.y, 0));
-  const fall = select(isCore, float(0), destroyed.pow(2).mul(-FALL));
+  // What has fallen off doesn't go around the core any more
+  const spin = min(gameTime, lostAt).mul(shape.w);
+  const ahead = rotate(rotate(whole, vec3(turned.x, spin, 0)), vec3(0, turned.y, 0));
+  const fall = select(isCore, float(0), max(destroyed, lost).pow(2).mul(-FALL));
   const hover = sin(gameTime.mul(1.5)).mul(HOVER);
 
   // The core lights the sides turned to it
@@ -164,8 +183,8 @@ function createMaterial() {
 const geometry = createPieces();
 const material = createMaterial();
 
-const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit), Not(Destroyed));
-const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, Destroyed));
+const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed));
+const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed));
 const notDestroyed = { start: NEVER, blast: 0 };
 let count = 0;
 
@@ -173,6 +192,7 @@ function write(
   { x, y, z }: Vector3Like,
   { shape, height, heading, tilt, appearedAt }: TraitRecord<typeof ShardsTrait>,
   hit: TraitRecord<typeof LastHit>,
+  lost: TraitRecord<typeof LostPieces>,
   destroyed = notDestroyed,
 ) {
   if (count === COUNT) return;
@@ -180,6 +200,7 @@ function write(
   turns.setXY(count, tilt, heading);
   shapes.setXYZW(count, shape.radius, shape.front, shape.back, shape.spin);
   events.setXYZW(count, appearedAt, hit.time, destroyed.start, destroyed.blast);
+  losses.set(lost.at, count * 4);
   count++;
 }
 
@@ -201,6 +222,7 @@ export default function Shards() {
     turns.needsUpdate = true;
     shapes.needsUpdate = true;
     events.needsUpdate = true;
+    losses.needsUpdate = true;
   });
 
   return (

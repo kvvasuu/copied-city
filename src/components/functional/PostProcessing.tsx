@@ -1,18 +1,28 @@
 import { useFrame } from "@react-three/fiber";
 import { useRenderPipeline } from "@react-three/tsl";
 import { useHas, useQueryFirst, useTrait } from "koota/react";
+import { remapClamp } from "math";
 import { spring } from "math/time";
 import { useCallback, useState } from "react";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { renderOutput, vec4 } from "three/tsl";
-import { Health, Hologram, IsTower } from "../../combat/traits";
+import { Health, Hologram, IsTower, LastHit } from "../../combat/traits";
+import { gameTime } from "../../gameClock";
+import { MAX_HITS } from "../../player/config";
+import { Energy } from "../../player/traits";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { uiClock } from "../../uiClock";
-import { cinematicBars, life, lifeOpacity, menuGrid, screenEffects } from "../hud/screenEffects";
+import { world } from "../../world";
+import { disturb, drain, glitch } from "../hud/glitch";
+import { cinematicBars, life, lifeOpacity, menuGrid, screenEffects, towerHitAt } from "../hud/screenEffects";
 
 const FADE_TIME = 0.2;
+
+/** How disturbed the picture is right after a blast, and then for as long as the pod has no energy. Less with some left. */
+const HIT_TIME = 0.5;
+const MAX_GLITCH = 0.5;
 
 export default function PostProcessing() {
   const setupPostProcessing = useCallback(({ renderPipeline, passes }: any) => {
@@ -22,8 +32,8 @@ export default function PostProcessing() {
     // SMAA detects edges on display-referred colors, so tone mapping and sRGB run before it.
     // No camera jitter, so Klipp's viewOffset (GroupFraming / screenPosition) stays intact.
     renderPipeline.outputColorTransform = false;
-    const picture = smaa(renderOutput(scenePass.add(bloomPass))) as any;
-    renderPipeline.outputNode = vec4(screenEffects(picture.rgb), 1);
+    const picture = smaa(renderOutput(scenePass.add(bloomPass))).getTextureNode();
+    renderPipeline.outputNode = vec4(screenEffects(disturb(picture)), 1);
   }, []);
 
   useRenderPipeline(setupPostProcessing);
@@ -32,8 +42,11 @@ export default function PostProcessing() {
   const [menu] = useState(() => spring.create(1));
   const [shownLife] = useState(() => spring.create(1));
   const [lifeBar] = useState(() => spring.create());
+  const [damage] = useState(() => spring.create());
+  const [weakness] = useState(() => spring.create());
   const tower = useQueryFirst(IsTower, Health);
   const health = useTrait(tower, Health);
+  const lastHit = useTrait(tower, LastHit);
   const defended = useHas(tower, Hologram);
   useFrame(() => {
     const { cinematicMode } = useCameraStore.getState();
@@ -44,9 +57,17 @@ export default function PostProcessing() {
 
     spring.damp(shownLife, health ? health.value / health.max : 1, FADE_TIME, uiClock.delta);
     life.value = shownLife.value;
+    if (lastHit) towerHitAt.value = lastHit.time;
     // Once there is something to defend the tower from
     spring.damp(lifeBar, defended && !cinematicMode ? 1 : 0, FADE_TIME, uiClock.delta);
     lifeOpacity.value = lifeBar.value;
+
+    const { hits, hitAt } = world.get(Energy)!;
+    const lost = Math.min(hits / MAX_HITS, 1);
+    spring.damp(damage, lost * MAX_GLITCH, FADE_TIME, uiClock.delta);
+    glitch.value = Math.max(damage.value, remapClamp(gameTime.value - hitAt, 0, HIT_TIME, 1, 0));
+    spring.damp(weakness, lost === 1 ? 1 : 0, FADE_TIME, uiClock.delta);
+    drain.value = weakness.value;
   });
 
   return null;

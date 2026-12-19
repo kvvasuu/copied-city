@@ -3,14 +3,11 @@ import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
 import { Destroyed, DropChance, Sway } from "../combat/traits";
 import { Interactable, Position } from "../ecs/traits";
-import { itemActions } from "../items/actions";
-import { IsHidden } from "../items/traits";
 import { Time } from "../time/traits";
 import {
   DUMMY_HEALTH,
   DUMMY_RADIUS,
   DUMMY_SHAPE,
-  REWARD_POSITION,
   STAGES,
   TERMINAL_POSITION,
   type DummyConfig,
@@ -42,11 +39,10 @@ export const trainingActions = createActions((world) => {
   };
 
   return {
-    /** Puts everything where the game starts, with the reward waiting for the first training. */
+    /** Puts everything where the game starts. */
     reset: () => {
       world.query(IsDummy).destroyAll();
       if (!world.queryFirst(IsTerminal)) world.spawn(IsTerminal, Position(new Vector3(...TERMINAL_POSITION)));
-      itemActions(world).spawnUpgrade(REWARD_POSITION);
       end();
     },
 
@@ -55,13 +51,11 @@ export const trainingActions = createActions((world) => {
       begin(0);
     },
 
-    /** Goes to the next stage. After the last one the reward shows up, if nobody has taken it yet. */
+    /** Goes to the next stage, or ends the training after the last one. */
     advance: () => {
       const next = (world.get(Training)!.stage ?? 0) + 1;
-      if (next < STAGES.length) return begin(next);
-      end();
-      const reward = world.queryFirst(IsHidden);
-      if (reward) itemActions(world).reveal(reward);
+      if (next < STAGES.length) begin(next);
+      else end();
     },
 
     leave: () => {

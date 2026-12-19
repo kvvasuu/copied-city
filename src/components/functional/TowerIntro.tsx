@@ -52,7 +52,7 @@ export default function TowerIntro() {
   const end = () => {
     setStage("done");
     useCameraStore.setState({ cinematicMode: false, towerShot: false });
-    enemyActions(world).start();
+    enemyActions(world).startWave();
   };
 
   return (

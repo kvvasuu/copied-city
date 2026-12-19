@@ -1,16 +1,16 @@
 import { createQuery, Global, Not, R, Self, type World } from "koota";
 import { deltaAngle, lerp, smoothstep, vec3 } from "math";
 import { combatActions } from "../combat/actions";
-import { Destroyed, IsTower, Shards } from "../combat/traits";
+import { Destroyed, DropChance, IsTower, Shards } from "../combat/traits";
 import { characterStatus, distanceToPlayer } from "../components/player/characterStatus";
 import { shotObstacles } from "../components/shooting/shooting";
 import { Position, Velocity } from "../ecs/traits";
+import { itemActions } from "../items/actions";
 import { Time } from "../time/traits";
 import { enemyActions } from "./actions";
 import {
   EXPLODE_DISTANCE,
   FALL_SPEED,
-  GROUP_INTERVAL,
   GROUP_SIZE,
   GROUP_SPREAD,
   MIN_TURN,
@@ -23,12 +23,14 @@ import {
   SPAWN_INTERVAL,
   STUCK_DEPTH,
   TOUCH_DISTANCE,
+  getGroupInterval,
 } from "./config";
 import { IsRunner, Landing, Wave } from "./traits";
 
 const landing = createQuery(Position, Shards, R(Landing, Global(Time)), Not(Destroyed), Self);
 const flying = createQuery(R(Position, Velocity, Global(Time)), IsRunner, Not(Landing), Not(Destroyed), Self);
 const touchable = createQuery(R(Position), IsRunner, Not(Destroyed), Self);
+const alive = createQuery(IsRunner, Not(Destroyed));
 
 const tower = vec3.create();
 const outwards = vec3.create();
@@ -69,6 +71,7 @@ export function spawnRunners(world: World) {
     if (isHidden(side) || isNear(side, wave.side)) return;
     wave.side = side;
     wave.left = GROUP_SIZE;
+    wave.groups--;
   }
 
   // Each one in its own part of the side, and none where the way is blocked
@@ -76,7 +79,21 @@ export function spawnRunners(world: World) {
   const part = (wave.left + Math.random()) / GROUP_SIZE;
   const side = wave.side + lerp(-GROUP_SPREAD, GROUP_SPREAD, part);
   if (findStart(side)) enemyActions(world).spawnRunner(start, side + Math.PI);
-  wave.nextSpawn = elapsed + (wave.left > 0 ? SPAWN_INTERVAL : GROUP_INTERVAL);
+
+  if (wave.left > 0) wave.nextSpawn = elapsed + SPAWN_INTERVAL;
+  else if (wave.groups > 0) wave.nextSpawn = elapsed + getGroupInterval(wave.number);
+  else wave.nextSpawn = Infinity;
+}
+
+/** The last enemy of a wave leaves an upgrade and no drop. The next wave waits until the player has taken it. */
+export function endWave(world: World) {
+  const { number, nextSpawn, end } = world.get(Wave)!;
+  if (number === 0 || nextSpawn < Infinity) return;
+
+  const enemy = world.queryFirst(alive);
+  if (!enemy) return itemActions(world).showUpgrade(end);
+  end.copy(enemy.get(Position)!);
+  if (enemy.has(DropChance) && world.query(alive).length === 1) enemy.remove(DropChance);
 }
 
 /** Enemies fall straight down and get stuck in the ground with their front. Then they rise and turn it to the tower. */

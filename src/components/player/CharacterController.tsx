@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
 import { IsLocked, Position } from "../../ecs/traits";
 import { useCameraStore } from "../../stores/cameraStore";
+import { EXHAUSTED_SPEED } from "../../player/config";
+import { isExhausted } from "../../player/values";
 import { useStatusStore } from "../../stores/statusStore";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
@@ -102,6 +104,7 @@ export default function CharacterController({ children }: { children: ReactNode 
       }
       blast.set(0, 0, 0);
       const stunned = motion.sinceBlast < STUN_TIME;
+      const exhausted = isExhausted(world);
 
       const target = world.queryFirst(IsLocked)?.get(Position);
       if (target) ahead.subVectors(target, position);
@@ -117,7 +120,8 @@ export default function CharacterController({ children }: { children: ReactNode 
       inputDir.normalize();
 
       motion.sinceDash += delta;
-      characterStatus.dashed = !stunned && dash && !motion.dashHeld && motion.sinceDash > getDashRecharge();
+      characterStatus.dashed =
+        !stunned && !exhausted && dash && !motion.dashHeld && motion.sinceDash > getDashRecharge();
       // A dash pressed while stunned starts right after that
       if (!stunned) motion.dashHeld = dash;
       if (characterStatus.dashed) {
@@ -148,7 +152,7 @@ export default function CharacterController({ children }: { children: ReactNode 
       } else if (moving) {
         const acceleration = linvel.dot(inputDir) > 0 ? ACCELERATION : COUNTER_ACCELERATION;
         const control = motion.onGround ? 1 : AIR_CONTROL;
-        change.copy(inputDir).multiplyScalar(WALK_SPEED).sub(linvel);
+        change.copy(inputDir).multiplyScalar(exhausted ? EXHAUSTED_SPEED : WALK_SPEED).sub(linvel);
         linvel.add(change.setY(0).clampLength(0, acceleration * control * delta));
       } else if (motion.onGround) {
         change.copy(linvel).setY(0).clampLength(0, DECELERATION * delta);
