@@ -27,8 +27,8 @@ importers:
         specifier: 10.0.0-canary.5818c9e
         version: 10.0.0-canary.5818c9e(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       koota:
-        specifier: 0.7.0-canary.3f6b968
-        version: 0.7.0-canary.3f6b968(@types/react@19.3.4)(react@19.3.1)
+        specifier: 0.7.0-canary.d675f02
+        version: 0.7.0-canary.d675f02(@types/react@19.3.4)(react@19.3.1)
       math:
         specifier: 0.0.0-canary-20261203-14f51529
         version: 0.0.0-canary-20261203-14f51529
@@ -1115,8 +1115,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  koota@0.7.0-canary.3f6b968:
-    resolution: {integrity: sha512-P7OiHz0H+UdhYoZe0QmBB6EiwuakZt7cvxpskan3g1oLV6JSnpzg1ZGyekUOQTjXGL2YxVK8F5rBtWjBATBS3g==}
+  koota@0.7.0-canary.d675f02:
+    resolution: {integrity: sha512-NNjTiTcXDFq3LWjuXGf2J26XPOyijq1NAAfafAMjNGIlaI7CxckkQRWfUAx3+92+7TtLh+JM7ZmBDo6bV7MvqA==}
     peerDependencies:
       '@types/react': '>=18.0.0'
       react: '>=18.0.0'
@@ -2465,7 +2465,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  koota@0.7.0-canary.3f6b968(@types/react@19.3.4)(react@19.3.1):
+  koota@0.7.0-canary.d675f02(@types/react@19.3.4)(react@19.3.1):
     optionalDependencies:
       '@types/react': 19.3.4
       react: 19.3.1

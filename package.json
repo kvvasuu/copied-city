@@ -17,7 +17,7 @@
     "@react-three/drei": "^11.0.0-alpha.8",
     "@react-three/fiber": "10.0.0-canary.5818c9e",
     "@react-three/tsl": "10.0.0-canary.5818c9e",
-    "koota": "0.7.0-canary.3f6b968",
+    "koota": "0.7.0-canary.d675f02",
     "math": "0.0.0-canary-20261203-14f51529",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
