@@ -1,0 +1,30 @@
+import { createQuery, R, Self, type Entity, type World } from "koota";
+import { Sphere, Vector3, type Ray, type Vector3Like } from "three";
+import { Lockable, Position } from "../ecs/traits";
+import { Hittable } from "./traits";
+
+const hittables = createQuery(R(Position, Lockable, Hittable), Self);
+
+const ball = new Sphere();
+const point = new Vector3();
+const nearest: { entity: Entity | undefined; distance: number } = { entity: undefined, distance: 0 };
+let ray: Ray;
+
+function check(position: Vector3Like, { height }: { height: number }, { radius }: { radius: number }, entity: Entity) {
+  ball.center.copy(position).y += height / 2;
+  ball.radius = radius;
+  if (!ray.intersectSphere(ball, point)) return;
+  const distance = ray.origin.distanceTo(point);
+  if (distance >= nearest.distance) return;
+  nearest.entity = entity;
+  nearest.distance = distance;
+}
+
+/** The first `Hittable` on `way` within `reach`, and how far it is. The next call changes what this one returned. */
+export default function castHittables(world: World, way: Ray, reach: number) {
+  ray = way;
+  nearest.entity = undefined;
+  nearest.distance = reach;
+  world.query(hittables).each(check);
+  return nearest;
+}

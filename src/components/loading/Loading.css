@@ -1,0 +1,204 @@
+.loading {
+  /* A pixel at 1080p */
+  --u: calc(100vh / 1080);
+  /* The same as in `screenEffects.ts` */
+  --grid-cell: max(4px, round(100vh * 7 / 1080, 1px));
+  --grid-line: max(1px, round(100vh * 1.6 / 1080, 1px));
+  --lines: #0e0c09;
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: #efe4d3;
+  background-color: #1a1711;
+  background-image:
+    linear-gradient(to right, var(--lines) var(--grid-line), transparent var(--grid-line)),
+    linear-gradient(to bottom, var(--lines) var(--grid-line), transparent var(--grid-line));
+  background-size: var(--grid-cell) var(--grid-cell);
+  box-shadow: 0 0 calc(220 * var(--u)) rgba(0, 0, 0, 0.5) inset;
+  transition: opacity 1s;
+
+  &.done {
+    opacity: 0;
+  }
+
+  header {
+    position: absolute;
+    top: calc(73 * var(--u));
+    left: calc(100 * var(--u));
+    display: flex;
+    align-items: baseline;
+    gap: calc(3 * var(--u));
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: calc(57 * var(--u));
+    font-weight: inherit;
+    letter-spacing: calc(3.8 * var(--u));
+    /* Like a lens that splits colors, the more the closer to the edge of the screen */
+    text-shadow:
+      calc(-2.5 * var(--u)) 0 calc(1 * var(--u)) rgba(50, 205, 195, 0.85),
+      calc(2.5 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u)) rgba(225, 40, 35, 0.8);
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .booting {
+    font-size: calc(27 * var(--u));
+    letter-spacing: calc(2.7 * var(--u));
+    -webkit-text-stroke: calc(1 * var(--u)) currentColor;
+    text-shadow:
+      calc(-1 * var(--u)) 0 calc(1 * var(--u)) rgba(50, 205, 195, 0.4),
+      calc(1 * var(--u)) 0 calc(1 * var(--u)) rgba(225, 40, 35, 0.6);
+
+    &::after {
+      content: "...";
+      display: inline-block;
+      animation: ellipsis steps(4, end) 1.5s infinite;
+    }
+  }
+
+  .steps {
+    position: absolute;
+    top: calc(184 * var(--u));
+    left: calc(129 * var(--u));
+    font-size: calc(21 * var(--u));
+    line-height: calc(42 * var(--u));
+    letter-spacing: calc(3 * var(--u));
+    white-space: pre-line;
+    -webkit-text-stroke: calc(0.8 * var(--u)) currentColor;
+    text-shadow:
+      calc(-1.8 * var(--u)) 0 calc(1 * var(--u)) rgba(50, 205, 195, 0.75),
+      calc(1.8 * var(--u)) 0 calc(1 * var(--u)) rgba(225, 40, 35, 0.65);
+
+    &::after {
+      content: "_";
+      animation: underscore steps(2, end) 1.5s infinite;
+    }
+  }
+
+  .rings {
+    position: absolute;
+    top: calc(54 * var(--u));
+    right: calc(118 * var(--u));
+    width: calc(52 * var(--u));
+    overflow: visible;
+    fill: none;
+    stroke: #b5ab93;
+    /* The other way round on this side of the screen */
+    filter: drop-shadow(calc(-1.5 * var(--u)) calc(1 * var(--u)) 0 rgba(190, 25, 25, 0.8))
+      drop-shadow(calc(1.5 * var(--u)) calc(-1 * var(--u)) 0 rgba(30, 150, 140, 0.8));
+
+    /* Off the middle, so it wobbles */
+    .ring {
+      animation: turn 1.2s linear infinite;
+    }
+
+    .disc {
+      fill: #b5ab93;
+      stroke: none;
+    }
+  }
+
+  .wordmark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(34 * var(--u));
+    color: var(--light);
+    opacity: 0.1;
+
+    svg {
+      width: calc(230 * var(--u));
+    }
+
+    div {
+      font-size: calc(150 * var(--u));
+      line-height: 1.1;
+      letter-spacing: calc(18 * var(--u));
+    }
+
+    small {
+      display: block;
+      font-size: calc(32 * var(--u));
+      letter-spacing: calc(3.6 * var(--u));
+    }
+  }
+}
+
+/* In the flow of the page and never too small, as it also has to fit on a phone */
+.message {
+  --u: max(100vh / 1080, 0.7px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(40 * var(--u));
+  padding: calc(73 * var(--u)) min(calc(100 * var(--u)), 8vw);
+  pointer-events: auto;
+
+  header,
+  .steps {
+    position: static;
+  }
+
+  h1 {
+    animation: none;
+  }
+
+  button {
+    padding: calc(8 * var(--u)) calc(30 * var(--u));
+    font: inherit;
+    font-size: calc(25 * var(--u));
+    letter-spacing: calc(3 * var(--u));
+    color: inherit;
+    background: rgba(239, 228, 211, 0.12);
+    border: 0;
+    border-left: calc(8 * var(--u)) solid currentColor;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: #1a1711;
+      background: #efe4d3;
+      outline: none;
+    }
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes ellipsis {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes underscore {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

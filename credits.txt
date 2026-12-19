@@ -1,0 +1,14 @@
+"Monochrome Fantasy City" by ReVoltage, CC BY 4.0, modified
+https://sketchfab.com/3d-models/monochrome-fantasy-city-cf6ffe55f8594d5a9c841d5beaaf8986
+
+"Nier Automata Pod 042" by Three_dots, CC BY 4.0, modified
+https://sketchfab.com/3d-models/nier-automata-pod-042-c375ac65941d4d3d99a0cea9f63ad4f1
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Gothic A1 by HanYang I&C Co., SIL Open Font License 1.1, modified
+https://fonts.google.com/specimen/Gothic+A1
+The license is in public/fonts/OFL.txt
+
+The look of the UI is based on
+https://metakirby5.github.io/yorha/

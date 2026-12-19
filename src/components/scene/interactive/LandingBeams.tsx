@@ -1,0 +1,85 @@
+import { useFrame } from "@react-three/fiber";
+import { createQuery, R, type TraitRecord } from "koota";
+import { useRef } from "react";
+import { CylinderGeometry, InstancedBufferAttribute, type Mesh, type Vector3Like } from "three";
+import { color, instancedDynamicBufferAttribute, positionGeometry, select, smoothstep, vec3 } from "three/tsl";
+import { MeshBasicNodeMaterial } from "three/webgpu";
+import { Position } from "../../../ecs/traits";
+import { FALL_SPEED, FALL_TIME, GROUP_SIZE } from "../../../enemies/config";
+import { Landing } from "../../../enemies/traits";
+import { gameTime } from "../../../gameClock";
+import { world } from "../../../world";
+import { NEVER } from "./eventProgress";
+import { RED } from "../../world-ui/theme";
+
+/** In meters. Far over the buildings. */
+const HEIGHT = 60;
+/** Of the line that shows where something will land, and of the trail behind it. */
+const LINE_RADIUS = 0.05;
+const TRAIL_RADIUS = 0.28;
+const TRAIL_LENGTH = 14;
+/** How long it takes to appear, and to disappear after the landing, in seconds. */
+const APPEAR_TIME = 0.15;
+const FADE_TIME = 0.9;
+
+const COUNT = 2 * GROUP_SIZE;
+/** The place on the ground, as x and z, and when something lands there, in seconds of the game. */
+const landings = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
+
+/** The lower half of its rows goes from the ground to what falls, and the upper half from there to the sky. */
+const geometry = new CylinderGeometry(1, 1, 1, 8, 32, true).translate(0, 0.5, 0);
+
+/** Opaque and thinner as it fades, as light can't be seen on the white sky. */
+function createBeamMaterial() {
+  const landing = instancedDynamicBufferAttribute<"vec3">(landings, "vec3");
+  const landed = gameTime.sub(landing.z);
+  const bottom = landed.mul(-FALL_SPEED).max(0);
+
+  const { x, y, z } = positionGeometry;
+  const isLower = y.lessThan(0.5);
+  // With more rows next to what falls
+  const above = y.mul(2).sub(1).max(0).pow(2).mul(HEIGHT);
+  const trail = select(isLower, 0, above.div(TRAIL_LENGTH).oneMinus().max(0).pow(1.5));
+  const shown = smoothstep(-FALL_TIME, APPEAR_TIME - FALL_TIME, landed).mul(
+    smoothstep(0, FADE_TIME, landed).oneMinus(),
+  );
+  const radius = trail.mul(TRAIL_RADIUS).add(LINE_RADIUS).mul(shown);
+
+  const material = new MeshBasicNodeMaterial({ fog: false });
+  material.positionNode = vec3(
+    x.mul(radius).add(landing.x),
+    select(isLower, bottom.mul(y).mul(2), bottom.add(above)),
+    z.mul(radius).add(landing.y),
+  );
+  // Any brighter, and tone mapping would turn it orange
+  material.colorNode = color(RED).mul(0.25);
+  return material;
+}
+
+const material = createBeamMaterial();
+
+const query = createQuery(R(Position, Landing));
+let count = 0;
+
+function write({ x, z }: Vector3Like, { at }: TraitRecord<typeof Landing>) {
+  if (count < COUNT) landings.setXYZ(count++, x, z, at);
+}
+
+/** A red line from the sky to where each enemy lands, so that the player sees it from everywhere. */
+export default function LandingBeams() {
+  const mesh = useRef<Mesh>(null);
+
+  useFrame(() => {
+    if (!mesh.current) return;
+    count = 0;
+    world.query(query).each(write);
+    mesh.current.visible = count > 0;
+    if (count === 0) return;
+    for (let i = count; i < COUNT; i++) landings.setZ(i, -NEVER);
+    landings.needsUpdate = true;
+  });
+
+  return (
+    <mesh ref={mesh} geometry={geometry} material={material} count={COUNT} visible={false} frustumCulled={false} />
+  );
+}

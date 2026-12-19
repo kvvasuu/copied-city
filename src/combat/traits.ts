@@ -1,0 +1,46 @@
+import { trait } from "koota";
+import { Vector3 } from "three";
+
+export const Health = trait({ value: 100, max: 100 });
+
+/** What the player defends. */
+export const IsTower = trait();
+
+/** The light around the tower, and since when it's on, in seconds of the game. */
+export const Hologram = trait({ shownAt: 0 });
+
+/** A ball around the middle of its `Lockable` that stops shots. */
+export const Hittable = trait(() => ({ radius: 0.5 }));
+
+/** How likely it is to leave a drop, from 0 to 1. Without it there is none. */
+export const DropChance = trait({ value: 1 });
+
+/** In seconds of the game. */
+export const LastHit = trait(() => ({ time: -1e6 }));
+
+/** When something starts to fall apart and when it's gone, in seconds of the game. With `blast` at 1 it blows up. */
+export const Destroyed = trait({ start: 0, end: 0, blast: 0 });
+
+/** Eight pieces around a glowing core, with their corners this far from the middle. In meters. */
+export interface ShardsShape {
+  radius: number;
+  front: number;
+  back: number;
+  /** In radians per second. */
+  spin: number;
+}
+
+/** How something looks, with its middle at `height` over its `Position`. Made of pieces that `<Shards>` draws. */
+export const Shards = trait(() => ({
+  shape: { radius: 0.5, front: 0.5, back: 0.5, spin: 0 } as ShardsShape,
+  height: 1,
+  /** Where it goes, in radians from the z axis to the x axis. */
+  heading: 0,
+  /** In radians. Without it the front is up, with a quarter of a turn it's ahead. */
+  tilt: 0,
+  /** In seconds of the game. */
+  appearedAt: 0,
+}));
+
+/** Goes from `middle` by `way`, back, and as far to the other side. */
+export const Sway = trait(() => ({ middle: new Vector3(), way: new Vector3() }));

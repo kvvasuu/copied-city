@@ -1,0 +1,106 @@
+import { BlendCurves } from "@pmndrs/klipp";
+import { Klipp, type KlippProps } from "@pmndrs/klipp/react";
+import { Canvas } from "@react-three/fiber";
+import { WorldProvider } from "koota/react";
+import { Suspense } from "react";
+import DebugPanel from "./components/debug/DebugPanel";
+import DebugStats from "./components/debug/DebugStats";
+import GameLoop from "./components/functional/GameLoop";
+import PostProcessing from "./components/functional/PostProcessing";
+import { Preload } from "./components/functional/Preload";
+import ControlsScreen from "./components/hud/ControlsScreen";
+import FpsCounter from "./components/hud/FpsCounter";
+import HudLayer from "./components/hud/HudLayer";
+import MainMenu from "./components/hud/MainMenu";
+import PauseScreen from "./components/hud/PauseScreen";
+import SettingsScreen from "./components/hud/SettingsScreen";
+import TowerCaption from "./components/hud/TowerCaption";
+import UpgradeScreen from "./components/hud/UpgradeScreen";
+import { Scene } from "./components/scene/Scene";
+import Sky, { SUN_POSITION } from "./components/scene/Sky";
+import Loading from "./components/loading/Loading";
+import { useStatusStore } from "./stores/statusStore";
+import { CameraController } from "./components/functional/CameraController";
+import { world } from "./world";
+
+const customBlends: KlippProps["customBlends"] = [
+  { to: "tower", blend: { damping: 0.6 } },
+  { from: "tower", blend: { damping: 0.6 } },
+  // Back to the menu, which can be from the other side of the city
+  { to: "start", blend: { curve: BlendCurves.linear, time: 0 } },
+];
+
+export default function App() {
+  return (
+    <WorldProvider world={world}>
+      <Loading />
+
+      <DebugPanel />
+
+      <Canvas
+        renderer={{
+          antialias: false,
+          forceWebGL: false,
+          shadows: true,
+        }}
+        dpr={1}
+        camera={{
+          position: [0, 0, 0],
+          fov: 80,
+          far: 100,
+        }}
+        forceEven
+      >
+        <GameLoop />
+        <DebugStats />
+
+        {/* Around the scene too, so <MeshObstacles> in it reach the cameras. */}
+        <Klipp defaultBlend={{ damping: 0.5 }} customBlends={customBlends}>
+          <CameraController />
+
+          <PostProcessing />
+          <Suspense fallback={null}>
+            <Scene />
+            <directionalLight
+              position={SUN_POSITION}
+              intensity={2}
+              color={0xffffff}
+              castShadow
+              shadow-mapSize-width={4096}
+              shadow-mapSize-height={4096}
+              shadow-camera-near={0.5}
+              shadow-camera-far={100}
+              shadow-camera-left={-50}
+              shadow-camera-right={50}
+              shadow-camera-top={50}
+              shadow-camera-bottom={-50}
+              shadow-bias={-0.001}
+              shadow-normalBias={0.005}
+              shadow-blurSamples={20}
+            />
+            <fog args={[0xfafafa, 5, 100]} attach="fog" />
+
+            <Sky />
+
+            <HudLayer>
+              <TowerCaption />
+              <MainMenu />
+              <PauseScreen />
+              <ControlsScreen />
+              <SettingsScreen />
+              <UpgradeScreen />
+              <FpsCounter />
+            </HudLayer>
+
+            <Preload
+              all
+              onComplete={() => {
+                useStatusStore.setState({ sceneRendered: true });
+              }}
+            />
+          </Suspense>
+        </Klipp>
+      </Canvas>
+    </WorldProvider>
+  );
+}

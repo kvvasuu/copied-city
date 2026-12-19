@@ -1,0 +1,166 @@
+import { BlendHints } from "@pmndrs/klipp";
+import { Aim, Body, Extension, InputController, Noise, VirtualCamera } from "@pmndrs/klipp/react";
+import type { OrbitFollowBodyThree, PanTiltAimThree } from "@pmndrs/klipp/three";
+import { useQueryFirst } from "koota/react";
+import { radiansToDegrees } from "math";
+import { useMemo, useRef } from "react";
+import { IsLocked, Lockable, Position } from "../../ecs/traits";
+import { useCameraStore } from "../../stores/cameraStore";
+import { useMainStore } from "../../stores/mainStore";
+import { useSettingsStore } from "../../stores/settingsStore";
+import { useStatusStore } from "../../stores/statusStore";
+import { characterStatus, PLAYER_START_POS, PLAYER_START_ROTATION_Y } from "../player/characterStatus";
+import TargetLock from "../targeting/TargetLock";
+import CameraInput from "./CameraInput";
+import ImpactImpulse from "./ImpactImpulse";
+import PlayerControls from "./PlayerControls";
+import PlayerLens from "./PlayerLens";
+import PointerDriftPiece from "./PointerDrift";
+import TowerIntro from "./TowerIntro";
+
+/** Mouse look of each player camera. Also on the right button, which takes over the mouse while it is held to zoom. */
+const FOLLOW_LOOK = { axes: { x: "horizontal", y: "vertical" }, gain: 0.25, zoomAxis: "zoom" };
+const FIRST_PERSON_LOOK = { axes: { x: "pan", y: "tilt" }, gain: 0.15, zoomAxis: "zoom" };
+
+/** How far the follow camera starts, as the natural log of a multiple of its orbits. The wheel goes from half to twice. */
+const DEFAULT_ZOOM = Math.log(1.3);
+
+/** `look` with the sensitivity from the settings. */
+function useLook<T extends { gain: number }>(look: T) {
+  const sensitivity = useSettingsStore((state) => state.sensitivity);
+  return useMemo(() => ({ ...look, gain: look.gain * sensitivity }), [look, sensitivity]);
+}
+
+/** Goes inside the `<Klipp>` in App, which also holds the city's `<MeshObstacles>`. */
+export function CameraController() {
+  const run = useStatusStore((state) => state.run);
+  return <Cameras key={run} />;
+}
+
+function Cameras() {
+  const gameStarted = useStatusStore((state) => state.gameStarted);
+  const cameraTarget = useCameraStore((state) => state.cameraTarget);
+  const view = useCameraStore((state) => state.view);
+  const terrain = useMainStore((state) => state.terrain);
+  const shake = useSettingsStore((state) => state.shake);
+  const followLook = useLook(FOLLOW_LOOK);
+  const firstPersonLook = useLook(FIRST_PERSON_LOOK);
+
+  const orbitRef = useRef<OrbitFollowBodyThree>(null);
+  const panTiltRef = useRef<PanTiltAimThree>(null);
+
+  const locked = useQueryFirst(IsLocked);
+  const recentering = { enabled: !!locked, wait: 0, time: 0.3 };
+
+  return (
+    <>
+      <VirtualCamera name="start" active={!gameStarted} priority={100} hints={BlendHints.sphericalPosition}>
+        <Body.Follow target={PLAYER_START_POS} offset={[-1, 0, 1]} bindingMode="worldSpace" />
+        <Aim.HardLookAt target={PLAYER_START_POS} />
+        <Extension.GroupFraming
+          members={[{ target: PLAYER_START_POS, radius: 0.5 }]}
+          padding={0.1}
+          screenPosition={[0.2, 0]}
+          fitMode="rigid"
+        />
+        <PointerDriftPiece />
+      </VirtualCamera>
+
+      <VirtualCamera name="follow" active priority={2}>
+        <Body.OrbitFollow
+          ref={orbitRef}
+          target={characterStatus.position}
+          orbits={{
+            top: { height: 2, radius: 3 },
+            center: { height: 0.4, radius: 1.5 },
+            bottom: { height: -1, radius: 0.8 },
+          }}
+          damping={0.1}
+          orbitStyle="threeRing"
+          horizontal={{ center: 180 - radiansToDegrees(PLAYER_START_ROTATION_Y), damping: 0.1, recentering }}
+          vertical={{ damping: 0.1, recentering }}
+          recenteringTarget="axisCenter"
+          radial={{ center: DEFAULT_ZOOM, damping: 0.2 }}
+        />
+        <InputController
+          mouseButtons={{ left: followLook, right: followLook }}
+          touches={{
+            one: { axes: { x: "horizontal", y: "vertical" } },
+          }}
+          suppressContextMenu
+          blendThreshold={0.7}
+          enabled={!locked}
+        />
+        {/* On its own, as it works while locked too */}
+        <InputController
+          pinch={{ axis: "radial" }}
+          wheel={{ axis: "radial", gain: 0.003, invert: true }}
+          blendThreshold={0.7}
+        />
+        <Aim.RotationComposer
+          target={locked?.get(Position)}
+          targetOffset={[0, (locked?.get(Lockable)?.height ?? 0) / 2, 0]}
+          lookAt={locked ? "target" : "body"}
+          damping={0.3}
+        />
+        <Extension.Decollider
+          decollision={{
+            minimumDistanceFromTarget: 0,
+            enabled: true,
+            damping: 0.4,
+            smoothingTime: 0.2,
+          }}
+          terrainResolution={{
+            enabled: true,
+            damping: 0.4,
+            maximumRaycast: 5,
+          }}
+          terrain={terrain?.current}
+        />
+        <Extension.CameraOffset offset={[0.3, 0.4, 0]} />
+
+        <PlayerLens fov={gameStarted ? 80 : 75} dashFov={100} fovDamping={0.3} />
+        <Noise.ImpulseListener gain={shake} shake={{ rotationAmplitude: [3, 1, 3], frequencyGain: 8 }} />
+        <PlayerControls blendThreshold={0.6} />
+      </VirtualCamera>
+
+      <VirtualCamera name="first-person" active={view === "firstPerson"} priority={3} hints={BlendHints.ignoreTarget}>
+        <Body.HardLockToTarget target={characterStatus.renderPosition} />
+        <Aim.PanTilt ref={panTiltRef} tilt={{ range: [-85, 85] }} />
+        <InputController
+          mouseButtons={{ left: firstPersonLook, right: firstPersonLook }}
+          touches={{ one: firstPersonLook }}
+          suppressContextMenu
+          blendThreshold={0.2}
+        />
+        <PlayerLens />
+        <Noise.ImpulseListener gain={shake} shake={{ rotationAmplitude: [5, 2, 5], frequencyGain: 8 }} />
+        <PlayerControls blendThreshold={0.2} />
+        <VirtualCamera.WhileOnScreen
+          blendThreshold={0.85}
+          onEnter={() => useStatusStore.setState({ playerHidden: true })}
+          onLeave={() => useStatusStore.setState({ playerHidden: false })}
+        />
+        <Extension.CameraOffset offset={[0, 0.3, 0]} />
+      </VirtualCamera>
+
+      {/* Goes up to the target from the side the camera is already on */}
+      <VirtualCamera name="target" active={!!cameraTarget} priority={5} hints={BlendHints.inheritPosition}>
+        <Body.OrbitFollow target={cameraTarget} radius={0.95} vertical={{ range: [3, 10] }} />
+        <Aim.HardLookAt target={cameraTarget} />
+        {/* Past the player, who can stand in between */}
+        <Extension.CameraOffset offset={[0.65, 0, 0]} preserveComposition />
+        <Noise.ImpulseListener
+          gain={shake}
+          shake={{ positionAmplitude: [0.05, 0.05, 0.05], rotationAmplitude: [8, 5, 10], frequencyGain: 10 }}
+        />
+      </VirtualCamera>
+
+      <TowerIntro />
+
+      <CameraInput orbitRef={orbitRef} panTiltRef={panTiltRef} />
+      <TargetLock orbitRef={orbitRef} />
+      <ImpactImpulse />
+    </>
+  );
+}

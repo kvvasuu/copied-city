@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "Gothic A1";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./assets/GothicA1.woff2") format("woff2");
+}
+
+:root {
+  --dark: #0d0e09;
+  --light: #bab5a1;
+
+  font-family: "Gothic A1", monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--light);
+  background: var(--dark);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    font-size: 12px;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#root {
+  position: relative;
+  height: 100%;
+}
+
+canvas {
+  display: block;
+}
+
+.debug-panel {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  z-index: 1;
+  margin: 0;
+  padding: 1rem;
+  font:
+    0.875rem / 1.25rem monospace;
+  background: rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  user-select: none;
+}

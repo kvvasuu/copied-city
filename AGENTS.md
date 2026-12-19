@@ -1,0 +1,1 @@
+Before writing camera code with `@pmndrs/klipp`, read `node_modules/@pmndrs/klipp/dist/docs/AGENTS.md`.

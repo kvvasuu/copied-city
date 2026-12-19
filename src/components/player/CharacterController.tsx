@@ -1,0 +1,200 @@
+import { useKeyboardControls } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { lerp } from "math";
+import { easing } from "math/time";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
+import { IsLocked, Position } from "../../ecs/traits";
+import { useCameraStore } from "../../stores/cameraStore";
+import { useStatusStore } from "../../stores/statusStore";
+import { getUpgradeValue } from "../../upgrades/values";
+import { world } from "../../world";
+import { findContact, findGround } from "../collision/colliders";
+import { characterStatus } from "./characterStatus";
+
+const CAPSULE_RADIUS = 0.34;
+const CAPSULE_HALF_LENGTH = 0.3;
+
+const WALK_SPEED = 8;
+/** Not faster: the player would move by more than its radius in one physics step, and could go through walls. */
+const DASH_SPEED = 20;
+/** In seconds. */
+const DASH_TIME = 0.45;
+const ACCELERATION = 24;
+const COUNTER_ACCELERATION = 36;
+const DECELERATION = 16;
+const AIR_CONTROL = 0.3;
+const TURN_SPEED = 15;
+
+/** How long a blast takes the controls away, in seconds. About as long as the player is in the air after it. */
+const STUN_TIME = 0.5;
+/** From one blast to the next that can throw the player, in seconds. A group of runners blows up faster than that. */
+const BLAST_INTERVAL = 1.5;
+
+const JUMP_SPEED = 3;
+const GRAVITY = 5;
+const FALL_GRAVITY = 10;
+const MAX_FALL_SPEED = 50;
+
+/** From the center of the capsule's lower cap to the ground. */
+const HOVER_HEIGHT = 0.84;
+/** Ground this far below still pulls the player down while it isn't in the air. */
+const GROUND_REACH = 1.64;
+const GROUND_SENSOR_RADIUS = 0.12;
+const HOVER_STIFFNESS = 300;
+const HOVER_DAMPING = 50;
+
+const MAX_CONTACTS = 4;
+
+/** From one dash to the next, in seconds. */
+export const getDashRecharge = () => DASH_TIME + getUpgradeValue(world, "dash");
+
+const ahead = new Vector3();
+const right = new Vector3();
+const change = new Vector3();
+const facing = new Quaternion();
+const axis = new Line3();
+const normal = new Vector3();
+
+function placeAxis() {
+  axis.start.copy(characterStatus.position).y += CAPSULE_HALF_LENGTH;
+  axis.end.copy(characterStatus.position).y -= CAPSULE_HALF_LENGTH;
+}
+
+export default function CharacterController({ children }: { children: ReactNode }) {
+  const group = useRef<Group>(null);
+  const sceneRendered = useStatusStore((state) => state.sceneRendered);
+  const run = useStatusStore((state) => state.run);
+  const [, getKeys] = useKeyboardControls();
+  const [motion] = useState(() => ({
+    previousPosition: characterStatus.position.clone(),
+    previousQuaternion: characterStatus.quaternion.clone(),
+    onGround: false,
+    dashHeld: false,
+    dashDirection: new Vector3(),
+    dashEndSpeed: 0,
+    sinceDash: Infinity,
+    sinceBlast: Infinity,
+  }));
+
+  // Otherwise the player would be drawn on the way to the start, and could still be dashing or stunned
+  useEffect(() => {
+    motion.previousPosition.copy(characterStatus.position);
+    motion.previousQuaternion.copy(characterStatus.quaternion);
+    motion.sinceDash = Infinity;
+    motion.sinceBlast = Infinity;
+  }, [motion, run]);
+
+  useFrame(
+    ({ camera, delta }) => {
+      if (!sceneRendered) return;
+      const { position, quaternion, linvel, blast, inputDir } = characterStatus;
+      const { forward, backward, leftward, rightward, dash, jump } = getKeys();
+
+      motion.previousPosition.copy(position);
+      motion.previousQuaternion.copy(quaternion);
+
+      motion.sinceBlast += delta;
+      if (blast.lengthSq() > 0 && motion.sinceBlast > BLAST_INTERVAL) {
+        linvel.copy(blast);
+        motion.onGround = false;
+        motion.sinceBlast = 0;
+      }
+      blast.set(0, 0, 0);
+      const stunned = motion.sinceBlast < STUN_TIME;
+
+      const target = world.queryFirst(IsLocked)?.get(Position);
+      if (target) ahead.subVectors(target, position);
+      else camera.getWorldDirection(ahead);
+      ahead.setY(0).normalize();
+      right.crossVectors(ahead, Object3D.DEFAULT_UP);
+      inputDir.set(0, 0, 0);
+      if (forward) inputDir.add(ahead);
+      if (backward) inputDir.sub(ahead);
+      if (rightward) inputDir.add(right);
+      if (leftward) inputDir.sub(right);
+      if (stunned) inputDir.set(0, 0, 0);
+      inputDir.normalize();
+
+      motion.sinceDash += delta;
+      characterStatus.dashed = !stunned && dash && !motion.dashHeld && motion.sinceDash > getDashRecharge();
+      // A dash pressed while stunned starts right after that
+      if (!stunned) motion.dashHeld = dash;
+      if (characterStatus.dashed) {
+        const held = inputDir.lengthSq() > 0;
+        // With no direction held, a dash goes where the camera looks or at the locked target
+        const { x, z } = motion.dashDirection.copy(held ? inputDir : ahead);
+        linvel.set(x * DASH_SPEED, linvel.y, z * DASH_SPEED);
+        motion.dashEndSpeed = held ? WALK_SPEED : 0;
+        motion.sinceDash = 0;
+      }
+      const dashing = motion.sinceDash < DASH_TIME;
+      characterStatus.dashing = dashing;
+      if (dashing) inputDir.copy(motion.dashDirection);
+
+      const moving = inputDir.lengthSq() > 0;
+      characterStatus.aiming = !!target || useCameraStore.getState().zoomed || useStatusStore.getState().firing;
+      if (moving || characterStatus.aiming) {
+        const { x, z } = characterStatus.aiming ? ahead : inputDir;
+        facing.setFromAxisAngle(Object3D.DEFAULT_UP, Math.atan2(x, z));
+        quaternion.slerp(facing, TURN_SPEED * delta);
+      }
+
+      if (dashing) {
+        // Only a limit, so a dash that a wall stopped doesn't push into it again
+        const limit = lerp(DASH_SPEED, motion.dashEndSpeed, easing.cubicIn(motion.sinceDash / DASH_TIME));
+        const { x, z } = change.copy(linvel).setY(0).clampLength(0, limit);
+        linvel.set(x, linvel.y, z);
+      } else if (moving) {
+        const acceleration = linvel.dot(inputDir) > 0 ? ACCELERATION : COUNTER_ACCELERATION;
+        const control = motion.onGround ? 1 : AIR_CONTROL;
+        change.copy(inputDir).multiplyScalar(WALK_SPEED).sub(linvel);
+        linvel.add(change.setY(0).clampLength(0, acceleration * control * delta));
+      } else if (motion.onGround) {
+        change.copy(linvel).setY(0).clampLength(0, DECELERATION * delta);
+        linvel.sub(change);
+      }
+
+      placeAxis();
+      const groundDistance = findGround(axis.end, GROUND_SENSOR_RADIUS, GROUND_REACH);
+      const touchesGround = groundDistance < HOVER_HEIGHT && linvel.y <= 0;
+      characterStatus.jumped = !stunned && jump && motion.onGround;
+      motion.onGround = !characterStatus.jumped && (touchesGround || (motion.onGround && groundDistance < GROUND_REACH));
+
+      if (characterStatus.jumped) {
+        linvel.y = JUMP_SPEED;
+      } else if (motion.onGround) {
+        const lift = HOVER_STIFFNESS * (HOVER_HEIGHT - groundDistance) - HOVER_DAMPING * linvel.y;
+        linvel.y += lift * delta;
+      } else {
+        const gravity = linvel.y < 0 ? FALL_GRAVITY : GRAVITY;
+        linvel.y = Math.max(linvel.y - gravity * delta, -MAX_FALL_SPEED);
+      }
+
+      position.addScaledVector(linvel, delta);
+
+      for (let i = 0; i < MAX_CONTACTS; i++) {
+        placeAxis();
+        const depth = findContact(axis, CAPSULE_RADIUS, normal);
+        if (depth <= 0) break;
+        position.addScaledVector(normal, depth);
+        linvel.addScaledVector(normal, Math.max(-linvel.dot(normal), 0));
+      }
+    },
+    { phase: "physics", id: "character" },
+  );
+
+  useFrame(
+    ({ overstep }) => {
+      if (!group.current) return;
+      const { position, quaternion, renderPosition } = characterStatus;
+      renderPosition.lerpVectors(motion.previousPosition, position, overstep);
+      group.current.position.copy(renderPosition);
+      group.current.quaternion.slerpQuaternions(motion.previousQuaternion, quaternion, overstep);
+    },
+    // Before everything that reads `renderPosition`
+    { before: "update" },
+  );
+
+  return <group ref={group}>{children}</group>;
+}

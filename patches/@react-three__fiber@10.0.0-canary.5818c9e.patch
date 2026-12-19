@@ -1,0 +1,29 @@
+diff --git a/dist/shared/fiber.CBFCkuNW.mjs b/dist/shared/fiber.CBFCkuNW.mjs
+index 0e6b160574eb047731158567e1861fc61d67d549..59b9daedc9ea7742917008d092c8f1375bbe8b1c 100644
+--- a/dist/shared/fiber.CBFCkuNW.mjs
++++ b/dist/shared/fiber.CBFCkuNW.mjs
+@@ -205,6 +205,15 @@ function stateForScheduler(state) {
+   }
+   return view;
+ }
++const frameStates = /* @__PURE__ */ new WeakMap();
++function stateForFrame(state) {
++  let view = frameStates.get(state);
++  if (!view) {
++    view = cloneState(state);
++    frameStates.set(state, view);
++  }
++  return view;
++}
+ function defineRendererAccessors(state) {
+   Object.defineProperty(state, "gl", {
+     get() {
+@@ -351,7 +360,7 @@ function useFrame(callback, priorityOrOptions) {
+         });
+       }
+       const wrappedCallback = (frameState, delta) => {
+-        const mergedState = cloneState(store.getState());
++        const mergedState = stateForFrame(store.getState());
+         mergedState.time = frameState.time;
+         mergedState.delta = frameState.delta;
+         mergedState.elapsed = frameState.elapsed;
