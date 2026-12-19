@@ -5,6 +5,7 @@ import { BREAK_TIME } from "../../enemies/config";
 import { Wave } from "../../enemies/traits";
 import { afterSeconds, gameTime } from "../../gameClock";
 import { useStatusStore } from "../../stores/statusStore";
+import { LAST_WAVE } from "../../victory/config";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
 import Shape from "../world-ui/Shape";
@@ -46,7 +47,7 @@ export default function WaveTitle() {
     <Fade visible={coming && !paused}>
       <group position-y={Y}>
         <Strip {...STRIP} />
-        <Title color={CREAM}>{`WAVE ${number}`}</Title>
+        <Title color={CREAM}>{number === LAST_WAVE ? "FINAL WAVE" : `WAVE ${number}`}</Title>
         <Shape
           width={LINE.width + 4}
           height={LINE.height + 4}

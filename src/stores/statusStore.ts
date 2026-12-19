@@ -9,9 +9,9 @@ export type StatusStore = {
   paused: boolean;
   /**
    * What is open over the main menu or over the paused game. `quit` asks before going back to the main menu, `upgrade` lets
-   * the player choose one, and `defeat` ends the run.
+   * the player choose one, and `defeat` ends the run. `victory` ends it or lets it go on, over the running game.
    */
-  page: "controls" | "settings" | "quit" | "upgrade" | "defeat" | null;
+  page: "controls" | "settings" | "quit" | "upgrade" | "defeat" | "victory" | null;
   /** Changes when the game goes back to its start. What has to start over too uses it as a `key`. */
   run: number;
   /** Where the run starts. At the tower after a defeat and with the quick start, without the way there. */

@@ -1,8 +1,8 @@
 import { BlendCurves } from "@pmndrs/klipp";
 import { Klipp, type KlippProps } from "@pmndrs/klipp/react";
 import { Canvas } from "@react-three/fiber";
-import { WorldProvider } from "koota/react";
-import { Suspense, type ReactNode } from "react";
+import { useTrait, WorldProvider } from "koota/react";
+import { Suspense, useMemo, type ReactNode } from "react";
 import DebugPanel from "./components/debug/DebugPanel";
 import DebugStats from "./components/debug/DebugStats";
 import GameLoop from "./components/functional/GameLoop";
@@ -17,12 +17,15 @@ import PauseScreen from "./components/hud/PauseScreen";
 import SettingsScreen from "./components/hud/SettingsScreen";
 import TowerCaption from "./components/hud/TowerCaption";
 import UpgradeScreen from "./components/hud/UpgradeScreen";
+import VictoryScreen from "./components/hud/VictoryScreen";
 import WaveTitle from "./components/hud/WaveTitle";
 import { Scene } from "./components/scene/Scene";
 import Sky, { SUN_POSITION } from "./components/scene/Sky";
 import Loading from "./components/loading/Loading";
 import { useStatusStore } from "./stores/statusStore";
 import { CameraController } from "./components/functional/CameraController";
+import { LEAVE_TIME } from "./victory/config";
+import { Victory } from "./victory/traits";
 import { world } from "./world";
 
 const cut = { curve: BlendCurves.linear, time: 0 };
@@ -30,19 +33,28 @@ const cut = { curve: BlendCurves.linear, time: 0 };
 const customBlends: NonNullable<KlippProps["customBlends"]> = [
   { to: "tower", blend: { damping: 0.6 } },
   { from: "tower", blend: { damping: 0.6 } },
+  { to: "victory", blend: { curve: BlendCurves.easeInOut, time: 2 } },
   // Back to the menu, which can be from the other side of the city
   { to: "start", blend: cut },
   // To the start of a new run
   { from: "collapse", blend: cut },
 ];
 /** In a run that starts at the tower, the menu is on the other side of the city too. */
-const towerBlends = [...customBlends, { from: "start", blend: cut }];
+const fromMenu = { from: "start", blend: cut };
+/** To the start of a new run, or back to the player who goes on. */
+const fromVictory = { from: "victory", blend: cut };
+const wayBack = { from: "victory", blend: { curve: BlendCurves.easeInOut, time: LEAVE_TIME } };
 
 /** On its own, so that a new run doesn't render the whole scene again. */
 function Director({ children }: { children: ReactNode }) {
   const start = useStatusStore((state) => state.start);
+  const leaving = useTrait(world, Victory)!.stage === "leaving";
+  const blends = useMemo(
+    () => [...customBlends, leaving ? wayBack : fromVictory, ...(start === "tower" ? [fromMenu] : [])],
+    [start, leaving],
+  );
   return (
-    <Klipp defaultBlend={{ damping: 0.5 }} customBlends={start === "tower" ? towerBlends : customBlends}>
+    <Klipp defaultBlend={{ damping: 0.5 }} customBlends={blends}>
       {children}
     </Klipp>
   );
@@ -109,6 +121,7 @@ export default function App() {
               <SettingsScreen />
               <UpgradeScreen />
               <DefeatScreen />
+              <VictoryScreen />
               <FpsCounter />
             </HudLayer>
 

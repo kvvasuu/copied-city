@@ -12,8 +12,10 @@ export default function MainMenu() {
   const towerReached = useRecordStore((state) => state.towerReached);
   const visible = useStatusStore((state) => state.sceneRendered && !state.gameStarted && !state.page);
 
-  // `GameLoop` does it while the game is paused
-  useKeyPress("Escape", () => setState({ page: null }));
+  // Once the game has started, `Escape` is up to `GameLoop`
+  useKeyPress("Escape", () => {
+    if (!useStatusStore.getState().gameStarted) setState({ page: null });
+  });
 
   return (
     <Screen

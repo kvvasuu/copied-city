@@ -14,6 +14,8 @@ import { Energy } from "../../player/traits";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { uiClock } from "../../uiClock";
+import { FLARE_TIME } from "../../victory/config";
+import { Victory } from "../../victory/traits";
 import { world } from "../../world";
 import { disturb, drain, glitch } from "../hud/glitch";
 import { cinematicBars, life, lifeOpacity, menuGrid, screenEffects, towerHitAt } from "../hud/screenEffects";
@@ -23,6 +25,8 @@ const FADE_TIME = 0.2;
 /** How disturbed the picture is right after a blast, and then for as long as the pod has no energy. Less with some left. */
 const HIT_TIME = 0.5;
 const MAX_GLITCH = 0.5;
+/** The same once the light of the saved tower bursts out. */
+const FLARE_GLITCH = 0.7;
 
 export default function PostProcessing() {
   const setupPostProcessing = useCallback(({ renderPipeline, passes }: any) => {
@@ -65,7 +69,9 @@ export default function PostProcessing() {
     const { hits, hitAt } = world.get(Energy)!;
     const lost = Math.min(hits / MAX_HITS, 1);
     spring.damp(damage, lost * MAX_GLITCH, FADE_TIME, uiClock.delta);
-    glitch.value = Math.max(damage.value, remapClamp(gameTime.value - hitAt, 0, HIT_TIME, 1, 0));
+    const { stage, at } = world.get(Victory)!;
+    const flare = stage === "saved" ? remapClamp(gameTime.value - at - FLARE_TIME, 0, HIT_TIME, FLARE_GLITCH, 0) : 0;
+    glitch.value = Math.max(damage.value, flare, remapClamp(gameTime.value - hitAt, 0, HIT_TIME, 1, 0));
     spring.damp(weakness, lost === 1 ? 1 : 0, FADE_TIME, uiClock.delta);
     drain.value = weakness.value;
   });

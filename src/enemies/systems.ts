@@ -8,6 +8,9 @@ import { shotObstacles } from "../components/shooting/shooting";
 import { Position, Velocity } from "../ecs/traits";
 import { itemActions } from "../items/actions";
 import { Time } from "../time/traits";
+import { victoryActions } from "../victory/actions";
+import { LAST_WAVE } from "../victory/config";
+import { Victory } from "../victory/traits";
 import { enemyActions } from "./actions";
 import {
   EXPLODE_DISTANCE,
@@ -86,13 +89,21 @@ export function spawnRunners(world: World) {
   else wave.nextSpawn = Infinity;
 }
 
-/** The last enemy of a wave leaves an upgrade and no drop. The next wave waits until the player has taken it. */
+/**
+ * The last enemy of a wave leaves an upgrade and no drop. The next wave waits until the player has taken it. After the last
+ * wave the player has won, and it only comes if they go on.
+ */
 export function endWave(world: World) {
   const { number, nextSpawn, end } = world.get(Wave)!;
   if (number === 0 || nextSpawn < Infinity || isTowerLost(world)) return;
 
   const enemy = world.queryFirst(alive);
-  if (!enemy) return itemActions(world).showUpgrade(end);
+  if (!enemy) {
+    const { stage } = world.get(Victory)!;
+    if (number !== LAST_WAVE || stage === "over") itemActions(world).showUpgrade(end);
+    else if (!stage) victoryActions(world).win();
+    return;
+  }
   end.copy(enemy.get(Position)!);
   if (enemy.has(DropChance) && world.query(alive).length === 1) enemy.remove(DropChance);
 }

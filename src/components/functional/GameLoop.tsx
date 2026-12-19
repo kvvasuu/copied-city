@@ -9,12 +9,13 @@ import { world } from "../../world";
 
 /**
  * Runs the clock and the systems of the game, and stops its frames while it is paused, with `Escape` or when the window
- * loses focus. Between pauses the pointer stays locked.
+ * loses focus. Between pauses the pointer stays locked, except under the screen of the victory, where the game runs.
  */
 export default function GameLoop() {
   const gameStarted = useStatusStore((state) => state.gameStarted);
   const paused = useStatusStore((state) => state.paused);
-  const playing = gameStarted && !paused;
+  const won = useStatusStore((state) => state.page === "victory");
+  const playing = gameStarted && !paused && !won;
 
   const canvas = useThree((state) => state.renderer.domElement);
   const size = useThree((state) => state.size);

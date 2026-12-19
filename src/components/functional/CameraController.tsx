@@ -18,6 +18,7 @@ import PlayerLens from "./PlayerLens";
 import PointerDriftPiece from "./PointerDrift";
 import TowerCollapse from "./TowerCollapse";
 import TowerIntro from "./TowerIntro";
+import TowerVictory from "./TowerVictory";
 
 /** Mouse look of each player camera. Also on the right button, which takes over the mouse while it is held to zoom. */
 const FOLLOW_LOOK = { axes: { x: "horizontal", y: "vertical" }, gain: 0.25, zoomAxis: "zoom" };
@@ -165,6 +166,7 @@ function Cameras() {
 
       <TowerIntro />
       <TowerCollapse />
+      <TowerVictory />
 
       <CameraInput orbitRef={orbitRef} panTiltRef={panTiltRef} />
       <TargetLock orbitRef={orbitRef} />

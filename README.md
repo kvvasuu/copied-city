@@ -4,7 +4,7 @@ A small tower defence game in the browser. You fly a pod through an abandoned ci
 
 It is a fan tribute to NieR:Automata, and a place to try out the [pmndrs](https://github.com/pmndrs) libraries together, most of all the cameras of [`@pmndrs/klipp`](https://www.npmjs.com/package/@pmndrs/klipp).
 
-**Work in progress.** You can move, shoot, dash, train at the range behind the start, and defend the tower from waves of enemies, with an upgrade after each one, until it falls. The waves never end yet, so you can't win, only beat your record.
+**Work in progress.** You can move, shoot, dash, train at the range behind the start, and defend the tower from eight waves of enemies, with an upgrade after each one. Save the tower and you can keep going for a record. There is only one kind of enemy so far.
 
 ## Running it
 

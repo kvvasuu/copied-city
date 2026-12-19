@@ -5,11 +5,10 @@ import { combatActions } from "../combat/actions";
 import { Destroyed, IsTower, Shards } from "../combat/traits";
 import { characterStatus } from "../components/player/characterStatus";
 import { kickUpDust } from "../components/player/dust";
-import { IsLocked, Position, Velocity } from "../ecs/traits";
+import { Position, Velocity } from "../ecs/traits";
 import { IsRunner, Wave } from "../enemies/traits";
-import { useCameraStore } from "../stores/cameraStore";
+import { playerActions } from "../player/actions";
 import { saveResult } from "../stores/recordStore";
-import { useStatusStore } from "../stores/statusStore";
 import { BLASTS, SWEEP_SPEED, THROW_LIFT, THROW_RADIUS, THROW_SPEED } from "./config";
 
 const away = new Vector3();
@@ -33,12 +32,9 @@ export const defeatActions = createActions((world) => {
   };
 
   return {
-    /** The player can only watch from here on. */
     begin: () => {
       saveResult(world.get(Wave)!.number);
-      world.queryFirst(IsLocked)?.remove(IsLocked);
-      useCameraStore.setState({ cinematicMode: true });
-      useStatusStore.setState({ controlsEnabled: false });
+      playerActions(world).watch();
     },
 
     /** One of the blasts on the tower, each higher than the last. */

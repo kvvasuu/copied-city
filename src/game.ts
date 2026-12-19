@@ -8,6 +8,7 @@ import { useCameraStore } from "./stores/cameraStore";
 import { useStatusStore, type StatusStore } from "./stores/statusStore";
 import { trainingActions } from "./training/actions";
 import { upgradeActions } from "./upgrades/actions";
+import { victoryActions } from "./victory/actions";
 import { world } from "./world";
 
 export function startGame() {
@@ -24,6 +25,7 @@ function reset(start: StatusStore["start"]) {
   trainingActions(world).reset();
   upgradeActions(world).reset();
   combatActions(world).resetTower();
+  victoryActions(world).reset();
   playerActions(world).reset();
   resetCharacter();
 }

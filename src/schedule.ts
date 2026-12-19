@@ -5,6 +5,7 @@ import { endWave, landEnemies, moveRunners, spawnRunners, touchPlayer } from "./
 import { collectDrops, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
 import { updateTraining } from "./training/systems";
+import { celebrate } from "./victory/systems";
 
 /** What happens in each frame, in this order, once the player has moved. */
 const schedule = [
@@ -17,6 +18,7 @@ const schedule = [
   landShots,
   endWave,
   endRun,
+  celebrate,
   updateDestroyed,
   recoverEnergy,
   updateTraining,

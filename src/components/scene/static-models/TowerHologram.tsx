@@ -1,11 +1,28 @@
 import { useQueryFirst, useTrait } from "koota/react";
 import { createRef } from "react";
 import { AdditiveBlending, DoubleSide, type Group } from "three";
-import { color, floor, fract, mix, sin, smoothstep, step, uv } from "three/tsl";
+import {
+  color,
+  float,
+  floor,
+  fract,
+  instanceIndex,
+  mix,
+  positionGeometry,
+  select,
+  sin,
+  smoothstep,
+  step,
+  uv,
+  vec3,
+} from "three/tsl";
 import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
 import { Hologram, IsTower, LastHit } from "../../../combat/traits";
 import { gameTime } from "../../../gameClock";
-import { createEventProgress, createEventTime, NEVER, towerPulse } from "../interactive/eventProgress";
+import { CHARGE_TIME, FLARE_TIME } from "../../../victory/config";
+import { Victory } from "../../../victory/traits";
+import { world } from "../../../world";
+import { createEventProgress, createEventTime, NEVER, progressSince, towerPulse } from "../interactive/eventProgress";
 import { RED } from "../../world-ui/theme";
 import useTowerLostAt from "./useTowerLostAt";
 
@@ -18,6 +35,20 @@ const MIDDLE = 2;
 /** How long it takes to rise, and to sink once the tower is lost, in seconds. */
 const APPEAR_TIME = 1;
 const SINK_TIME = 1.2;
+/** How long it gathers light once the tower is saved, and how long it then takes to burn out. */
+const GATHER_TIME = FLARE_TIME - CHARGE_TIME;
+const FLARE_FADE_TIME = 2.5;
+/** Of the rings of light around it: one that it gathers, and some that burst out of it, again and again. */
+const GATHER_RADIUS = 14;
+const WAVES = 3;
+const WAVE_INTERVAL = 0.22;
+const WAVE_TIME = 2.2;
+const WAVE_RADIUS = 32;
+const WAVES_PERIOD = 4;
+/** How bright they are after the first time. */
+const LATER_WAVES = 0.4;
+/** How long it takes them to fade once the player goes on. */
+const WAVES_FADE_TIME = 0.8;
 
 /** Of the squares around the tower and from its bottom to the top. */
 const CELLS = 200;
@@ -48,17 +79,23 @@ const createHologramMaterial = (colorNode: Node<"vec3">, opacity: Node<"float">)
 };
 
 const createHit = () => towerPulse(createEventTime("hitAt"));
+const createGathered = () => progressSince(createEventTime("flareAt").sub(GATHER_TIME), GATHER_TIME).pow(2);
+const createFlare = () => createGathered().mul(createEventProgress("flareAt", FLARE_FADE_TIME).oneMinus().pow(2));
 
-/** White light from the ground. A hit turns it red, and it goes higher. */
+/** White light from the ground. A hit turns it red, and it goes higher. Once the tower is saved it goes over all of it. */
 function createGlowMaterial() {
   const hit = createHit();
-  return createHologramMaterial(
-    mix(color("#ffffff").mul(1.2), color(RED).mul(3), hit),
+  const flare = createFlare();
+  const material = createHologramMaterial(
+    mix(color("#ffffff").mul(mix(1.2, 4, flare)), color(RED).mul(3), hit),
     uv()
       .y.oneMinus()
-      .pow(mix(5, 2, hit))
-      .mul(mix(0.35, 0.6, hit)),
+      .pow(mix(mix(5, 2, hit), 0.8, flare))
+      .mul(mix(mix(0.35, 0.6, hit), 1, flare)),
   );
+  const { x, y, z } = positionGeometry;
+  material.positionNode = vec3(x, y.add(MIDDLE).mul(flare.mul(1.8).add(1)).sub(MIDDLE), z);
+  return material;
 }
 
 /** Small squares that climb up, with a tail. */
@@ -78,23 +115,59 @@ function createSquaresMaterial() {
 
   return createHologramMaterial(
     mix(color("#ffffff").mul(1.8), color(RED).mul(4), createHit()),
-    first.add(second).add(third).clamp(0, 1).mul(square).mul(0.45),
+    first.add(second).add(third).clamp(0, 1).mul(square).mul(mix(0.45, 1, createFlare())),
   );
+}
+
+/**
+ * Rings of light once the tower is saved. The last one closes in on it, then the others go out over the streets, lower and
+ * weaker the farther they get.
+ */
+function createRingsMaterial() {
+  const index = float(instanceIndex);
+  const since = gameTime.sub(createEventTime("flareAt")).sub(index.mul(WAVE_INTERVAL));
+  const left = fract(since.div(WAVES_PERIOD)).mul(WAVES_PERIOD / WAVE_TIME).min(1).oneMinus();
+  const strength = step(0, since).mul(select(since.greaterThan(WAVES_PERIOD), LATER_WAVES, 1));
+
+  const gathered = createGathered();
+  const isGathered = instanceIndex.equal(WAVES);
+  const radius = select(isGathered, mix(GATHER_RADIUS, RADIUS, gathered), mix(WAVE_RADIUS, RADIUS, left.mul(left)));
+  const height = select(isGathered, 2, left.mul(3).add(1));
+  const light = select(isGathered, gathered.mul(step(gathered, 0.999)), left.mul(strength)).mul(
+    createEventProgress("leftAt", WAVES_FADE_TIME).oneMinus(),
+  );
+
+  const material = createHologramMaterial(color("#ffffff").mul(2), uv().y.oneMinus().pow(2).mul(light));
+  const { x, y, z } = positionGeometry;
+  material.positionNode = vec3(x.mul(radius), y.add(0.5).mul(height).sub(MIDDLE), z.mul(radius));
+  return material;
 }
 
 const glow = createGlowMaterial();
 const squares = createSquaresMaterial();
+const rings = createRingsMaterial();
 
 /** The player can't go through it, also while it's off. Shots can. */
 export const towerHologram = createRef<Group>();
 
-/** Light around the tower once the enemies come. Red for a moment after the tower is hit, and gone once it's lost. */
+/**
+ * Light around the tower once the enemies come. Red for a moment after the tower is hit, gone once it's lost, and all over
+ * the place once it's saved.
+ */
 export default function TowerHologram() {
   const tower = useQueryFirst(IsTower);
   const hologram = useTrait(tower, Hologram);
   const lastHit = useTrait(tower, LastHit);
   const lostAt = useTowerLostAt();
-  const events = { appearedAt: hologram?.shownAt ?? NEVER, hitAt: lastHit?.time ?? -NEVER, lostAt };
+  const { stage, at, leftAt } = useTrait(world, Victory)!;
+  const saved = stage === "charging" || stage === "saved" || stage === "leaving";
+  const events = {
+    appearedAt: hologram?.shownAt ?? NEVER,
+    hitAt: lastHit?.time ?? -NEVER,
+    lostAt,
+    flareAt: saved ? at + FLARE_TIME : NEVER,
+    leftAt,
+  };
 
   return (
     <group ref={towerHologram} position-y={MIDDLE} visible={!!hologram}>
@@ -103,6 +176,16 @@ export default function TowerHologram() {
       </mesh>
       <mesh material={squares} userData={events} renderOrder={1}>
         <cylinderGeometry args={[RADIUS, RADIUS, SQUARES_HEIGHT, 16, 1, true]} />
+      </mesh>
+      <mesh
+        material={rings}
+        userData={events}
+        count={WAVES + 1}
+        renderOrder={2}
+        visible={saved}
+        frustumCulled={false}
+      >
+        <cylinderGeometry args={[1, 1, 1, 64, 1, true]} />
       </mesh>
     </group>
   );
