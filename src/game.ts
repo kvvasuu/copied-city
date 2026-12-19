@@ -2,7 +2,6 @@ import { combatActions } from "./combat/actions";
 import { resetCharacter } from "./components/player/characterStatus";
 import { IsLocked } from "./ecs/traits";
 import { enemyActions } from "./enemies/actions";
-import { BREAK_TIME } from "./enemies/config";
 import { itemActions } from "./items/actions";
 import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
@@ -43,5 +42,5 @@ export function startAtTower() {
   const { view } = useCameraStore.getState();
   useCameraStore.setState({ ...useCameraStore.getInitialState(), cameraMode: "gameplay", view });
   combatActions(world).showHologram();
-  enemyActions(world).startWave(BREAK_TIME);
+  enemyActions(world).startWave();
 }

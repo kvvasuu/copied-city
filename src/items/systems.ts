@@ -4,7 +4,6 @@ import { Health, Hologram, IsTower } from "../combat/traits";
 import { characterStatus } from "../components/player/characterStatus";
 import { Position } from "../ecs/traits";
 import { enemyActions } from "../enemies/actions";
-import { BREAK_TIME } from "../enemies/config";
 import { Time } from "../time/traits";
 import { Training } from "../training/traits";
 import { upgradeActions } from "../upgrades/actions";
@@ -42,7 +41,7 @@ export function removePickedUp(world: World) {
     if (!item.has(IsDrop)) {
       upgradeActions(world).offer();
       itemActions(world).hideUpgrade();
-      enemyActions(world).startWave(BREAK_TIME);
+      enemyActions(world).startWave();
     }
     item.destroy();
   });

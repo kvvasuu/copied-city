@@ -6,6 +6,7 @@ import { kickUpDust } from "../components/player/dust";
 import { Position, Velocity } from "../ecs/traits";
 import { Time } from "../time/traits";
 import {
+  BREAK_TIME,
   FALL_SPEED,
   FALL_TIME,
   RUNNER_DAMAGE,
@@ -15,7 +16,6 @@ import {
   RUNNER_HIT_RADIUS,
   RUNNER_SHAPE,
   RUNNER_SPEED,
-  SPAWN_INTERVAL,
   getGroups,
 } from "./config";
 import { IsRunner, Landing, Wave } from "./traits";
@@ -24,18 +24,20 @@ import { IsRunner, Landing, Wave } from "./traits";
 const DUST_SIZE = 1.6;
 
 export const enemyActions = createActions((world) => ({
-  /** Lets the next wave come in `delay` seconds. */
-  startWave: (delay = SPAWN_INTERVAL) => {
+  /** Lets the next wave come after a break. */
+  startWave: () => {
     const wave = world.get(Wave)!;
-    wave.number++;
-    wave.groups = getGroups(wave.number);
-    wave.nextSpawn = world.get(Time)!.elapsed + delay;
+    const number = wave.number + 1;
+    const startsAt = world.get(Time)!.elapsed + BREAK_TIME;
+    // Not in place, so that the title of the wave notices it
+    world.set(Wave, { ...wave, number, groups: getGroups(number), nextSpawn: startsAt, startsAt });
   },
 
   /** Takes every enemy away, and no new ones come. */
   reset: () => {
     world.query(IsRunner).destroyAll();
-    Object.assign(world.get(Wave)!, { number: 0, groups: 0, nextSpawn: Infinity, left: 0 });
+    const wave = world.get(Wave)!;
+    world.set(Wave, { ...wave, number: 0, groups: 0, nextSpawn: Infinity, startsAt: Infinity, left: 0 });
   },
 
   /** Lets a runner fall to `position` on the ground. `heading` is the way to the tower from there. */

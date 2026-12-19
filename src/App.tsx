@@ -17,6 +17,7 @@ import PauseScreen from "./components/hud/PauseScreen";
 import SettingsScreen from "./components/hud/SettingsScreen";
 import TowerCaption from "./components/hud/TowerCaption";
 import UpgradeScreen from "./components/hud/UpgradeScreen";
+import WaveTitle from "./components/hud/WaveTitle";
 import { Scene } from "./components/scene/Scene";
 import Sky, { SUN_POSITION } from "./components/scene/Sky";
 import Loading from "./components/loading/Loading";
@@ -101,6 +102,7 @@ export default function App() {
 
             <HudLayer>
               <TowerCaption />
+              <WaveTitle />
               <MainMenu />
               <PauseScreen />
               <ControlsScreen />

@@ -37,7 +37,7 @@ export const SPAWN_INTERVAL = 0.45;
 export const getGroups = (wave: number) => 2 + 2 * wave;
 /** From the last enemy of a group to the next group, in seconds. Shorter until the fifth wave. */
 export const getGroupInterval = (wave: number) => remapClamp(wave, 1, 5, 4.2, 3);
-/** From the choice of an upgrade to the next wave, in seconds. */
+/** Before every wave, in seconds. The screen shows its number then. */
 export const BREAK_TIME = 3;
 /** How far a group is spread to both sides, in radians around the tower. */
 export const GROUP_SPREAD = degreesToRadians(25);

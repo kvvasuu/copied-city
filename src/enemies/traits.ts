@@ -15,6 +15,8 @@ export const Wave = trait(() => ({
   groups: 0,
   /** When the next enemy comes, in seconds of the game. `Infinity` once all of the wave have come. */
   nextSpawn: Infinity,
+  /** When the first enemy of the wave comes, in seconds of the game. `Infinity` before the first wave. */
+  startsAt: Infinity,
   /** Where the group comes from, in radians around the tower from the z axis to the x axis. */
   side: 0,
   /** How many of the group are still to come. */
