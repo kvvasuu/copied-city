@@ -30,7 +30,7 @@ const MAX_GLITCH = 0.5;
 const FLARE_GLITCH = 0.7;
 
 export default function PostProcessing() {
-  const setupPostProcessing = useCallback(({ renderPipeline, passes }: any) => {
+  const setupPostProcessing = useCallback<RenderPipelineMainCallback>(({ renderPipeline, passes }) => {
     const scenePass = passes.scenePass;
     const bloomPass = bloom(scenePass, 0.1, 0.01, 0.9);
 

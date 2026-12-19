@@ -6,14 +6,14 @@ import { useStatusStore } from "../../stores/statusStore";
 
 type Props = JSX.IntrinsicElements["group"] & {
   size?: number;
-  /** Where the turning starts, in radians. Random without it. */
+  /** Where the turning starts, in radians. */
   rotationOffset?: number;
 };
 
 /** Stands a cube on its corner. */
 export const DIAGONAL_QUAT = new Quaternion().setFromUnitVectors(new Vector3(1, 1, 1).normalize(), new Vector3(0, 1, 0));
 
-export default function RotatingCube({ size, rotationOffset = Math.random() * Math.PI * 2, ...props }: Props) {
+export default function RotatingCube({ size, rotationOffset = 0, ...props }: Props) {
   const groupRef = useRef<Group>(null);
   const sceneLoaded = useStatusStore((state) => state.sceneLoaded);
 

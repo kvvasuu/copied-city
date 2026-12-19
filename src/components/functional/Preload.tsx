@@ -43,6 +43,8 @@ export function Preload({ all, scene, camera, onComplete }: PreloadProps) {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
+    // Only once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
 }

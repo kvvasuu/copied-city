@@ -63,7 +63,7 @@ export default function AirParticles() {
     material.colorNode = vec4(finalColor, glow.mul(blink.mul(0.8).add(0.2)));
 
     return material;
-  }, [config.count, config.spread, config.size, config.colorInner, config.colorOuter]);
+  }, []);
 
   const [gust] = useState(() => spring.create(config.gust.min));
 

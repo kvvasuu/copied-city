@@ -8,7 +8,7 @@ CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
 Gothic A1 by HanYang I&C Co., SIL Open Font License 1.1, modified
 https://fonts.google.com/specimen/Gothic+A1
-The license is in public/fonts/OFL.txt
+The license is in fonts/OFL.txt
 
-The look of the UI is based on
+Two colors of the UI are from "yorha" by metakirby5, MIT
 https://metakirby5.github.io/yorha/

@@ -60,6 +60,6 @@ Many of these are canary versions, so their APIs can still change.
 
 ## License
 
-The code is under the [MIT license](LICENSE). That doesn't cover the models, the logo of pmndrs and the font. Their authors and licenses are in [credits.txt](credits.txt).
+The code is under the [MIT license](LICENSE). That doesn't cover the models, the logo of pmndrs and the font. Their authors and licenses are in [credits.txt](public/credits.txt).
 
 This is a non-commercial fan project. It is not affiliated with or endorsed by Square Enix or PlatinumGames. NieR:Automata and its characters belong to Square Enix.
