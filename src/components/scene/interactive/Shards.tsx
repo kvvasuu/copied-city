@@ -52,6 +52,9 @@ const APPEAR_TIME = 0.6;
 const HOVER = 0.05;
 /** From here on to the tower the pieces open and the core blinks faster, in meters. */
 const CHARGE_DISTANCE = 9;
+/** How long the same takes before a shot, in seconds, and how much the core grows. */
+const AIM_TIME = 0.8;
+const AIM_SCALE = 0.7;
 
 /** Eight pieces, and as many smaller ones inside that make the core. */
 const PIECES = 16;
@@ -59,8 +62,8 @@ const PIECE_VERTICES = 12;
 
 /** What can be drawn at once, with what falls apart. */
 const COUNT = 32;
-/** Where the middle is. */
-const places = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
+/** Where the middle is, and when it shoots next, in seconds of the game. */
+const places = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 /** The tilt and the heading. */
 const turns = new InstancedBufferAttribute(new Float32Array(COUNT * 2), 2);
 /** The radius, the length of the front and of the back, and the spin. All zeros draw nothing. */
@@ -90,7 +93,7 @@ function createPieces() {
  * the life it loses. Once it's destroyed the others fly apart and fall.
  */
 function createMaterial() {
-  const place = instancedDynamicBufferAttribute<"vec3">(places, "vec3");
+  const place = instancedDynamicBufferAttribute<"vec4">(places, "vec4");
   const turned = instancedDynamicBufferAttribute<"vec2">(turns, "vec2");
   const shape = instancedDynamicBufferAttribute<"vec4">(shapes, "vec4");
   const event = instancedDynamicBufferAttribute<"vec4">(events, "vec4");
@@ -118,7 +121,9 @@ function createMaterial() {
   const flash = smoothstep(0, 0.1, destroyed).mul(smoothstep(0.1, 0.45, destroyed).oneMinus());
   const blast = flash.mul(event.w);
   const toTower = distance(place.xz, vec2(TOWER_POSITION[0], TOWER_POSITION[2]));
-  const charged = smoothstep(EXPLODE_DISTANCE, CHARGE_DISTANCE, toTower).oneMinus();
+  const toShot = place.w.sub(gameTime);
+  const aimed = select(toShot.greaterThan(0), toShot.div(AIM_TIME).oneMinus().max(0), 0);
+  const charged = max(smoothstep(EXPLODE_DISTANCE, CHARGE_DISTANCE, toTower).oneMinus(), aimed);
 
   const gap = hit
     .mul(GAP.hit)
@@ -131,7 +136,7 @@ function createMaterial() {
   const coreScale = smoothstep(0.1, 0.5, destroyed)
     .oneMinus()
     .mul(smoothstep(0.4, 1, appeared))
-    .mul(hit.mul(0.3).add(flash).add(1))
+    .mul(hit.mul(0.3).add(flash).add(aimed.mul(AIM_SCALE)).add(1))
     .mul(CORE_SCALE);
 
   /** Turns a vector of the first piece into the one of each. */
@@ -174,7 +179,7 @@ function createMaterial() {
 
   // Flat, as the pieces turn and the normals don't
   const material = new MeshStandardNodeMaterial({ color: "#37342d", flatShading: true });
-  material.positionNode = ahead.add(place).add(vec3(0, fall.add(hover), 0));
+  material.positionNode = ahead.add(place.xyz).add(vec3(0, fall.add(hover), 0));
   // Brighter than white for the bloom
   material.emissiveNode = mix(color("#ff2a12").mul(glow).mul(4), color("#ffe9c4").mul(heat.add(1)), heat);
   return material;
@@ -190,13 +195,13 @@ let count = 0;
 
 function write(
   { x, y, z }: Vector3Like,
-  { shape, height, heading, tilt, appearedAt }: TraitRecord<typeof ShardsTrait>,
+  { shape, height, heading, tilt, appearedAt, firesAt }: TraitRecord<typeof ShardsTrait>,
   hit: TraitRecord<typeof LastHit>,
   lost: TraitRecord<typeof LostPieces>,
   destroyed = notDestroyed,
 ) {
   if (count === COUNT) return;
-  places.setXYZ(count, x, y + height, z);
+  places.setXYZW(count, x, y + height, z, firesAt);
   turns.setXY(count, tilt, heading);
   shapes.setXYZW(count, shape.radius, shape.front, shape.back, shape.spin);
   events.setXYZW(count, appearedAt, hit.time, destroyed.start, destroyed.blast);

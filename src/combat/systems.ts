@@ -13,8 +13,8 @@ import { Destroyed, Hittable, Sway } from "./traits";
 const ray = new Ray();
 
 export function sway(world: World) {
-  world.query(R(Sway, Position, Velocity, Global(Time))).each(({ middle, way }, position, velocity, { elapsed }) => {
-    const phase = elapsed * SWAY_SPEED;
+  world.query(R(Sway, Position, Velocity, Global(Time))).each(({ middle, way, since }, position, velocity, { elapsed }) => {
+    const phase = (elapsed - since) * SWAY_SPEED;
     position.copy(middle).addScaledVector(way, Math.sin(phase));
     velocity.copy(way).multiplyScalar(SWAY_SPEED * Math.cos(phase));
   });

@@ -24,7 +24,7 @@ export const trainingActions = createActions((world) => {
       hitRadius: DUMMY_RADIUS,
     });
     dummy.add(IsDummy);
-    if (way) dummy.add(Sway({ middle: new Vector3(...position), way: new Vector3(...way) }));
+    if (way) dummy.add(Sway({ middle: new Vector3(...position), way: new Vector3(...way), since: 0 }));
     if (leavesDrop) dummy.add(DropChance);
   };
 

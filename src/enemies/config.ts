@@ -30,11 +30,32 @@ export const STUCK_DEPTH = 0.6;
 export const REST_TIME = 0.35;
 export const RISE_TIME = 0.45;
 
+/** In points of `Health`. */
+export const DRONE_HEALTH = 60;
+/** Of its middle over the ground, in meters. Only a ram in a jump gets there. */
+export const DRONE_HEIGHT = 3.2;
+/** Of the ball that shots hit, in meters. */
+export const DRONE_HIT_RADIUS = 0.75;
+/** Wide and flat. */
+export const DRONE_SHAPE: ShardsShape = { radius: 0.75, front: 0.32, back: 0.5, spin: 2.2 };
+/** From the tower, in meters. Nothing stands so close to it. */
+export const DRONE_DISTANCE = { min: 11, max: 14 };
+/** How far it flies to each side, in meters. */
+export const DRONE_SWAY = 1.5;
+/** From its landing to its first shot, and then from one to the next, in seconds. */
+export const DRONE_INTERVAL = 2.5;
+/** What its shot takes from the tower, in points of `Health`. */
+export const DRONE_DAMAGE = 4;
+/** In meters per second, slow enough to watch. */
+export const DRONE_SHOT_SPEED = 9;
+
 export const GROUP_SIZE = 4;
 /** Between two enemies of a group, in seconds. */
 export const SPAWN_INTERVAL = 0.45;
 /** How many come in a wave. */
 export const getGroups = (wave: number) => 2 + 2 * wave;
+/** None in the first one. */
+export const getDrones = (wave: number) => (wave > 1 ? Math.floor(wave / 2) + 1 : 0);
 /** From the last enemy of a group to the next group, in seconds. Shorter until the fifth wave. */
 export const getGroupInterval = (wave: number) => remapClamp(wave, 1, 5, 4.2, 3);
 /** Before every wave, in seconds. The screen shows its number then. */

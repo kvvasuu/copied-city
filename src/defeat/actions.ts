@@ -6,7 +6,7 @@ import { Destroyed, IsTower, Shards } from "../combat/traits";
 import { characterStatus } from "../components/player/characterStatus";
 import { kickUpDust } from "../components/player/dust";
 import { Position, Velocity } from "../ecs/traits";
-import { IsRunner, Wave } from "../enemies/traits";
+import { IsEnemy, Wave } from "../enemies/traits";
 import { playerActions } from "../player/actions";
 import { saveResult } from "../stores/recordStore";
 import { BLASTS, SWEEP_SPEED, THROW_LIFT, THROW_RADIUS, THROW_SPEED } from "./config";
@@ -58,7 +58,7 @@ export const defeatActions = createActions((world) => {
       raiseDust(tower, [0, 3, 0], 3.5, 2);
       combatActions(world).shake(tower, 3, 1);
 
-      for (const enemy of world.query(IsRunner, Not(Destroyed))) {
+      for (const enemy of world.query(IsEnemy, Not(Destroyed))) {
         combatActions(world).destroy(enemy);
         enemy.get(Velocity)!.subVectors(enemy.get(Position)!, tower).setY(0).setLength(SWEEP_SPEED);
       }

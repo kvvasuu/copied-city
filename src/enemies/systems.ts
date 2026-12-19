@@ -1,5 +1,7 @@
 import { createQuery, Global, Not, R, Self, type World } from "koota";
-import { deltaAngle, lerp, smoothstep, vec3 } from "math";
+import { deltaAngle, lerp, remapClamp, smoothstep, vec3 } from "math";
+import { random } from "math/random";
+import { easing } from "math/time";
 import { combatActions } from "../combat/actions";
 import { Destroyed, DropChance, IsTower, Shards } from "../combat/traits";
 import { isTowerLost } from "../combat/values";
@@ -13,8 +15,11 @@ import { LAST_WAVE } from "../victory/config";
 import { Victory } from "../victory/traits";
 import { enemyActions } from "./actions";
 import {
+  DRONE_DISTANCE,
+  DRONE_SHOT_SPEED,
   EXPLODE_DISTANCE,
   FALL_SPEED,
+  FALL_TIME,
   GROUP_SIZE,
   GROUP_SPREAD,
   MIN_TURN,
@@ -29,12 +34,15 @@ import {
   TOUCH_DISTANCE,
   getGroupInterval,
 } from "./config";
-import { IsRunner, Landing, Wave } from "./traits";
+import { COUNT, starts, ways } from "./droneShots";
+import { IsDrone, IsEnemy, IsRunner, Landing, Wave } from "./traits";
 
-const landing = createQuery(Position, Shards, R(Landing, Global(Time)), Not(Destroyed), Self);
+const landing = createQuery(Position, Shards, R(Landing, Global(Time)), IsRunner, Not(Destroyed), Self);
+const arriving = createQuery(Position, R(Landing, Global(Time)), IsDrone, Not(Destroyed), Self);
+const armed = createQuery(R(Shards, Global(Time)), IsDrone, Not(Landing), Not(Destroyed), Self);
 const flying = createQuery(R(Position, Velocity, Global(Time)), IsRunner, Not(Landing), Not(Destroyed), Self);
 const touchable = createQuery(R(Position), IsRunner, Not(Destroyed), Self);
-const alive = createQuery(IsRunner, Not(Destroyed));
+const alive = createQuery(IsEnemy, Not(Destroyed));
 
 const tower = vec3.create();
 const outwards = vec3.create();
@@ -63,7 +71,7 @@ function findStart(side: number) {
   return distance >= SPAWN_DISTANCE.min;
 }
 
-export function spawnRunners(world: World) {
+export function spawnEnemies(world: World) {
   const { elapsed } = world.get(Time)!;
   const wave = world.get(Wave)!;
   if (elapsed < wave.nextSpawn || isTowerLost(world)) return;
@@ -75,6 +83,14 @@ export function spawnRunners(world: World) {
     if (isHidden(side) || isNear(side, wave.side)) return;
     wave.side = side;
     wave.left = GROUP_SIZE;
+
+    // By chance, but all of them until the last group
+    if (Math.random() * wave.groups < wave.drones) {
+      wave.drones--;
+      vec3.set(outwards, Math.sin(side), 0, Math.cos(side));
+      const distance = random.float(Math.random, DRONE_DISTANCE.min, DRONE_DISTANCE.max);
+      enemyActions(world).spawnDrone(vec3.scaleAndAdd(start, tower, outwards, distance));
+    }
     wave.groups--;
   }
 
@@ -108,8 +124,8 @@ export function endWave(world: World) {
   if (enemy.has(DropChance) && world.query(alive).length === 1) enemy.remove(DropChance);
 }
 
-/** Enemies fall straight down and get stuck in the ground with their front. Then they rise and turn it to the tower. */
-export function landEnemies(world: World) {
+/** Runners fall straight down and get stuck in the ground with their front. Then they rise and turn it to the tower. */
+export function landRunners(world: World) {
   world.query(landing).each((position, shards, { at }, { delta, elapsed }, enemy) => {
     const landed = elapsed - at;
     if (landed < 0) {
@@ -123,6 +139,33 @@ export function landEnemies(world: World) {
     shards.tilt = lerp(Math.PI, RUNNER_TILT, risen);
     if (risen === 1) enemyActions(world).launch(enemy);
   });
+}
+
+/** How far up a drone comes from, in meters. */
+const SKY = FALL_SPEED * FALL_TIME;
+
+/** Drones come down fast and slow down over their place. They start to shoot a moment after that. */
+export function landDrones(world: World) {
+  world.query(arriving).each((position, { at }, { elapsed }, drone) => {
+    position.y = lerp(SKY, 0, easing.cubicOut(remapClamp(elapsed, at - FALL_TIME, at, 0, 1)));
+    if (elapsed > at + REST_TIME) enemyActions(world).arm(drone);
+  });
+}
+
+export function fireDrones(world: World) {
+  if (isTowerLost(world)) return;
+  world.query(armed).each(({ firesAt }, { elapsed }, drone) => {
+    if (elapsed >= firesAt) enemyActions(world).fire(drone);
+  });
+}
+
+/** Takes life from the tower for each shot of a drone that got there since the last frame. */
+export function landDroneShots(world: World) {
+  const { delta, elapsed } = world.get(Time)!;
+  for (let shot = 0; shot < COUNT; shot++) {
+    const since = elapsed - starts.getW(shot) - ways.getW(shot) / DRONE_SHOT_SPEED;
+    if (since >= 0 && since < delta) enemyActions(world).landShot();
+  }
 }
 
 /** Runners that get to the tower blow up there. */

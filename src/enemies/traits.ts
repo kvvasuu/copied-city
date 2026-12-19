@@ -1,10 +1,14 @@
 import { trait } from "koota";
 import { Vector3 } from "three";
 
+/** The wave goes on until all of them are destroyed. */
+export const IsEnemy = trait();
 /** An enemy that flies straight to the tower and blows up there. */
 export const IsRunner = trait();
+/** An enemy that stays in the air and shoots at the tower. Its `Position` is on the ground under it. */
+export const IsDrone = trait();
 
-/** Falls from the sky, or rests in the ground after that. It gets there `at` this time, in seconds of the game. */
+/** Comes from the sky, or rests after that. It gets there `at` this time, in seconds of the game. */
 export const Landing = trait(() => ({ at: 0 }));
 
 /** Of the world. The enemies of a wave come in groups, each from one side. */
@@ -13,6 +17,8 @@ export const Wave = trait(() => ({
   number: 0,
   /** How many groups are still to come. */
   groups: 0,
+  /** How many drones are still to come, each with another group. */
+  drones: 0,
   /** When the next enemy comes, in seconds of the game. `Infinity` once all of the wave have come. */
   nextSpawn: Infinity,
   /** When the first enemy of the wave comes, in seconds of the game. `Infinity` before the first wave. */

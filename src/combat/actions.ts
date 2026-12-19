@@ -95,7 +95,7 @@ export const combatActions = createActions((world) => {
         Lockable({ height: 2 * height }),
         LostPieces,
         Position(new Vector3(...position)),
-        Shards({ shape, height, heading, tilt, appearedAt: world.get(Time)!.elapsed }),
+        Shards({ shape, height, heading, tilt, appearedAt: world.get(Time)!.elapsed, firesAt: 1e6 }),
         Velocity,
       ),
 

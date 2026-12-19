@@ -5,7 +5,8 @@ import { CylinderGeometry, InstancedBufferAttribute, type Mesh, type Vector3Like
 import { color, instancedDynamicBufferAttribute, positionGeometry, select, smoothstep, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { Position } from "../../../ecs/traits";
-import { FALL_SPEED, FALL_TIME, GROUP_SIZE } from "../../../enemies/config";
+import { Shards } from "../../../combat/traits";
+import { FALL_TIME, GROUP_SIZE } from "../../../enemies/config";
 import { Landing } from "../../../enemies/traits";
 import { gameTime } from "../../../gameClock";
 import { world } from "../../../world";
@@ -23,17 +24,17 @@ const APPEAR_TIME = 0.15;
 const FADE_TIME = 0.9;
 
 const COUNT = 3 * GROUP_SIZE;
-/** The place on the ground, as x and z, and when something lands there, in seconds of the game. */
-const landings = new InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
+/** The place on the ground, as x and z, when something lands there, in seconds of the game, and how high it is now. */
+const landings = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 
 /** The lower half of its rows goes from the ground to what falls, and the upper half from there to the sky. */
 const geometry = new CylinderGeometry(1, 1, 1, 8, 32, true).translate(0, 0.5, 0);
 
 /** Opaque and thinner as it fades, as light can't be seen on the white sky. */
 function createBeamMaterial() {
-  const landing = instancedDynamicBufferAttribute<"vec3">(landings, "vec3");
+  const landing = instancedDynamicBufferAttribute<"vec4">(landings, "vec4");
   const landed = gameTime.sub(landing.z);
-  const bottom = landed.mul(-FALL_SPEED).max(0);
+  const bottom = landing.w;
 
   const { x, y, z } = positionGeometry;
   const isLower = y.lessThan(0.5);
@@ -58,14 +59,14 @@ function createBeamMaterial() {
 
 const material = createBeamMaterial();
 
-const query = createQuery(R(Position, Landing));
+const query = createQuery(R(Position, Landing, Shards));
 let count = 0;
 
-function write({ x, z }: Vector3Like, { at }: TraitRecord<typeof Landing>) {
-  if (count < COUNT) landings.setXYZ(count++, x, z, at);
+function write({ x, y, z }: Vector3Like, { at }: TraitRecord<typeof Landing>, { height }: TraitRecord<typeof Shards>) {
+  if (count < COUNT) landings.setXYZW(count++, x, z, at, y + height);
 }
 
-/** A red line from the sky to where each enemy lands, so that the player sees it from everywhere. */
+/** A red line from the sky to the place of each enemy that comes, so that the player sees it from everywhere. */
 export default function LandingBeams() {
   const mesh = useRef<Mesh>(null);
 

@@ -47,10 +47,12 @@ export const Shards = trait(() => ({
   tilt: 0,
   /** In seconds of the game. */
   appearedAt: 0,
+  /** When it shoots next, in seconds of the game. It glows up before that. */
+  firesAt: 1e6,
 }));
 
 /** When each two of its eight pieces fell off, in seconds of the game. They do with every quarter of lost `Health`. */
 export const LostPieces = trait(() => ({ at: [1e6, 1e6, 1e6, 1e6] }));
 
-/** Goes from `middle` by `way`, back, and as far to the other side. */
-export const Sway = trait(() => ({ middle: new Vector3(), way: new Vector3() }));
+/** Goes from `middle` by `way`, back, and as far to the other side. It starts `since` then, in seconds of the game. */
+export const Sway = trait(() => ({ middle: new Vector3(), way: new Vector3(), since: 0 }));
