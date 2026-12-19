@@ -1,5 +1,7 @@
 # Copied City
 
+![A pod in front of a tank that attacks the tower of a white city](public/preview.jpg)
+
 A small tower defence game in the browser. You fly a pod through an abandoned city, get to its tower and defend it from what falls from the sky.
 
 It is a fan tribute to NieR:Automata, and a place to try out the [pmndrs](https://github.com/pmndrs) libraries together, most of all the cameras of [`@pmndrs/klipp`](https://www.npmjs.com/package/@pmndrs/klipp).
