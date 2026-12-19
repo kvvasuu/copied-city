@@ -3,6 +3,7 @@ import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
 import { useStatusStore, type StatusStore } from "./stores/statusStore";
 import { targetingActions } from "./targeting/actions";
+import { timeActions } from "./time/actions";
 import { towerActions } from "./tower/actions";
 import { trainingActions } from "./training/actions";
 import { upgradeActions } from "./upgrades/actions";
@@ -18,6 +19,7 @@ export function startGame() {
 /** Puts everything where a run starts. */
 function reset(start: StatusStore["start"]) {
   useStatusStore.setState(({ run }) => ({ paused: false, page: null, run: run + 1, start }));
+  timeActions(world).reset();
   targetingActions(world).release();
   waveActions(world).reset();
   itemActions(world).reset();

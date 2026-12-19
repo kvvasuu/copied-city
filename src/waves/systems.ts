@@ -1,20 +1,21 @@
-import { createQuery, Not, system } from "koota";
+import { createAdded, createQuery, Not, R, system } from "koota";
 import { random } from "math/random";
 import { bossActions } from "../boss/actions";
 import { Boss } from "../boss/traits";
-import { Destroyed, DropChance } from "../combat/traits";
+import { Destroyed, DropChance, Health } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { enemyActions } from "../enemies/actions";
 import { DRONE, HEAVY } from "../enemies/config";
 import { IsEnemy } from "../enemies/traits";
 import { itemActions } from "../items/actions";
+import { timeActions } from "../time/actions";
 import { Time } from "../time/traits";
 import { towerActions } from "../tower/actions";
 import { isTowerLost } from "../tower/values";
 import { victoryActions } from "../victory/actions";
 import { LAST_WAVE } from "../victory/config";
 import { Victory } from "../victory/traits";
-import { drawPause, getCrowd, HEAVY_TURN, MIN_TURN } from "./config";
+import { drawPause, getCrowd, HEAVY_TURN, LAST_KILL_TIME, MIN_TURN } from "./config";
 import { drawFormation } from "./formations";
 import { avoidHeavies, findPlace, findStart, isHidden, isNear } from "./places";
 import { Wave } from "./traits";
@@ -72,6 +73,17 @@ export const spawnEnemies = system((world) => {
   }
   wave.formation = drawFormation(wave.number, wave.formation);
   wave.nextSpawn = wave.groups > 0 ? elapsed + drawPause(wave.number) : Infinity;
+});
+
+const Added = createAdded();
+const justDestroyed = createQuery(R(Health), IsEnemy, Not(Boss), Added(Destroyed));
+
+/** Slows the time down as the player destroys the last enemy of a wave. One that blows up still has some life. */
+export const slowLastKill = system((world) => {
+  world.query(justDestroyed).each(({ value }) => {
+    if (value > 0 || world.get(Wave)!.nextSpawn < Infinity || world.queryFirst(alive) || isTowerLost(world)) return;
+    timeActions(world).slowDown(LAST_KILL_TIME);
+  });
 });
 
 /**

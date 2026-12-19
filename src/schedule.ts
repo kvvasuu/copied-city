@@ -6,12 +6,14 @@ import { fireShooters, landDrones, landEnemyShots, landOnGround, moveRunners, to
 import { collectDrops, removeExpired, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
 import { landShots } from "./shooting/systems";
+import { endSlowMotion } from "./time/systems";
 import { touchDummies, updateTraining } from "./training/systems";
 import { celebrate } from "./victory/systems";
-import { endWave, spawnEnemies } from "./waves/systems";
+import { endWave, slowLastKill, spawnEnemies } from "./waves/systems";
 
 /** What happens in each frame, in this order, once the player has moved. */
 const schedule = [
+  endSlowMotion,
   sway,
   spawnEnemies,
   landOnGround,
@@ -31,6 +33,7 @@ const schedule = [
   landShots,
   spreadBlasts,
   endBoss,
+  slowLastKill,
   endWave,
   endRun,
   celebrate,

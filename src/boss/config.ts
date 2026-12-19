@@ -47,5 +47,7 @@ export const ROUNDS: Round[] = [
 
 /** How long it takes to fall apart, in seconds. */
 export const FALL_APART_TIME = 1.4;
+/** How long the time is slow then, in seconds of the game. About 4 times that for the player. */
+export const SLOW_TIME = 0.7;
 /** How fast the pieces of the others fly away from it as it blows up, in meters per second. */
 export const SWEEP_SPEED = 7;

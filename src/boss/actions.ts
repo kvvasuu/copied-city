@@ -6,6 +6,7 @@ import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { enemyActions } from "../enemies/actions";
 import { Landing, Shooter } from "../enemies/traits";
+import { timeActions } from "../time/actions";
 import { Time } from "../time/traits";
 import { waveActions } from "../waves/actions";
 import {
@@ -18,6 +19,7 @@ import {
   RAM_DAMAGE,
   ROUNDS,
   SIZE,
+  SLOW_TIME,
   SWEEP_SPEED,
 } from "./config";
 import { Boss } from "./traits";
@@ -78,6 +80,7 @@ export const bossActions = createActions((world) => ({
     combatActions(world).blast(position, 2, 1.5);
     enemyActions(world).sweep(position, SWEEP_SPEED);
     waveActions(world).stop();
+    timeActions(world).slowDown(SLOW_TIME);
     combatActions(world).shake(position, 3, 1);
     kickUpDust({ x, y: 0.3, z }, { x, y: 1, z }, 7, 2);
   },

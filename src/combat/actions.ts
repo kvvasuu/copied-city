@@ -9,6 +9,7 @@ import { characterStatus } from "../player/characterStatus";
 import { useRecordStore } from "../stores/recordStore";
 import { IsLockCandidate, IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
+import { getSpeed } from "../time/values";
 import { getUpgradeValue } from "../upgrades/values";
 import {
   ARMOR_PUSH,
@@ -82,11 +83,14 @@ export const combatActions = createActions((world) => {
     entity.add(Destroyed({ start: elapsed, end: elapsed + DESTROY_TIME, blast, reach }));
   };
 
-  /** Shakes the cameras, less the farther they are. With a `strength` of 1 as hard as the taking of an upgrade. */
+  /**
+   * Shakes the cameras, less the farther they are and the slower the time is. With a `strength` of 1 as hard as the
+   * taking of an upgrade.
+   */
   const shake = (position: Vector3, strength: number, duration = 0.5) =>
     impulseField.generate({
       position: position.toArray(),
-      shape: (t) => strength * ImpulseShapes.explosion(t),
+      shape: (t) => strength * getSpeed(world) * ImpulseShapes.explosion(t),
       duration,
       radius: 5,
       dissipationDistance: 25,

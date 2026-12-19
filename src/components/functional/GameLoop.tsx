@@ -1,9 +1,12 @@
 import { useFrame, useThree } from "@react-three/fiber";
+import { useHas } from "koota/react";
 import { useEffect, useRef } from "react";
 import { updateClock } from "../../gameClock";
 import { runSchedule } from "../../schedule";
 import { useStatusStore } from "../../stores/statusStore";
 import { updateTime } from "../../time/systems";
+import { SlowMotion } from "../../time/traits";
+import { getSpeed } from "../../time/values";
 import { isUiAwake, updateUiClock, wakeUi } from "../../uiClock";
 import { world } from "../../world";
 
@@ -16,6 +19,7 @@ export default function GameLoop() {
   const paused = useStatusStore((state) => state.paused);
   const won = useStatusStore((state) => state.page === "victory");
   const playing = gameStarted && !paused && !won;
+  const slow = useHas(world, SlowMotion);
 
   const canvas = useThree((state) => state.renderer.domElement);
   const size = useThree((state) => state.size);
@@ -90,8 +94,22 @@ export default function GameLoop() {
   }, [paused]);
 
   useEffect(() => {
-    setFrameloop(paused ? "never" : "always");
-  }, [paused, setFrameloop]);
+    setFrameloop(paused || slow ? "never" : "always");
+  }, [paused, slow, setFrameloop]);
+
+  // In slow motion the frames come from here, each a bit after the last one. So everything slows down but the UI
+  useEffect(() => {
+    if (paused || !slow) return;
+    let frame = 0;
+    let last = performance.now();
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw);
+      advance(lastFrame.current + Math.max(now - last, 0) * getSpeed(world));
+      last = now;
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [paused, slow, advance]);
 
   // Draws the moment of the pause again while the UI over it changes, and on a resized canvas, which is blank
   useEffect(() => {

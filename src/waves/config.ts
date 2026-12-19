@@ -23,6 +23,9 @@ const getRushChance = (wave: number) => remapClamp(wave, 1, 8, 0, 0.2);
 export const drawPause = (wave: number) =>
   random.bool(Math.random, getRushChance(wave)) ? 0.5 : random.float(Math.random, 1.5, 4.5);
 
+/** How long the time is slow after the last kill, in seconds of the game. For the player about 4 times that. */
+export const LAST_KILL_TIME = 0.35;
+
 /** Where runners come down, from the tower, in meters. */
 export const SPAWN_DISTANCE = { min: 13, max: 22 };
 /** Of a runner that comes down, to the force field. In meters. */
