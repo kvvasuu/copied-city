@@ -12,12 +12,12 @@
     "bake:font": "cd public/fonts && glyph bake --input ../../src/assets/GothicA1.ttf --output gothic-a1.font.glb --slug --unicodes U+0020-007E --layout-features=-liga"
   },
   "dependencies": {
-    "@pmndrs/glyph": "0.2.0-canary-68e6eec1-20261215",
-    "@pmndrs/klipp": "0.21.0-canary-14df5ff3-20261217",
+    "@pmndrs/glyph": "0.2.0-canary-068695ce-20261219",
+    "@pmndrs/klipp": "0.21.0-canary-df1ea010-20261219",
     "@react-three/drei": "^11.0.0-alpha.8",
     "@react-three/fiber": "10.0.0-canary.5818c9e",
     "@react-three/tsl": "10.0.0-canary.5818c9e",
-    "koota": "0.7.0-canary.6a7de31",
+    "koota": "0.7.0-canary.3f6b968",
     "math": "0.0.0-canary-20261203-14f51529",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -4,7 +4,7 @@ minimumReleaseAgeExclude:
   - vite@8.4.1 || 8.4.3 || 8.4.4
   - '@react-three/fiber@10.0.0-canary.5818c9e'
   - '@react-three/tsl@10.0.0-canary.5818c9e'
-  - '@pmndrs/klipp@0.20.0-canary-5a6d10b3-20261214 || 0.20.0-canary-67b12b9c-20261213 || 0.20.0-canary-ff660771-20261208 || 0.20.1 || 0.21.0-canary-14df5ff3-20261217'
+  - '@pmndrs/klipp@0.20.0-canary-5a6d10b3-20261214 || 0.20.0-canary-67b12b9c-20261213 || 0.20.0-canary-ff660771-20261208 || 0.20.1 || 0.21.0-canary-14df5ff3-20261217 || 0.21.0-canary-df1ea010-20261219'
   - framer-motion@15.0.2 || 15.0.3
   - motion-dom@15.0.2 || 15.0.3
   - motion@15.0.2 || 15.0.3
@@ -20,7 +20,7 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/utils@8.76.0'
   - '@typescript-eslint/visitor-keys@8.76.0'
   - typescript-eslint@8.76.0
-  - koota@0.7.0-canary.6a7de31 || 0.7.0-canary.eac1820
-  - '@pmndrs/glyph@0.2.0-canary-68e6eec1-20261215'
+  - koota@0.7.0-canary.3f6b968 || 0.7.0-canary.6a7de31 || 0.7.0-canary.eac1820
+  - '@pmndrs/glyph@0.2.0-canary-068695ce-20261219 || 0.2.0-canary-68e6eec1-20261215'
 patchedDependencies:
   '@react-three/fiber@10.0.0-canary.5818c9e': patches/@react-three__fiber@10.0.0-canary.5818c9e.patch

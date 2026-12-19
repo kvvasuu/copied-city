@@ -12,11 +12,11 @@ importers:
   .:
     dependencies:
       '@pmndrs/glyph':
-        specifier: 0.2.0-canary-68e6eec1-20261215
-        version: 0.2.0-canary-68e6eec1-20261215(@oxc-project/types@0.162.0)(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(rolldown@1.5.0)(three@0.187.0)
+        specifier: 0.2.0-canary-068695ce-20261219
+        version: 0.2.0-canary-068695ce-20261219(@oxc-project/types@0.162.0)(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(rolldown@1.5.0)(three@0.187.0)
       '@pmndrs/klipp':
-        specifier: 0.21.0-canary-14df5ff3-20261217
-        version: 0.21.0-canary-14df5ff3-20261217(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three@0.187.0)
+        specifier: 0.21.0-canary-df1ea010-20261219
+        version: 0.21.0-canary-df1ea010-20261219(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three@0.187.0)
       '@react-three/drei':
         specifier: ^11.0.0-alpha.8
         version: 11.0.0-alpha.8(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
@@ -27,8 +27,8 @@ importers:
         specifier: 10.0.0-canary.5818c9e
         version: 10.0.0-canary.5818c9e(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       koota:
-        specifier: 0.7.0-canary.6a7de31
-        version: 0.7.0-canary.6a7de31(@types/react@19.3.4)(react@19.3.1)
+        specifier: 0.7.0-canary.3f6b968
+        version: 0.7.0-canary.3f6b968(@types/react@19.3.4)(react@19.3.1)
       math:
         specifier: 0.0.0-canary-20261203-14f51529
         version: 0.0.0-canary-20261203-14f51529
@@ -509,8 +509,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pmndrs/glyph@0.2.0-canary-68e6eec1-20261215':
-    resolution: {integrity: sha512-kugeckUBamHvwOoyeyh6dbWD3rpy9qvwMD9AME2WZC/wUelQng97K//NAN1mEhxT3yBVpDCbaam7PHDTyjKLlg==}
+  '@pmndrs/glyph@0.2.0-canary-068695ce-20261219':
+    resolution: {integrity: sha512-K7GPXPI9m3y2IHS9mcpom9PlXOrKmP7PncranwKa4J7jQdFHVk+G5zCe9G0e0yk7CfnNs2GnNcfuJnPjv01ing==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -549,8 +549,8 @@ packages:
       vue:
         optional: true
 
-  '@pmndrs/klipp@0.21.0-canary-14df5ff3-20261217':
-    resolution: {integrity: sha512-36gVSuC1Wpxg7pI8jAxIsbfiVILlGhJzr9cG/xA/YWy7D6mtYN+6t3ouXzoX4IAvkY8Quvu/E4trLIip0F0fUw==}
+  '@pmndrs/klipp@0.21.0-canary-df1ea010-20261219':
+    resolution: {integrity: sha512-8mK/BH+03e0e677gdqd1oMVizv04KretrA8A9v7wblNJj/+oYNbkuDPFZFjOLKceXq6SY+UDyTI0U0LhKkC6uA==}
     peerDependencies:
       '@react-three/fiber': ^9.7.0
       '@tresjs/core': '>=5.12.0'
@@ -1115,8 +1115,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  koota@0.7.0-canary.6a7de31:
-    resolution: {integrity: sha512-jHyKGfyGyd5ieyBwT+8iImuIKy5BZfaAws1W3i84EtrN2F3TDEqH4/39Sb61UHxhKbdPI44j0EDM1Y4ir4+C8Q==}
+  koota@0.7.0-canary.3f6b968:
+    resolution: {integrity: sha512-P7OiHz0H+UdhYoZe0QmBB6EiwuakZt7cvxpskan3g1oLV6JSnpzg1ZGyekUOQTjXGL2YxVK8F5rBtWjBATBS3g==}
     peerDependencies:
       '@types/react': '>=18.0.0'
       react: '>=18.0.0'
@@ -1918,7 +1918,7 @@ snapshots:
   '@oxc-resolver/binding-win32-x64-msvc@11.24.2':
     optional: true
 
-  '@pmndrs/glyph@0.2.0-canary-68e6eec1-20261215(@oxc-project/types@0.162.0)(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(rolldown@1.5.0)(three@0.187.0)':
+  '@pmndrs/glyph@0.2.0-canary-068695ce-20261219(@oxc-project/types@0.162.0)(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(rolldown@1.5.0)(three@0.187.0)':
     dependencies:
       ajv: 6.15.0
       gltf-validator: 2.0.0-dev.3.10
@@ -1934,7 +1934,7 @@ snapshots:
       - '@oxc-project/types'
       - rolldown
 
-  '@pmndrs/klipp@0.21.0-canary-14df5ff3-20261217(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three@0.187.0)':
+  '@pmndrs/klipp@0.21.0-canary-df1ea010-20261219(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(react@19.3.1)(three@0.187.0)':
     dependencies:
       math: 0.0.0-canary-20261203-14f51529
     optionalDependencies:
@@ -2465,7 +2465,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  koota@0.7.0-canary.6a7de31(@types/react@19.3.4)(react@19.3.1):
+  koota@0.7.0-canary.3f6b968(@types/react@19.3.4)(react@19.3.1):
     optionalDependencies:
       '@types/react': 19.3.4
       react: 19.3.1
