@@ -26,7 +26,8 @@ export default function UpgradeList() {
 
   // The others are there too, so that nothing compiles once they show up
   return names.map((name) => {
-    const { title, unit, values } = UPGRADES[name];
+    const { title, effect, unit, values } = UPGRADES[name];
+    const steps = unit ? values.slice(1) : [];
     const level = levels[name];
     const row = taken.length - 1 - taken.indexOf(name);
 
@@ -41,10 +42,10 @@ export default function UpgradeList() {
           {title}
         </Label>
         <Label size={17} letterSpacing={1.2} anchor="left" position={[TEXT_X, -14, 0]}>
-          {`${values[level]} ${unit}`}
+          {unit ? `${values[level]} ${unit}` : effect}
         </Label>
 
-        {values.slice(1).map((value, index, { length }) => (
+        {steps.map((value, index, { length }) => (
           <group key={value} position={[WIDTH - MARK_SIZE / 2 - (length - 1 - index) * MARK_STEP, 13, 0]}>
             {/* A new one when it fills, as materials keep the nodes they started with */}
             <Box

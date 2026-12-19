@@ -14,5 +14,8 @@ export const BLAST_RADIUS = 3.5;
 export const BLAST_SPEED = 9;
 export const BLAST_LIFT = 1.5;
 
+/** From what blows up to what it takes with it, in meters per second. Slow enough to see one after the other. */
+export const CHAIN_SPEED = 12;
+
 /** Of the swaying, in radians per second. */
 export const SWAY_SPEED = 1.2;

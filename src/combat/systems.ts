@@ -7,8 +7,8 @@ import { Time } from "../time/traits";
 import { getUpgradeValue } from "../upgrades/values";
 import { combatActions } from "./actions";
 import castHittables from "./castHittables";
-import { RAM_DISTANCE, SWAY_SPEED } from "./config";
-import { Destroyed, Sway } from "./traits";
+import { CHAIN_SPEED, RAM_DISTANCE, SWAY_SPEED } from "./config";
+import { Destroyed, Hittable, Sway } from "./traits";
 
 const ray = new Ray();
 
@@ -20,37 +20,60 @@ export function sway(world: World) {
   });
 }
 
-const rammable = createQuery(R(Position, Lockable), Self);
+const targets = createQuery(R(Position, Lockable), Self);
 
 /** A dash destroys what is in its way. */
 export function ramTargets(world: World) {
   if (!characterStatus.dashing) return;
 
-  world.query(rammable).each((position, { height }, entity) => {
+  world.query(targets).each((position, { height }, entity) => {
     if (distanceToPlayer(position, height / 2) < RAM_DISTANCE) combatActions(world).ram(entity, characterStatus.linvel);
   });
 }
 
-/** Stops the shots that got to something since the last frame, and takes `Health` from it. */
+/** Lets the shots hit what they got to since the last frame. They stop there, or go on once they are piercing. */
 export function landShots(world: World) {
   const { delta, elapsed } = world.get(Time)!;
+  const damage = getUpgradeValue(world, "damage");
+  const piercing = getUpgradeValue(world, "piercing") > 0;
 
   for (let shot = 0; shot < COUNT; shot++) {
-    const travelled = (elapsed - starts.getW(shot)) * SPEED;
+    const firedAt = starts.getW(shot);
+    const travelled = (elapsed - firedAt) * SPEED;
     const before = travelled - delta * SPEED;
     const end = ways.getW(shot);
     if (before >= end) continue;
 
     ray.origin.fromBufferAttribute(starts, shot);
     ray.direction.fromBufferAttribute(ways, shot);
-    const { entity, distance } = castHittables(world, ray.recast(before), Math.min(travelled, end) - before);
-    if (!entity) continue;
-
-    // The shader draws the burst there
-    ways.setW(shot, before + distance);
-    ways.needsUpdate = true;
-    combatActions(world).hit(entity, getUpgradeValue(world, "damage"));
+    ray.recast(before);
+    // In one frame a piercing shot can get to more than one
+    do {
+      const { entity, distance } = castHittables(world, ray, Math.min(travelled, end) - before, firedAt);
+      if (!entity) break;
+      entity.get(Hittable)!.hitBy = firedAt;
+      combatActions(world).hit(entity, damage);
+      if (!piercing) {
+        // The shader draws the burst there
+        ways.setW(shot, before + distance);
+        ways.needsUpdate = true;
+      }
+    } while (piercing);
   }
+}
+
+const destroyed = createQuery(R(Position, Destroyed, Global(Time)));
+
+/** What blows up with a `reach` destroys the others around it, the closest first. */
+export function spreadBlasts(world: World) {
+  world.query(destroyed).each((middle, { start, reach }, { delta, elapsed }) => {
+    const spread = (elapsed - start) * CHAIN_SPEED;
+    if (spread - delta * CHAIN_SPEED > reach) return;
+
+    world.query(targets).each((position, _, entity) => {
+      if (position.distanceTo(middle) < Math.min(spread, reach)) combatActions(world).hit(entity, Infinity);
+    });
+  });
 }
 
 /** Moves what falls apart, and takes it out of the world after that. */

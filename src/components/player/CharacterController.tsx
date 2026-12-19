@@ -120,8 +120,8 @@ export default function CharacterController({ children }: { children: ReactNode 
       inputDir.normalize();
 
       motion.sinceDash += delta;
-      characterStatus.dashed =
-        !stunned && !exhausted && dash && !motion.dashHeld && motion.sinceDash > getDashRecharge();
+      const recharged = characterStatus.dashReset || motion.sinceDash > getDashRecharge();
+      characterStatus.dashed = !stunned && !exhausted && dash && !motion.dashHeld && recharged;
       // A dash pressed while stunned starts right after that
       if (!stunned) motion.dashHeld = dash;
       if (characterStatus.dashed) {
@@ -131,6 +131,7 @@ export default function CharacterController({ children }: { children: ReactNode 
         linvel.set(x * DASH_SPEED, linvel.y, z * DASH_SPEED);
         motion.dashEndSpeed = held ? WALK_SPEED : 0;
         motion.sinceDash = 0;
+        characterStatus.dashReset = false;
       }
       const dashing = motion.sinceDash < DASH_TIME;
       characterStatus.dashing = dashing;

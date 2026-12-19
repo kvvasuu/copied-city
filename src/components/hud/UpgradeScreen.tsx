@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStatusStore } from "../../stores/statusStore";
 import { wakeUi } from "../../uiClock";
 import { upgradeActions } from "../../upgrades/actions";
-import { getChoices } from "../../upgrades/values";
+import { drawChoices } from "../../upgrades/values";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
 import { BROWN } from "../world-ui/theme";
@@ -32,12 +32,12 @@ export default function UpgradeScreen() {
   const halfWidth = useHalfWidth();
   const enabled = useReady(visible);
   // Only as it opens, so the cards stay as they were while they fade out
-  const [choices, setChoices] = useState(() => getChoices(world));
+  const [choices, setChoices] = useState(() => drawChoices(world));
   const [chosen, setChosen] = useState(1);
 
   useEffect(() => {
     if (!visible) return;
-    const next = getChoices(world);
+    const next = drawChoices(world);
     setChoices(next);
     setChosen(Math.floor(next.length / 2));
   }, [visible]);
@@ -63,11 +63,11 @@ export default function UpgradeScreen() {
       </group>
 
       <group scale={Math.min((2 * (halfWidth - MIN_MARGIN)) / width, 1)}>
-        {choices.map(({ name, title, effect, from, to, unit }, index) => (
-          <group key={name} position-x={left + index * STEP}>
+        {choices.map(({ name, title, details }, index) => (
+          <group key={index} position-x={left + index * STEP}>
             <Card
               title={title}
-              details={[effect, `${from} > ${to} ${unit}`]}
+              details={details}
               iconNode={upgradeIcons[name]}
               chosen={index === chosen}
               {...(enabled && {

@@ -49,6 +49,11 @@ export default function DashRecharge() {
 
   useFrame(
     () => {
+      if (recharging && characterStatus.dashReset) {
+        // Full at once, also while it fades out
+        dashedAt.value = -1e6;
+        setRecharging(false);
+      }
       if (!characterStatus.dashed) return;
       const now = gameTime.value;
       dashedAt.value = now;

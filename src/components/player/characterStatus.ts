@@ -25,6 +25,8 @@ export const characterStatus = {
   dashed: false,
   /** Whether the player is in the middle of a dash. */
   dashing: false,
+  /** Whether the next dash doesn't have to wait for the recharge. */
+  dashReset: false,
 };
 
 /** From the middle of the player to a point this far above `position`, in meters. */
@@ -42,4 +44,5 @@ export function resetCharacter() {
   characterStatus.linvel.set(0, 0, 0);
   characterStatus.blast.set(0, 0, 0);
   characterStatus.dashing = false;
+  characterStatus.dashReset = false;
 }

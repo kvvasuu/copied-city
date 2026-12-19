@@ -9,8 +9,12 @@ export const IsTower = trait();
 /** The light around the tower, and since when it's on, in seconds of the game. */
 export const Hologram = trait({ shownAt: 0 });
 
-/** A ball around the middle of its `Lockable` that stops shots. */
-export const Hittable = trait(() => ({ radius: 0.5 }));
+/** A ball around the middle of its `Lockable` that shots hit. */
+export const Hittable = trait(() => ({
+  radius: 0.5,
+  /** When the last shot that hit it was fired, in seconds of the game. One that flies through hits it only once. */
+  hitBy: -1e6,
+}));
 
 /** How likely it is to leave a drop, from 0 to 1. Without it there is none. */
 export const DropChance = trait({ value: 1 });
@@ -18,8 +22,11 @@ export const DropChance = trait({ value: 1 });
 /** In seconds of the game. */
 export const LastHit = trait(() => ({ time: -1e6 }));
 
-/** When something starts to fall apart and when it's gone, in seconds of the game. With `blast` at 1 it blows up. */
-export const Destroyed = trait({ start: 0, end: 0, blast: 0 });
+/**
+ * When something starts to fall apart and when it's gone, in seconds of the game. With `blast` at 1 it blows up. It takes
+ * what is closer than its `reach` with it, in meters.
+ */
+export const Destroyed = trait({ start: 0, end: 0, blast: 0, reach: 0 });
 
 /** Eight pieces around a glowing core, with their corners this far from the middle. In meters. */
 export interface ShardsShape {

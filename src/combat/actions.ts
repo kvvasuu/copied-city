@@ -7,6 +7,7 @@ import { IsLockCandidate, IsLocked, Lockable, Position, Velocity } from "../ecs/
 import { itemActions } from "../items/actions";
 import { playerActions } from "../player/actions";
 import { Time } from "../time/traits";
+import { getUpgradeValue } from "../upgrades/values";
 import { BLAST_LIFT, BLAST_RADIUS, BLAST_SPEED, DESTROY_TIME, RAM_PUSH, RAM_THROW } from "./config";
 import {
   Destroyed,
@@ -40,11 +41,11 @@ const away = new Vector3();
 
 export const combatActions = createActions((world) => {
   /** Lets something fall apart where it is. Shots and the lock don't see it any more. */
-  const destroy = (entity: Entity, blast = 0) => {
+  const destroy = (entity: Entity, blast = 0, reach = 0) => {
     const { elapsed } = world.get(Time)!;
     entity.get(Velocity)!.set(0, 0, 0);
     entity.remove(Hittable, Lockable, IsLocked, IsLockCandidate, Sway);
-    entity.add(Destroyed({ start: elapsed, end: elapsed + DESTROY_TIME, blast }));
+    entity.add(Destroyed({ start: elapsed, end: elapsed + DESTROY_TIME, blast, reach }));
   };
 
   /** Shakes the cameras, less the farther they are. With a `strength` of 1 as hard as the taking of an upgrade. */
@@ -72,7 +73,8 @@ export const combatActions = createActions((world) => {
     entity.set(Health, { value: Math.max(value - damage, 0), max });
     if (value > damage) return losePieces(entity, 1 - (value - damage) / max);
 
-    destroy(entity);
+    const reach = getUpgradeValue(world, "chainReaction");
+    destroy(entity, reach > 0 ? 1 : 0, reach);
     const position = entity.get(Position)!;
     shake(position, 0.6);
     if (Math.random() < (entity.get(DropChance)?.value ?? 0)) {
@@ -88,7 +90,7 @@ export const combatActions = createActions((world) => {
     spawnTarget: ({ position, height, shape, heading = 0, tilt = 0, health, hitRadius }: TargetConfig) =>
       world.spawn(
         Health({ value: health, max: health }),
-        Hittable({ radius: hitRadius }),
+        Hittable({ radius: hitRadius, hitBy: -1e6 }),
         LastHit,
         Lockable({ height: 2 * height }),
         LostPieces,
@@ -114,6 +116,7 @@ export const combatActions = createActions((world) => {
     /** Destroys something that the player dashes into with this `velocity`, and throws its pieces ahead. */
     ram: (entity: Entity, velocity: Vector3) => {
       hit(entity, Infinity);
+      if (getUpgradeValue(world, "dashReset") > 0) characterStatus.dashReset = true;
       entity.get(Velocity)!.copy(velocity).multiplyScalar(RAM_THROW);
       const push = velocity.toArray();
       impulseField.generate({

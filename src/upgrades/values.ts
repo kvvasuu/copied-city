@@ -1,18 +1,29 @@
 import type { World } from "koota";
-import { UPGRADES, type UpgradeName } from "./config";
+import { random } from "math/random";
+import { CHOICES, UPGRADES, type UpgradeName } from "./config";
 import { UpgradeLevels } from "./traits";
+
+const names = Object.keys(UPGRADES) as UpgradeName[];
 
 /** What something is at now, with the upgrades. */
 export const getUpgradeValue = (world: World, name: UpgradeName) =>
   UPGRADES[name].values[world.get(UpgradeLevels)![name]];
 
-/** The upgrades that are not at their last value, with what they change it from and to. */
-export function getChoices(world: World) {
+/** The upgrades that are not at their last value. */
+export function getAvailable(world: World) {
   const levels = world.get(UpgradeLevels)!;
-  return (Object.keys(UPGRADES) as UpgradeName[])
-    .filter((name) => levels[name] < UPGRADES[name].values.length - 1)
-    .map((name) => {
-      const { values, ...texts } = UPGRADES[name];
-      return { name, ...texts, from: values[levels[name]], to: values[levels[name] + 1] };
-    });
+  return names.filter((name) => levels[name] < UPGRADES[name].values.length - 1);
+}
+
+/** Other random upgrades each time, with two lines about what each of them does. */
+export function drawChoices(world: World) {
+  const levels = world.get(UpgradeLevels)!;
+  const drawn = getAvailable(world);
+  while (drawn.length > CHOICES) drawn.splice(random.int(Math.random, 0, drawn.length - 1), 1);
+
+  return drawn.map((name) => {
+    const { title, effect, more, unit, values } = UPGRADES[name];
+    const change = `${values[levels[name]]} > ${values[levels[name] + 1]} ${unit}`;
+    return { name, title, details: [effect, more ?? change] as [string, string] };
+  });
 }

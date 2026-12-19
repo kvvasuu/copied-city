@@ -75,7 +75,15 @@ export default function Card({ title, details, iconNode, chosen, ...handlers }: 
           fog={false}
         />
       </mesh>
-      <Shape width={ICON_WIDTH} height={ICON_HEIGHT} color={BROWN} opacityNode={iconNode} position={[ICON_X, 0, 0]} />
+      <Shape
+        // A new one for each picture, as materials keep the nodes they started with
+        key={iconNode.id}
+        width={ICON_WIDTH}
+        height={ICON_HEIGHT}
+        color={BROWN}
+        opacityNode={iconNode}
+        position={[ICON_X, 0, 0]}
+      />
 
       <Label {...text} size={28} letterSpacing={3} position={[TEXT_X, 25, 0]}>
         {title}
