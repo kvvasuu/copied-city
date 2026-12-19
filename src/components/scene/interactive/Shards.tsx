@@ -64,7 +64,7 @@ const PIECES = 16;
 const PIECE_VERTICES = 12;
 
 /** What can be drawn at once, with what falls apart. */
-const COUNT = 32;
+const COUNT = 64;
 /** Where the middle is, and when it shoots next, in seconds of the game. */
 const places = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 /** The tilt and the heading, and 1 for armor. */

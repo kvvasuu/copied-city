@@ -25,5 +25,8 @@ export const BLAST_LIFT = 1.5;
 /** From what blows up to what it takes with it, in meters per second. Slow enough to see one after the other. */
 export const CHAIN_SPEED = 12;
 
+/** What the tower has at least after each wave, as a part of all its `Health`. */
+export const WAVE_REPAIR = 0.5;
+
 /** Of the swaying, in radians per second. */
 export const SWAY_SPEED = 1.2;

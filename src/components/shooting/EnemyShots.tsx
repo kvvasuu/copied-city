@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh } from "three";
 import { DRONE, SHOT_SPEED } from "../../enemies/config";
-import { COUNT, starts, ways } from "../../enemies/enemyShots";
+import { COUNT, sizes, starts, ways } from "../../enemies/enemyShots";
 import { gameTime } from "../../gameClock";
 import createShotMaterial from "./createShotMaterial";
 
@@ -13,6 +13,7 @@ const LIFETIME = DRONE.distance.max / SHOT_SPEED + BURST_TIME;
 const material = createShotMaterial({
   starts,
   ways,
+  sizes,
   speed: SHOT_SPEED,
   radius: 0.2,
   length: 0.4,

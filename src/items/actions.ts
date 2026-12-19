@@ -3,8 +3,9 @@ import { Vector3, type Vector3Like } from "three";
 import { findGround } from "../components/collision/colliders";
 import { CameraShot, Interactable, Position } from "../ecs/traits";
 import { Time } from "../time/traits";
-import { DROP_TIME, UPGRADE_HEIGHT, UPGRADE_TIME } from "./config";
-import { IsDrop, IsHidden, IsPickable, PickedUp } from "./traits";
+import { Training } from "../training/traits";
+import { DROP_LIFETIME, DROP_TIME, UPGRADE_HEIGHT, UPGRADE_TIME } from "./config";
+import { Expires, IsDrop, IsHidden, IsPickable, PickedUp } from "./traits";
 
 /** Over the rubble and under everything else, in meters. */
 const SEARCH_HEIGHT = 2;
@@ -23,7 +24,11 @@ export const itemActions = createActions((world) => {
   return {
     hideUpgrade,
 
-    spawnDrop: (from: Vector3Like) => world.spawn(IsPickable, IsDrop, Position(findPlace(from))),
+    spawnDrop: (from: Vector3Like) => {
+      const drop = world.spawn(IsPickable, IsDrop, Position(findPlace(from)));
+      // In the training it waits for the player
+      if (world.get(Training)!.stage === null) drop.add(Expires({ at: world.get(Time)!.elapsed + DROP_LIFETIME }));
+    },
 
     /** Shows the hidden upgrade under a point. The player takes it with `E`. */
     showUpgrade: (from: Vector3Like) => {

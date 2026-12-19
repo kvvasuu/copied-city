@@ -10,20 +10,20 @@ import {
   BREAK_TIME,
   DRONE,
   DRONE_SWAY,
-  DROP_CHANCE,
   FALL_SPEED,
   FALL_TIME,
   HEAVY,
   RUNNER,
   RUNNER_DAMAGE,
   RUNNER_SPEED,
-  SHOT_DAMAGE,
   getDrones,
+  getDropChance,
   getGroups,
   getHeavies,
   type EnemyConfig,
 } from "./config";
 import { clearEnemyShots, fireEnemyShot } from "./enemyShots";
+import { drawFormation } from "./formations";
 import { IsDrone, IsEnemy, IsHeavy, IsRunner, Landing, Shooter, Wave } from "./traits";
 
 /** Of something with a weight of 1, in meters. */
@@ -42,7 +42,7 @@ export const enemyActions = createActions((world) => {
     const enemy = combatActions(world).spawnTarget({ ...config, position, heading });
     enemy.add(
       IsEnemy,
-      DropChance({ value: DROP_CHANCE }),
+      DropChance({ value: getDropChance(world.get(Wave)!.number) }),
       Landing({ at: world.get(Time)!.elapsed + FALL_TIME, tilt, weight }),
     );
     return enemy;
@@ -60,6 +60,7 @@ export const enemyActions = createActions((world) => {
       groups: getGroups(number),
       drones: getDrones(number),
       heavies: getHeavies(number),
+      formation: drawFormation(number),
       nextSpawn: startsAt,
       startsAt,
       left: 0,
@@ -97,12 +98,12 @@ export const enemyActions = createActions((world) => {
 
     spawnHeavy: (position: Vec3, heading: number) => {
       const heavy = spawn(HEAVY, position, heading);
-      heavy.add(IsHeavy, Shooter({ interval: HEAVY.interval }));
+      heavy.add(IsHeavy, Shooter(HEAVY));
       heavy.get(Velocity)!.set(0, -FALL_SPEED, 0);
     },
 
     spawnDrone: (position: Vec3) => {
-      spawn(DRONE, position).add(IsDrone, Shooter({ interval: DRONE.interval }));
+      spawn(DRONE, position).add(IsDrone, Shooter(DRONE));
     },
 
     /** Something hits the ground. */
@@ -145,19 +146,21 @@ export const enemyActions = createActions((world) => {
       const { elapsed } = world.get(Time)!;
       const tower = world.queryFirst(IsTower)!.get(Position)!;
       const shards = shooter.get(Shards)!;
-      shards.firesAt = elapsed + shooter.get(Shooter)!.interval;
+      const config = shooter.get(Shooter)!;
+      shards.firesAt = elapsed + config.interval;
       shooter.get(Position)!.toArray(from);
       vec3.set(to, from[0] - tower.x, 0, from[2] - tower.z);
       vec3.scale(to, vec3.normalize(to, to), SHIELD_RADIUS);
       vec3.set(to, to[0] + tower.x, SHIELD_HEIGHT, to[2] + tower.z);
       from[1] += shards.height;
-      fireEnemyShot(from, to, elapsed);
+      fireEnemyShot(from, to, elapsed, config);
     },
 
     /** A shot of an enemy gets to the tower. */
-    landShot: () => {
-      combatActions(world).shake(world.queryFirst(IsTower)!.get(Position)!, 0.5);
-      combatActions(world).damageTower(SHOT_DAMAGE);
+    landShot: (damage: number) => {
+      // As hard as a runner that takes as much
+      combatActions(world).shake(world.queryFirst(IsTower)!.get(Position)!, damage / RUNNER_DAMAGE);
+      combatActions(world).damageTower(damage);
     },
   };
 });

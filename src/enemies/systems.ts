@@ -19,12 +19,11 @@ import {
   EXPLODE_DISTANCE,
   FALL_SPEED,
   FALL_TIME,
-  GROUP_SIZE,
-  GROUP_SPREAD,
   HEAVY,
   HEAVY_ROOM,
   HEAVY_TOUCH_DISTANCE,
   HEAVY_TURN,
+  HIDDEN_TURN,
   MIN_TURN,
   REST_TIME,
   RISE_TIME,
@@ -32,13 +31,13 @@ import {
   RUNNER_RADIUS,
   SHOT_SPEED,
   SPAWN_DISTANCE,
-  SPAWN_INTERVAL,
   STUCK_DEPTH,
   TOUCH_DISTANCE,
-  getGroupInterval,
+  drawPause,
   type ShooterConfig,
 } from "./config";
-import { COUNT, starts, ways } from "./enemyShots";
+import { COUNT, damages, starts, ways } from "./enemyShots";
+import { drawFormation } from "./formations";
 import { IsDrone, IsEnemy, IsHeavy, IsRunner, Landing, Shooter, Wave } from "./traits";
 
 const falling = createQuery(Position, Shards, R(Landing, Global(Time)), Not(IsDrone), Not(Destroyed), Self);
@@ -55,12 +54,12 @@ const near = vec3.create();
 const far = vec3.create();
 const start = vec3.create();
 
-const isNear = (side: number, other: number) => Math.abs(deltaAngle(side, other)) < MIN_TURN;
+const isNear = (side: number, other: number, turn: number) => Math.abs(deltaAngle(side, other)) < turn;
 
-/** Whether the tower hides what comes from `side`, for a player close to it. */
-function isHidden(side: number) {
+/** Whether the tower hides some of what comes from `side`, for a player close to it. */
+function isHidden(side: number, spread: number) {
   const { x, z } = characterStatus.position;
-  return isNear(side, Math.atan2(tower[0] - x, tower[2] - z));
+  return isNear(side, Math.atan2(tower[0] - x, tower[2] - z), HIDDEN_TURN + spread);
 }
 
 /** Turns a `side` away from the heavy ones, so that nothing flies through them. */
@@ -68,7 +67,7 @@ function avoidHeavies(world: World, side: number) {
   world.query(heavies).each(({ x, z }) => {
     const heavySide = Math.atan2(x - tower[0], z - tower[2]);
     const turn = deltaAngle(heavySide, side);
-    if (Math.abs(turn) < HEAVY_ROOM) side = heavySide + (turn < 0 ? -HEAVY_ROOM : HEAVY_ROOM);
+    if (isNear(heavySide, side, HEAVY_ROOM)) side = heavySide + (turn < 0 ? -HEAVY_ROOM : HEAVY_ROOM);
   });
   return side;
 }
@@ -101,16 +100,19 @@ export function spawnEnemies(world: World) {
   if (elapsed < wave.nextSpawn || isTowerLost(world)) return;
   world.queryFirst(IsTower)!.get(Position)!.toArray(tower);
 
+  const { count, interval, spread, place } = wave.formation;
+
   if (wave.left === 0) {
     const side = Math.random() * 2 * Math.PI;
-    // Tries another one in the next frame
-    if (isHidden(side) || isNear(side, wave.side)) return;
+    // Tries another one in the next frame. Wide groups have to come from the side of the player, also twice in a row
+    if (isHidden(side, spread) || (spread < MIN_TURN && isNear(side, wave.side, MIN_TURN))) return;
     wave.side = side;
-    wave.left = GROUP_SIZE;
+    wave.turn = random.sign(Math.random);
+    wave.left = count;
 
     if (isNext(wave.heavies, wave.groups)) {
       wave.heavies--;
-      const heavySide = avoidHeavies(world, side + (Math.random() < 0.5 ? HEAVY_TURN : -HEAVY_TURN));
+      const heavySide = avoidHeavies(world, side + random.sign(Math.random) * HEAVY_TURN);
       findPlace(heavySide, HEAVY);
       enemyActions(world).spawnHeavy(start, heavySide + Math.PI);
     }
@@ -122,20 +124,23 @@ export function spawnEnemies(world: World) {
     wave.groups--;
   }
 
-  // Each one in its own part of the side, and none where the way is blocked
-  wave.left--;
-  const part = (wave.left + Math.random()) / GROUP_SIZE;
-  const side = avoidHeavies(world, wave.side + lerp(-GROUP_SPREAD, GROUP_SPREAD, part));
+  // None where the way is blocked
+  const side = avoidHeavies(world, wave.side + wave.turn * spread * place(count - wave.left, count));
   if (findStart(side)) enemyActions(world).spawnRunner(start, side + Math.PI);
 
-  if (wave.left > 0) wave.nextSpawn = elapsed + SPAWN_INTERVAL;
-  else if (wave.groups > 0) wave.nextSpawn = elapsed + getGroupInterval(wave.number);
-  else wave.nextSpawn = Infinity;
+  wave.left--;
+  if (wave.left > 0) {
+    wave.nextSpawn = elapsed + interval;
+    return;
+  }
+  wave.formation = drawFormation(wave.number, wave.formation);
+  wave.nextSpawn = wave.groups > 0 ? elapsed + drawPause(wave.number) : Infinity;
 }
 
 /**
- * The last enemy of a wave leaves an upgrade and no drop. The next wave waits until the player has taken it. After the last
- * wave the player has won, and it only comes if they go on.
+ * The last enemy of a wave leaves an upgrade and no drop. The tower recovers then, also from shots still in the air.
+ * The next wave waits until the player has taken the upgrade. After the last wave the player has won, and it only comes
+ * if they go on.
  */
 export function endWave(world: World) {
   const { number, nextSpawn, end } = world.get(Wave)!;
@@ -143,6 +148,7 @@ export function endWave(world: World) {
 
   const enemy = world.queryFirst(alive);
   if (!enemy) {
+    combatActions(world).restoreTower();
     const { stage } = world.get(Victory)!;
     if (number !== LAST_WAVE || stage === "over") itemActions(world).showUpgrade(end);
     else if (!stage) victoryActions(world).win();
@@ -190,7 +196,7 @@ export function landEnemyShots(world: World) {
   const { delta, elapsed } = world.get(Time)!;
   for (let shot = 0; shot < COUNT; shot++) {
     const since = elapsed - starts.getW(shot) - ways.getW(shot) / SHOT_SPEED;
-    if (since >= 0 && since < delta) enemyActions(world).landShot();
+    if (since >= 0 && since < delta) enemyActions(world).landShot(damages[shot]);
   }
 }
 

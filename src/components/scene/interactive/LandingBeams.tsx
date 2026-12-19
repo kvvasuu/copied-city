@@ -6,7 +6,7 @@ import { color, instancedDynamicBufferAttribute, positionGeometry, select, smoot
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { Position } from "../../../ecs/traits";
 import { Shards } from "../../../combat/traits";
-import { FALL_TIME, GROUP_SIZE } from "../../../enemies/config";
+import { FALL_TIME } from "../../../enemies/config";
 import { Landing } from "../../../enemies/traits";
 import { gameTime } from "../../../gameClock";
 import { world } from "../../../world";
@@ -23,7 +23,8 @@ const TRAIL_LENGTH = 14;
 const APPEAR_TIME = 0.15;
 const FADE_TIME = 0.9;
 
-const COUNT = 3 * GROUP_SIZE;
+/** What can land at once. */
+const COUNT = 24;
 /** The place on the ground, as x and z, when something lands there, in seconds of the game, and how high it is now. */
 const landings = new InstancedBufferAttribute(new Float32Array(COUNT * 4), 4);
 

@@ -9,7 +9,7 @@ import { Training } from "../training/traits";
 import { upgradeActions } from "../upgrades/actions";
 import { itemActions } from "./actions";
 import { COLLECT_DISTANCE, DROP_REPAIR } from "./config";
-import { IsDrop, PickedUp } from "./traits";
+import { Expires, IsDrop, PickedUp } from "./traits";
 
 /**
  * Whether the tower has something to repair, which it can't once it's lost. In the training, and until the tower is
@@ -22,12 +22,19 @@ function needsDrops(world: World) {
   return value > 0 && value < max;
 }
 
-/** Picks up the drops around the player, if the tower needs them. The others stay for later. */
+/** Picks up the drops around the player, if the tower needs them. */
 export function collectDrops(world: World) {
   world.query(R(Position), IsDrop, Not(PickedUp), Self).each((position, drop) => {
     if (characterStatus.position.distanceToSquared(position) >= COLLECT_DISTANCE ** 2 || !needsDrops(world)) return;
     itemActions(world).pickUp(drop);
     combatActions(world).repairTower(DROP_REPAIR);
+  });
+}
+
+/** Takes the drops out of the world that the player has left for too long. */
+export function removeExpired(world: World) {
+  world.query(R(Expires, Global(Time)), Not(PickedUp), Self).each(({ at }, { elapsed }, drop) => {
+    if (elapsed >= at) drop.destroy();
   });
 }
 

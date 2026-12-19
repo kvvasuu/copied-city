@@ -1,8 +1,9 @@
 import { degreesToRadians, remapClamp } from "math";
+import { random } from "math/random";
 import type { ShardsShape } from "../combat/traits";
 
-/** How likely an enemy is to leave a drop, from 0 to 1. */
-export const DROP_CHANCE = 0.3;
+/** How likely an enemy is to leave a drop, from 0 to 1. Lower the more of them come. */
+export const getDropChance = (wave: number) => remapClamp(wave, 1, 8, 0.3, 0.1);
 
 /** One kind of enemies. */
 export interface EnemyConfig {
@@ -26,6 +27,9 @@ export interface ShooterConfig extends EnemyConfig {
   distance: { min: number; max: number };
   /** From its landing to its first shot, and then from one to the next, in seconds. */
   interval: number;
+  /** What a shot takes from the tower, in points of `Health`, and how big it is, as a multiple of the smallest one. */
+  shotDamage: number;
+  shotSize: number;
 }
 
 /** Long in front and short behind. Lower it would fly into the rubble around the tower. */
@@ -51,6 +55,8 @@ export const DRONE: ShooterConfig = {
   shape: { radius: 0.75, front: 0.32, back: 0.5, spin: 2.2 },
   distance: { min: 11, max: 14 },
   interval: 2.5,
+  shotDamage: 4,
+  shotSize: 1,
 };
 /** How far it flies to each side, in meters. */
 export const DRONE_SWAY = 1.5;
@@ -66,14 +72,14 @@ export const HEAVY: ShooterConfig = {
   weight: 1.7,
   distance: { min: 10, max: 12 },
   interval: 4,
+  shotDamage: 8,
+  shotSize: 2,
 };
 /** From the middle of the group it comes with, and how much room it has to both sides. In radians around the tower. */
 export const HEAVY_TURN = degreesToRadians(35);
 export const HEAVY_ROOM = degreesToRadians(11);
 
-/** What a shot takes from the tower, in points of `Health`. */
-export const SHOT_DAMAGE = 4;
-/** In meters per second, slow enough to watch. */
+/** Of their shots, in meters per second. Slow enough to watch. */
 export const SHOT_SPEED = 9;
 
 /** From the sky to the ground, in seconds and in meters per second. */
@@ -85,23 +91,23 @@ export const STUCK_DEPTH = 0.6;
 export const REST_TIME = 0.35;
 export const RISE_TIME = 0.45;
 
-export const GROUP_SIZE = 4;
-/** Between two enemies of a group, in seconds. */
-export const SPAWN_INTERVAL = 0.45;
-/** How many come in a wave. */
-export const getGroups = (wave: number) => 2 + 2 * wave;
+/** How many groups of runners come in a wave. */
+export const getGroups = (wave: number) => 3 + wave;
 /** None in the first one. */
-export const getDrones = (wave: number) => (wave > 1 ? Math.floor(wave / 2) + 1 : 0);
-/** None in the first three. */
-export const getHeavies = (wave: number) => (wave > 3 ? Math.floor(wave / 2) - 1 : 0);
-/** From the last enemy of a group to the next group, in seconds. Shorter until the fifth wave. */
-export const getGroupInterval = (wave: number) => remapClamp(wave, 1, 5, 4.2, 3);
+export const getDrones = (wave: number) => (wave > 1 ? 1 + Math.round(0.6 * wave) : 0);
+/** None in the first two. */
+export const getHeavies = (wave: number) => (wave > 2 ? Math.ceil(wave / 2) - 1 : 0);
+/** How likely a group is to come right after the last one, from 0 to 1. */
+const getRushChance = (wave: number) => remapClamp(wave, 1, 8, 0, 0.2);
+/** From the last runner of a group to the next group, in seconds. Not the same each time, so it can't be expected. */
+export const drawPause = (wave: number) =>
+  random.bool(Math.random, getRushChance(wave)) ? 0.5 : random.float(Math.random, 2.5, 6);
 /** Before every wave, in seconds. The screen shows its number then. */
 export const BREAK_TIME = 3;
-/** How far a group is spread to both sides, in radians around the tower. */
-export const GROUP_SPREAD = degreesToRadians(25);
-/** At least this far from the last group and from the place right behind the tower, in radians. */
+/** A narrow group comes at least this far from the last one, in radians around the tower. */
 export const MIN_TURN = degreesToRadians(60);
+/** Nothing comes this close to the place right behind the tower, in radians around it. */
+export const HIDDEN_TURN = degreesToRadians(35);
 
 /** From the tower, in meters. */
 export const SPAWN_DISTANCE = { min: 13, max: 22 };

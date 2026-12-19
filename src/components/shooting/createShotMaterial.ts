@@ -1,5 +1,15 @@
 import type { InstancedBufferAttribute } from "three";
-import { color, instancedDynamicBufferAttribute, max, min, mix, positionGeometry, select, vec3 } from "three/tsl";
+import {
+  color,
+  float,
+  instancedDynamicBufferAttribute,
+  max,
+  min,
+  mix,
+  positionGeometry,
+  select,
+  vec3,
+} from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { gameTime } from "../../gameClock";
 
@@ -8,6 +18,8 @@ interface ShotConfig {
   starts: InstancedBufferAttribute;
   /** The direction of each shot, and how far it gets. */
   ways: InstancedBufferAttribute;
+  /** How big each shot is, as a multiple of the sizes below. */
+  sizes?: InstancedBufferAttribute;
   /** In meters per second. */
   speed: number;
   /** In meters. */
@@ -28,6 +40,7 @@ export default function createShotMaterial(config: ShotConfig) {
   const { speed, muzzleDistance } = config;
   const start = instancedDynamicBufferAttribute<"vec4">(config.starts, "vec4");
   const way = instancedDynamicBufferAttribute<"vec4">(config.ways, "vec4");
+  const scale = config.sizes ? instancedDynamicBufferAttribute<"float">(config.sizes, "float") : float(1);
   const travelled = gameTime.sub(start.w).mul(speed);
   // 0 in the air, then up to 1 after the hit
   const burst = travelled
@@ -39,12 +52,12 @@ export default function createShotMaterial(config: ShotConfig) {
   const along = way.xyz;
   const side = vec3(0, 1, 0).cross(along).normalize();
   const up = along.cross(side);
-  const radius = mix(config.radius, config.burstRadius, burst.oneMinus().pow(3).oneMinus());
+  const radius = mix(config.radius, config.burstRadius, burst.oneMinus().pow(3).oneMinus()).mul(scale);
   const size = select(burst.lessThan(1), radius, 0);
 
   // A shot comes out of the muzzle tip first, and its tail still flies up to the hit
   const tip = min(travelled, way.w);
-  const tail = travelled.sub(config.length).max(muzzleDistance).min(way.w);
+  const tail = travelled.sub(scale.mul(config.length)).max(muzzleDistance).min(way.w);
   const halfLength = max(tip.sub(tail).div(2), size);
   const shape = positionGeometry.mul(vec3(size, size, halfLength));
 

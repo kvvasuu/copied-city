@@ -11,7 +11,7 @@ import {
   spawnEnemies,
   touchPlayer,
 } from "./enemies/systems";
-import { collectDrops, removePickedUp } from "./items/systems";
+import { collectDrops, removeExpired, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
 import { updateTraining } from "./training/systems";
 import { celebrate } from "./victory/systems";
@@ -37,6 +37,7 @@ const schedule = [
   recoverEnergy,
   updateTraining,
   collectDrops,
+  removeExpired,
   removePickedUp,
 ];
 

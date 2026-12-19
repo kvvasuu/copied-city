@@ -20,6 +20,7 @@ import {
   RECOIL_LIFT,
   RECOIL_SPEED,
   STAGGER_TIME,
+  WAVE_REPAIR,
 } from "./config";
 import {
   Armored,
@@ -190,6 +191,13 @@ export const combatActions = createActions((world) => {
 
     repairTower: (amount: number) => {
       world.queryFirst(IsTower)?.set(Health, ({ value, max }) => ({ value: Math.min(value + amount, max), max }));
+    },
+
+    /** Gives the tower a part of its `Health` back after a wave, if it has less than that. */
+    restoreTower: () => {
+      const tower = world.queryFirst(IsTower)!;
+      const { value, max } = tower.get(Health)!;
+      if (value < max * WAVE_REPAIR) tower.set(Health, { value: max * WAVE_REPAIR, max });
     },
 
     damageTower: (amount: number) => {

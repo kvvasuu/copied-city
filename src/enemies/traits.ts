@@ -1,5 +1,7 @@
 import { trait } from "koota";
 import { Vector3 } from "three";
+import { DRONE } from "./config";
+import { FORMATIONS } from "./formations";
 
 /** The wave goes on until all of them are destroyed. */
 export const IsEnemy = trait();
@@ -10,8 +12,8 @@ export const IsDrone = trait();
 /** A `Shooter` on the ground that the player bounces off. */
 export const IsHeavy = trait();
 
-/** An enemy that stays where it is and shoots at the tower, after this `interval` each time. In seconds. */
-export const Shooter = trait(() => ({ interval: 1 }));
+/** An enemy that stays where it is and shoots at the tower. */
+export const Shooter = trait(() => DRONE);
 
 /**
  * Comes from the sky, or rests after that. It gets there `at` this time, in seconds of the game. The rest is from its
@@ -32,8 +34,11 @@ export const Wave = trait(() => ({
   nextSpawn: Infinity,
   /** When the first enemy of the wave comes, in seconds of the game. `Infinity` before the first wave. */
   startsAt: Infinity,
-  /** Where the group comes from, in radians around the tower from the z axis to the x axis. */
+  /** How the group comes, and from where, in radians around the tower from the z axis to the x axis. */
+  formation: FORMATIONS[0],
   side: 0,
+  /** Whether it goes from there to the one side or the other, as 1 or -1. */
+  turn: 1,
   /** How many of the group are still to come. */
   left: 0,
   /** Where the last enemy of the wave was. */

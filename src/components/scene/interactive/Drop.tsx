@@ -22,8 +22,8 @@ import {
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
-import { DROP_TIME } from "../../../items/config";
-import { PickedUp } from "../../../items/traits";
+import { DROP_FADE_TIME, DROP_TIME } from "../../../items/config";
+import { Expires, PickedUp } from "../../../items/traits";
 import { characterStatus } from "../../player/characterStatus";
 import { createEventProgress, NEVER } from "./eventProgress";
 
@@ -82,12 +82,17 @@ function createHologram() {
   };
 }
 
-/** Once it's picked up, the hologram sinks into the ball, which shrinks on its way to the player. */
+/**
+ * Once it's picked up, the hologram sinks into the ball, which shrinks on its way to the player. One that waits for too
+ * long shrinks where it is.
+ */
 function createDropMaterial() {
   const isRings = instanceIndex.equal(0);
   const isBall = instanceIndex.equal(COUNT - 1);
   const progress = createEventProgress("pickedUpAt", DROP_TIME);
   const fallen = createEventProgress("appearedAt", FALL_TIME);
+  const faded = createEventProgress("fadesAt", DROP_FADE_TIME);
+  const size = fallen.mul(faded.pow(2).oneMinus()).mul(SCALE);
 
   const { x, y, z } = positionGeometry;
   const radius = select(isRings, RINGS_RADIUS, HOLOGRAM_RADIUS);
@@ -112,7 +117,7 @@ function createDropMaterial() {
     side: DoubleSide,
     forceSinglePass: true,
   });
-  material.positionNode = select(isBall, ball, sunk).mul(SCALE).mul(fallen).add(above).add(toPlayer).add(arc);
+  material.positionNode = select(isBall, ball, sunk).mul(size).add(above).add(toPlayer).add(arc);
   material.colorNode = select(isBall, color("#ffff00").mul(2), select(isRings, rings.color, hologram.color));
   material.opacityNode = select(
     isBall,
@@ -132,6 +137,7 @@ export function DropPreload() {
 /** A small item that looks like the ones in NieR:Automata. */
 export default function Drop({ entity }: { entity: Entity }) {
   const pickedUp = useTrait(entity, PickedUp);
+  const expires = useTrait(entity, Expires);
   const [appearedAt] = useState(() => gameTime.value);
 
   return (
@@ -143,6 +149,7 @@ export default function Drop({ entity }: { entity: Entity }) {
       renderOrder={1}
       userData-appearedAt={appearedAt}
       userData-pickedUpAt={pickedUp?.start ?? NEVER}
+      userData-fadesAt={expires && !pickedUp ? expires.at - DROP_FADE_TIME : NEVER}
     />
   );
 }
