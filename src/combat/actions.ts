@@ -22,16 +22,20 @@ import {
   RECOIL_SPEED,
   STAGGER_TIME,
 } from "./config";
+import { findTouch } from "./solids";
 import {
   Armored,
   Destroyed,
   DropChance,
+  HasModel,
   Health,
   Hittable,
   LastHit,
   LostPieces,
   Shards,
+  Solid,
   Staggered,
+  Sturdy,
   Sway,
   type ShardsShape,
 } from "./traits";
@@ -58,6 +62,7 @@ export const combatActions = createActions((world) => {
     const { elapsed } = world.get(Time)!;
     const { shape } = entity.get(Armored)!;
     entity.remove(Armored);
+    if (entity.has(HasModel)) return;
     world.spawn(
       Destroyed({ start: elapsed, end: elapsed + DESTROY_TIME, blast: 0, reach: 0 }),
       LastHit,
@@ -114,18 +119,38 @@ export const combatActions = createActions((world) => {
   /** Breaks the armor of something and pushes it back. For a moment it can't do anything, so its next shot waits. */
   const breakArmor = (entity: Entity, push: Vector3) => {
     const { elapsed } = world.get(Time)!;
+    const sturdy = entity.get(Sturdy);
+    const time = sturdy?.staggerTime ?? STAGGER_TIME;
     dropArmor(entity, push);
-    entity.get(Shards)!.firesAt += STAGGER_TIME;
+    entity.get(Shards)!.firesAt += time;
     entity.get(LastHit)!.time = elapsed;
-    entity.add(Staggered({ push: push.clone(), end: elapsed + STAGGER_TIME }));
+    entity.add(Staggered({ push: sturdy ? new Vector3() : push.clone(), end: elapsed + time }));
     shake(entity.get(Position)!, 1);
   };
 
-  /** Lets the player bounce off something, which ends the dash. */
-  const bouncePlayer = (position: Vector3) => {
-    away.subVectors(characterStatus.position, position).setY(0);
+  /** Lets the player bounce away `from` something, which ends the dash. */
+  const bouncePlayer = (from: Vector3) => {
+    away.subVectors(characterStatus.position, from).setY(0);
     characterStatus.recoil.copy(away).setLength(RECOIL_SPEED).setY(RECOIL_LIFT);
     characterStatus.dashing = false;
+  };
+
+  /** Something that the player can shoot and lock on. */
+  const spawnTarget = (config: TargetConfig) => {
+    const { position, height, shape, heading = 0, tilt = 0, armor, health, hitRadius } = config;
+    const { elapsed } = world.get(Time)!;
+    const target = world.spawn(
+      Health({ value: health, max: health }),
+      Hittable({ radius: hitRadius, hitBy: -1e6 }),
+      LastHit,
+      Lockable({ height: 2 * height }),
+      LostPieces,
+      Position(new Vector3(...position)),
+      Shards({ shape, height, heading, tilt, appearedAt: elapsed, firesAt: 1e6, isArmor: false }),
+      Velocity,
+    );
+    if (armor) target.add(Armored({ shape: armor, closedAt: elapsed }));
+    return target;
   };
 
   return {
@@ -133,24 +158,18 @@ export const combatActions = createActions((world) => {
     hit,
     breakArmor,
     bouncePlayer,
-
-    /** Something that the player can shoot and lock on. */
-    spawnTarget: ({ position, height, shape, heading = 0, tilt = 0, armor, health, hitRadius }: TargetConfig) => {
-      const target = world.spawn(
-        Health({ value: health, max: health }),
-        Hittable({ radius: hitRadius, hitBy: -1e6 }),
-        LastHit,
-        Lockable({ height: 2 * height }),
-        LostPieces,
-        Position(new Vector3(...position)),
-        Shards({ shape, height, heading, tilt, appearedAt: world.get(Time)!.elapsed, firesAt: 1e6, isArmor: false }),
-        Velocity,
-      );
-      if (armor) target.add(Armored({ shape: armor }));
-      return target;
-    },
-
+    spawnTarget,
     destroy,
+
+    /** A blast like the one of an enemy, `height` above something. Doesn't touch the player. */
+    blast: ({ x, z }: Vector3, height: number, radius: number) => {
+      const length = 1.2 * radius;
+      const shape = { radius, front: length, back: length, spin: 0 };
+      const entity = spawnTarget({ position: [x, 0, z], height, shape, health: 1, hitRadius: 0 });
+      // Its pieces would have to come together first
+      entity.get(Shards)!.appearedAt = -1e6;
+      destroy(entity, 1);
+    },
 
     /** Blows something up. That throws the player away from it and takes its energy, except in a dash. */
     explode: (entity: Entity) => {
@@ -166,13 +185,20 @@ export const combatActions = createActions((world) => {
 
     /**
      * Destroys something that the player dashes into with this `velocity`, and throws its pieces ahead. If it has
-     * armor, only that breaks, and the player bounces off.
+     * armor, only that breaks, and the player bounces off. The same from something sturdy, which loses some life.
      */
     ram: (entity: Entity, velocity: Vector3) => {
+      const sturdy = entity.get(Sturdy);
+      const position = entity.get(Position)!;
+      const box = entity.get(Solid);
+      const from = box ? findTouch(position, entity.get(Shards)!.heading, box).from : position;
       if (entity.has(Armored)) {
         breakArmor(entity, away.copy(velocity).setY(0).multiplyScalar(ARMOR_PUSH));
-        bouncePlayer(entity.get(Position)!);
+        bouncePlayer(from);
         useRecordStore.setState({ armorBroken: true });
+      } else if (sturdy) {
+        bouncePlayer(from);
+        hit(entity, sturdy.ramDamage);
       } else {
         hit(entity, Infinity);
         entity.get(Velocity)!.copy(velocity).multiplyScalar(RAM_THROW);
@@ -180,7 +206,7 @@ export const combatActions = createActions((world) => {
       if (getUpgradeValue(world, "dashReset") > 0) characterStatus.dashReset = true;
       const push = velocity.toArray();
       impulseField.generate({
-        position: entity.get(Position)!.toArray(),
+        position: position.toArray(),
         direction: vec3.scale(push, push, RAM_PUSH),
         duration: 0.25,
       });

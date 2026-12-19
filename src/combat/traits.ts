@@ -1,5 +1,5 @@
 import { trait } from "koota";
-import { Vector3 } from "three";
+import { Box3, Vector3 } from "three";
 
 export const Health = trait({ value: 100, max: 100 });
 
@@ -11,12 +11,30 @@ export const Hittable = trait(() => ({
 }));
 
 /** Goes around something until a ram or a blast breaks it. Shots bounce off it. */
-export const Armored = trait(() => ({ shape: { radius: 1, front: 1, back: 1, spin: 0 } as ShardsShape }));
+export const Armored = trait(() => ({
+  shape: { radius: 1, front: 1, back: 1, spin: 0 } as ShardsShape,
+  /** When its pieces start to come together, in seconds of the game. */
+  closedAt: 0,
+}));
 /** A shot has bounced off its armor. */
 export const HasDeflected = trait();
 
 /** Pushed back as its armor broke. It can't do anything until the `end`, in seconds of the game. */
 export const Staggered = trait(() => ({ push: new Vector3(), end: 0 }));
+
+/** Too big for a ram to destroy it at once or to push it back. Blasts do nothing to it. */
+export const Sturdy = trait(() => ({
+  /** What a ram takes from it without its armor, in points of `Health`. */
+  ramDamage: 0,
+  /** How long it can't do anything after its armor broke, in seconds. */
+  staggerTime: 0,
+}));
+
+/**
+ * A box on the ground that turns with the `heading` of its `Shards`. The player bounces off it and rams it there, not at
+ * the ball that shots hit.
+ */
+export const Solid = trait(() => new Box3());
 
 /** How likely it is to leave a drop, from 0 to 1. Without it there is none. */
 export const DropChance = trait({ value: 1 });
@@ -54,6 +72,9 @@ export const Shards = trait(() => ({
   /** Light pieces without a core. */
   isArmor: false,
 }));
+
+/** Has a model of its own that also shows how its armor breaks. Then only the rest of its `Shards` counts. */
+export const HasModel = trait();
 
 /** When each two of its eight pieces fell off, in seconds of the game. They do with every quarter of lost `Health`. */
 export const LostPieces = trait(() => ({ at: [1e6, 1e6, 1e6, 1e6] }));

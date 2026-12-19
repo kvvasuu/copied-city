@@ -7,8 +7,8 @@ import { EXPLODE_DISTANCE, RUNNER, RUNNER_RADIUS, type ShooterConfig } from "../
 import { IsHeavy } from "../enemies/traits";
 import { characterStatus } from "../player/characterStatus";
 import { shotObstacles } from "../shooting/obstacles";
-import { TOWER_POSITION } from "../tower/config";
-import { HEAVY_ROOM, HIDDEN_TURN, SPAWN_DISTANCE } from "./config";
+import { FIELD_Z, TOWER_POSITION } from "../tower/config";
+import { FIELD_ROOM, HEAVY_ROOM, HIDDEN_TURN, SPAWN_DISTANCE } from "./config";
 
 const heavies = createQuery(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
 
@@ -36,14 +36,19 @@ export function avoidHeavies(world: World, side: number) {
   return side;
 }
 
-/** The farthest place on `side` with a clear way to the tower. None if that is too close. The next call changes it. */
+/**
+ * The farthest place on `side` with a clear way to the tower, on this side of the force field. None if that is too
+ * close. The next call changes it.
+ */
 export function findStart(side: number) {
   vec3.set(outwards, Math.sin(side), 0, Math.cos(side));
+  const toField = outwards[2] > 0 ? (FIELD_Z - FIELD_ROOM - towerZ) / outwards[2] : Infinity;
+  const reach = Math.min(SPAWN_DISTANCE.max, toField);
   vec3.scaleAndAdd(near, TOWER_POSITION, outwards, EXPLODE_DISTANCE);
-  vec3.scaleAndAdd(far, TOWER_POSITION, outwards, SPAWN_DISTANCE.max);
+  vec3.scaleAndAdd(far, TOWER_POSITION, outwards, reach);
   near[1] = far[1] = RUNNER.height;
   const clear = shotObstacles.current?.cast(near, far, RUNNER_RADIUS) ?? 1;
-  const distance = lerp(EXPLODE_DISTANCE, SPAWN_DISTANCE.max, clear);
+  const distance = lerp(EXPLODE_DISTANCE, reach, clear);
 
   if (distance >= SPAWN_DISTANCE.min) return vec3.scaleAndAdd(far, TOWER_POSITION, outwards, distance);
 }

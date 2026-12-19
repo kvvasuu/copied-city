@@ -12,11 +12,11 @@ import { isExhausted } from "../../player/values";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { IsLocked } from "../../targeting/traits";
+import { FIELD_Z } from "../../tower/config";
 import { Hologram } from "../../tower/traits";
 import { getTower } from "../../tower/values";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
-import { FIELD_X } from "../scene/static-models/ForceField";
 
 const CAPSULE_RADIUS = 0.34;
 const CAPSULE_HALF_LENGTH = 0.3;
@@ -210,9 +210,9 @@ export default function CharacterController({ children }: { children: ReactNode 
       }
 
       // No way back from the tower once it's defended
-      if (position.x > FIELD_X - CAPSULE_RADIUS && getTower(world).has(Hologram)) {
-        position.x = FIELD_X - CAPSULE_RADIUS;
-        linvel.x = Math.min(linvel.x, 0);
+      if (position.z > FIELD_Z - CAPSULE_RADIUS && getTower(world).has(Hologram)) {
+        position.z = FIELD_Z - CAPSULE_RADIUS;
+        linvel.z = Math.min(linvel.z, 0);
       }
     },
     { phase: "physics", id: "character" },

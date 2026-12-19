@@ -1,13 +1,23 @@
-import { Not, system, type World } from "koota";
+import { createQuery, Not, R, Self, system, type World } from "koota";
 import { vec3 } from "math";
-import { Armored } from "../combat/traits";
+import { combatActions } from "../combat/actions";
+import { Armored, Destroyed } from "../combat/traits";
+import { Position } from "../ecs/traits";
 import { IsDrop, PickedUp } from "../items/traits";
-import { characterStatus } from "../player/characterStatus";
+import { characterStatus, distanceToPlayer } from "../player/characterStatus";
 import { useStatusStore } from "../stores/statusStore";
-import { IsLocked } from "../targeting/traits";
+import { IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
 import { trainingActions } from "./actions";
-import { LEAVE_DISTANCE, READ_TIME, STAGES, TERMINAL_POSITION, type Lesson } from "./config";
+import {
+  ARMOR_TOUCH_DISTANCE,
+  LEAVE_DISTANCE,
+  READ_TIME,
+  STAGES,
+  TERMINAL_POSITION,
+  TOUCH_DISTANCE,
+  type Lesson,
+} from "./config";
 import { IsDummy, Training } from "./traits";
 
 const player = vec3.create();
@@ -20,6 +30,17 @@ const isLearned: Record<Lesson, (world: World, since: number) => boolean> = {
   lock: (world) => !!world.queryFirst(IsLocked),
   dash: (world) => !world.queryFirst(IsDummy, Armored),
 };
+
+const solids = createQuery(R(Position, Lockable), IsDummy, Not(Destroyed), Self);
+
+/** The player bounces off the dummies, like off the heavy enemies. */
+export const touchDummies = system((world) => {
+  if (characterStatus.dashing) return;
+  world.query(solids).each((position, { height }, dummy) => {
+    const reach = dummy.has(Armored) ? ARMOR_TOUCH_DISTANCE : TOUCH_DISTANCE;
+    if (distanceToPlayer(position, height / 2) < reach) combatActions(world).bouncePlayer(position);
+  });
+});
 
 export const updateTraining = system((world) => {
   const { stage, since, learned } = world.get(Training)!;

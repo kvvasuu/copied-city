@@ -1,11 +1,12 @@
 import type { World } from "koota";
-import { moveStaggered, ramTargets, spreadBlasts, sway, updateDestroyed } from "./combat/systems";
+import { callRunners, closeBossArmor, endBoss, landBoss, moveBoss } from "./boss/systems";
+import { moveStaggered, ramTargets, spreadBlasts, sway, touchSolids, updateDestroyed } from "./combat/systems";
 import { endRun } from "./defeat/systems";
 import { fireShooters, landDrones, landEnemyShots, landOnGround, moveRunners, touchPlayer } from "./enemies/systems";
 import { collectDrops, removeExpired, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
 import { landShots } from "./shooting/systems";
-import { updateTraining } from "./training/systems";
+import { touchDummies, updateTraining } from "./training/systems";
 import { celebrate } from "./victory/systems";
 import { endWave, spawnEnemies } from "./waves/systems";
 
@@ -15,14 +16,21 @@ const schedule = [
   spawnEnemies,
   landOnGround,
   landDrones,
+  landBoss,
   moveRunners,
   moveStaggered,
+  moveBoss,
+  closeBossArmor,
+  callRunners,
   fireShooters,
   landEnemyShots,
   touchPlayer,
+  touchSolids,
+  touchDummies,
   ramTargets,
   landShots,
   spreadBlasts,
+  endBoss,
   endWave,
   endRun,
   celebrate,

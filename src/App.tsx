@@ -5,9 +5,11 @@ import { useTrait, WorldProvider } from "koota/react";
 import { Suspense, useMemo, type ReactNode } from "react";
 import DebugPanel from "./components/debug/DebugPanel";
 import DebugStats from "./components/debug/DebugStats";
+import { CameraController } from "./components/functional/CameraController";
 import GameLoop from "./components/functional/GameLoop";
 import PostProcessing from "./components/functional/PostProcessing";
 import { Preload } from "./components/functional/Preload";
+import BossBar from "./components/hud/BossBar";
 import ControlsScreen from "./components/hud/ControlsScreen";
 import DefeatScreen from "./components/hud/DefeatScreen";
 import FpsCounter from "./components/hud/FpsCounter";
@@ -19,11 +21,10 @@ import TowerCaption from "./components/hud/TowerCaption";
 import UpgradeScreen from "./components/hud/UpgradeScreen";
 import VictoryScreen from "./components/hud/VictoryScreen";
 import WaveTitle from "./components/hud/WaveTitle";
+import Loading from "./components/loading/Loading";
 import { Scene } from "./components/scene/Scene";
 import Sky, { SUN_POSITION } from "./components/scene/Sky";
-import Loading from "./components/loading/Loading";
 import { useStatusStore } from "./stores/statusStore";
-import { CameraController } from "./components/functional/CameraController";
 import { LEAVE_TIME } from "./victory/config";
 import { Victory } from "./victory/traits";
 import { world } from "./world";
@@ -36,6 +37,9 @@ const customBlends: NonNullable<KlippProps["customBlends"]> = [
   { to: "victory", blend: { curve: BlendCurves.easeInOut, time: 2 } },
   // There before the tower falls apart
   { to: "collapse", blend: { curve: BlendCurves.easeInOut, time: 1.5 } },
+  // Up to the sky, and back to the player
+  { to: "boss", blend: cut },
+  { from: "boss", blend: { curve: BlendCurves.easeInOut, time: 1.3 } },
   // Back to the menu, which can be from the other side of the city
   { to: "start", blend: cut },
   // To the start of a new run
@@ -117,6 +121,7 @@ export default function App() {
             <HudLayer>
               <TowerCaption />
               <WaveTitle />
+              <BossBar />
               <MainMenu />
               <PauseScreen />
               <ControlsScreen />

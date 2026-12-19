@@ -12,6 +12,7 @@ import Shots from "../shooting/Shots";
 import AimCrosshair from "../targeting/AimCrosshair";
 import LockMarker from "../targeting/LockMarker";
 import AirParticles from "./AirParticles";
+import Tank from "./boss/Tank";
 import LandingBeams from "./interactive/LandingBeams";
 import PickableItems from "./interactive/PickableItems";
 import Shards from "./interactive/Shards";
@@ -63,6 +64,7 @@ export function Scene() {
       <PickableItems />
       <Terminal />
       <Shards />
+      <Tank />
       <LandingBeams />
 
       <InteractionSystem />

@@ -28,7 +28,7 @@ interface Shot {
 }
 
 /** Close to the ground, while the tower gathers light. */
-const CHARGING: Shot = { target: [x, 4.5, z], radius: 8, elevation: -10, speed: 45, fov: 68 };
+const CHARGING: Shot = { target: [x, 3.8, z], radius: 7.9, elevation: -5, speed: 45, fov: 68 };
 /** The burst pushes the camera back. It looks over the middle of the tower, so that the text has place above it. */
 const SAVED: Shot = { target: [x, 7.3, z], radius: 12, elevation: 4, speed: 10, fov: 80 };
 

@@ -20,6 +20,8 @@ export const drawPause = (wave: number) =>
 
 /** Where runners come down, from the tower, in meters. */
 export const SPAWN_DISTANCE = { min: 13, max: 22 };
+/** Of a runner that comes down, to the force field. In meters. */
+export const FIELD_ROOM = 1;
 /** A narrow group comes at least this far from the last one, in radians around the tower. */
 export const MIN_TURN = degreesToRadians(60);
 /** Nothing comes this close to the place right behind the tower, in radians around it. */

@@ -12,6 +12,7 @@ import { useSettingsStore } from "../../stores/settingsStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { IsLocked, Lockable } from "../../targeting/traits";
 import TargetLock from "../targeting/TargetLock";
+import BossIntro from "./BossIntro";
 import CameraInput from "./CameraInput";
 import ImpactImpulse from "./ImpactImpulse";
 import PlayerControls from "./PlayerControls";
@@ -168,6 +169,7 @@ function Cameras() {
       <TowerIntro />
       <TowerCollapse />
       <TowerVictory />
+      <BossIntro orbitRef={orbitRef} panTiltRef={panTiltRef} />
 
       <CameraInput orbitRef={orbitRef} panTiltRef={panTiltRef} />
       <TargetLock orbitRef={orbitRef} />

@@ -8,6 +8,10 @@ export const DUMMY_RADIUS = 0.6;
 export const DUMMY_SHAPE: ShardsShape = { radius: 0.48, front: 0.66, back: 0.66, spin: 0.5 };
 export const DUMMY_ARMOR: ShardsShape = { radius: 0.8, front: 1.05, back: 1.05, spin: -0.5 };
 
+/** From the middle of the player to the middle of one that it bounces off, in meters. More with armor. */
+export const TOUCH_DISTANCE = 0.95;
+export const ARMOR_TOUCH_DISTANCE = 1.2;
+
 /** On the small plaza next to the road, with nothing on the ground around it. */
 export const TERMINAL_POSITION: Vec3 = [37.5, 0, 4.5];
 /** The training ends once the player is this far from the terminal, in meters. */

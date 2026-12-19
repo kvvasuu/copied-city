@@ -4,7 +4,8 @@ import { Object3D, Quaternion, Vector3, type Vector3Like } from "three";
 /** Where the player starts, and where it faces. */
 export const STARTS = {
   road: { position: new Vector3(42.5, 1.14, -6), rotationY: degreesToRadians(-45) },
-  tower: { position: new Vector3(-21, 1.14, -4), rotationY: degreesToRadians(-90) },
+  /** Facing the tower, where its shot stops a player who comes by the road. */
+  tower: { position: new Vector3(-20.8, 1.14, 9), rotationY: degreesToRadians(-139) },
 };
 
 export const characterStatus = {

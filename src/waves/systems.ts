@@ -1,5 +1,7 @@
 import { createQuery, Not, system } from "koota";
 import { random } from "math/random";
+import { bossActions } from "../boss/actions";
+import { Boss } from "../boss/traits";
 import { Destroyed, DropChance } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { enemyActions } from "../enemies/actions";
@@ -27,6 +29,13 @@ export const spawnEnemies = system((world) => {
   const { elapsed } = world.get(Time)!;
   const wave = world.get(Wave)!;
   if (elapsed < wave.nextSpawn || isTowerLost(world)) return;
+
+  if (wave.boss) {
+    wave.boss = false;
+    wave.nextSpawn = Infinity;
+    bossActions(world).spawn();
+    return;
+  }
 
   const { count, interval, spread, place } = wave.formation;
 
@@ -76,6 +85,8 @@ export const endWave = system((world) => {
   const enemy = world.queryFirst(alive);
   if (!enemy) {
     towerActions(world).restore();
+    // It still falls apart
+    if (world.queryFirst(Boss)) return;
     const { stage } = world.get(Victory)!;
     if (number !== LAST_WAVE || stage === "over") itemActions(world).showUpgrade(end);
     else if (!stage) victoryActions(world).win();

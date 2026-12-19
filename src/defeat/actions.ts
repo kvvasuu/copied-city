@@ -1,11 +1,10 @@
-import { createActions, Not } from "koota";
+import { createActions } from "koota";
 import { lerp, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
-import { Destroyed, Shards } from "../combat/traits";
-import { Position, Velocity } from "../ecs/traits";
+import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
-import { IsEnemy } from "../enemies/traits";
+import { enemyActions } from "../enemies/actions";
 import { playerActions } from "../player/actions";
 import { characterStatus } from "../player/characterStatus";
 import { saveResult } from "../stores/recordStore";
@@ -17,16 +16,6 @@ const away = new Vector3();
 
 export const defeatActions = createActions((world) => {
   const getPosition = () => getTower(world).get(Position)!;
-
-  /** A blast like the one of an enemy, `height` above something. Doesn't touch the player. */
-  const blast = ({ x, z }: Vector3, height: number, radius: number) => {
-    const length = 1.2 * radius;
-    const shape = { radius, front: length, back: length, spin: 0 };
-    const entity = combatActions(world).spawnTarget({ position: [x, 0, z], height, shape, health: 1, hitRadius: 0 });
-    // Its pieces would have to come together first
-    entity.get(Shards)!.appearedAt = -1e6;
-    combatActions(world).destroy(entity, 1);
-  };
 
   const raiseDust = ({ x, z }: Vector3, [right, height, ahead]: Vec3, size: number, duration: number) => {
     const from = { x: x + right, y: height, z: z + ahead };
@@ -47,23 +36,20 @@ export const defeatActions = createActions((world) => {
       // The tower gets thinner to the top
       const radius = lerp(2.5, 1, part);
       away.set(Math.sin(side), 0, Math.cos(side)).multiplyScalar(radius).add(tower);
-      blast(away, lerp(1.5, 7, part), 0.4);
+      combatActions(world).blast(away, lerp(1.5, 7, part), 0.4);
       combatActions(world).shake(tower, 1);
     },
 
     /** The tower falls apart, and takes the enemies with it. */
     collapse: () => {
       const tower = getPosition();
-      blast(tower, 2, 1.3);
-      blast(tower, 5.5, 0.8);
+      combatActions(world).blast(tower, 2, 1.3);
+      combatActions(world).blast(tower, 5.5, 0.8);
       raiseDust(tower, [0, 0.3, 0], 6, 2.6);
       raiseDust(tower, [0, 3, 0], 3.5, 2);
       combatActions(world).shake(tower, 3, 1);
 
-      for (const enemy of world.query(IsEnemy, Not(Destroyed))) {
-        combatActions(world).destroy(enemy);
-        enemy.get(Velocity)!.subVectors(enemy.get(Position)!, tower).setY(0).setLength(SWEEP_SPEED);
-      }
+      enemyActions(world).sweep(tower, SWEEP_SPEED);
 
       away.subVectors(characterStatus.position, tower).setY(0);
       if (away.length() < THROW_RADIUS) characterStatus.blast.copy(away).setLength(THROW_SPEED).setY(THROW_LIFT);

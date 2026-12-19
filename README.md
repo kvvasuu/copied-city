@@ -4,7 +4,7 @@ A small tower defence game in the browser. You fly a pod through an abandoned ci
 
 It is a fan tribute to NieR:Automata, and a place to try out the [pmndrs](https://github.com/pmndrs) libraries together, most of all the cameras of [`@pmndrs/klipp`](https://www.npmjs.com/package/@pmndrs/klipp).
 
-**Work in progress.** You can move, shoot, dash, train at the range behind the start, and defend the tower from eight waves of enemies, with an upgrade after each one. Save the tower and you can keep going for a record. There are three kinds of enemies so far.
+**Work in progress.** You can move, shoot, dash, train at the range behind the start, and defend the tower from eight waves of enemies, with an upgrade after each one. Save the tower and you can keep going for a record. There are three kinds of enemies, and a boss in the last wave.
 
 ## Running it
 
@@ -49,7 +49,7 @@ Many of these are canary versions, so their APIs can still change.
 
 | Path | What is there |
 | --- | --- |
-| `src/waves`, `src/enemies`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
+| `src/waves`, `src/enemies`, `src/boss`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
 | `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades` | What the player has and does, built the same way |
 | `src/training`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
 | `src/schedule.ts` | The order in which the systems run in each frame |

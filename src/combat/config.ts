@@ -3,6 +3,9 @@ export const DESTROY_TIME = 0.9;
 
 /** From the middle of the player to the middle of what it rams, in meters. */
 export const RAM_DISTANCE = 1.3;
+/** From the middle of the player to something solid, as it bounces off and as it rams it. In meters. */
+export const SOLID_DISTANCE = 0.45;
+export const SOLID_RAM_DISTANCE = 0.75;
 /** How fast the pieces fly on, as a part of the speed of the player. */
 export const RAM_THROW = 0.3;
 /** Of something whose armor a ram breaks, as a part of the speed of the player. It stops after that for a moment. */

@@ -1,17 +1,17 @@
 import { useFrame } from "@react-three/fiber";
-import { createQuery, R, type TraitRecord } from "koota";
+import { createQuery, Not, R, type TraitRecord } from "koota";
 import { useRef } from "react";
 import { CylinderGeometry, InstancedBufferAttribute, type Mesh, type Vector3Like } from "three";
 import { color, instancedDynamicBufferAttribute, positionGeometry, select, smoothstep, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
+import { HasModel, Shards } from "../../../combat/traits";
 import { Position } from "../../../ecs/traits";
-import { Shards } from "../../../combat/traits";
 import { FALL_TIME } from "../../../enemies/config";
 import { Landing } from "../../../enemies/traits";
 import { gameTime } from "../../../gameClock";
 import { world } from "../../../world";
-import { NEVER } from "./eventProgress";
 import { RED } from "../../world-ui/theme";
+import { NEVER } from "./eventProgress";
 
 /** In meters. Far over the buildings. */
 const HEIGHT = 60;
@@ -60,14 +60,17 @@ function createBeamMaterial() {
 
 const material = createBeamMaterial();
 
-const query = createQuery(R(Position, Landing, Shards));
+const query = createQuery(R(Position, Landing, Shards), Not(HasModel));
 let count = 0;
 
 function write({ x, y, z }: Vector3Like, { at }: TraitRecord<typeof Landing>, { height }: TraitRecord<typeof Shards>) {
   if (count < COUNT) landings.setXYZW(count++, x, z, at, y + height);
 }
 
-/** A red line from the sky to the place of each enemy that comes, so that the player sees it from everywhere. */
+/**
+ * A red line from the sky to the place of each enemy that comes, so that the player sees it from everywhere. The boss
+ * has its own camera.
+ */
 export default function LandingBeams() {
   const mesh = useRef<Mesh>(null);
 

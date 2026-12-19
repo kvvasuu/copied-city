@@ -26,7 +26,7 @@ import {
 } from "three/tsl";
 import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import { DESTROY_TIME } from "../../../combat/config";
-import { Armored, Destroyed, LastHit, LostPieces, Shards as ShardsTrait } from "../../../combat/traits";
+import { Armored, Destroyed, HasModel, LastHit, LostPieces, Shards as ShardsTrait } from "../../../combat/traits";
 import { Position } from "../../../ecs/traits";
 import { EXPLODE_DISTANCE } from "../../../enemies/config";
 import { gameTime } from "../../../gameClock";
@@ -195,9 +195,9 @@ function createMaterial() {
 const geometry = createPieces();
 const material = createMaterial();
 
-const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed));
-const armoredOnes = createQuery(R(Position, ShardsTrait, Armored), Not(Destroyed));
-const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed));
+const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed), Not(HasModel));
+const armoredOnes = createQuery(R(Position, ShardsTrait, Armored), Not(Destroyed), Not(HasModel));
+const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed), Not(HasModel));
 const neverHit = { time: -NEVER };
 const nothingLost = { at: [NEVER, NEVER, NEVER, NEVER] };
 const notDestroyed = { start: NEVER, blast: 0 };
@@ -211,9 +211,10 @@ function write(
   destroyed = notDestroyed,
   shape = shards.shape,
   isArmor = shards.isArmor,
+  appearedAt = shards.appearedAt,
 ) {
   if (count === COUNT) return;
-  const { height, heading, tilt, appearedAt, firesAt } = shards;
+  const { height, heading, tilt, firesAt } = shards;
   places.setXYZW(count, x, y + height, z, firesAt);
   turns.setXYZ(count, tilt, heading, isArmor ? 1 : 0);
   shapes.setXYZW(count, shape.radius, shape.front, shape.back, shape.spin);
@@ -226,10 +227,10 @@ function write(
 const writeArmor = (
   position: Vector3Like,
   shards: TraitRecord<typeof ShardsTrait>,
-  { shape }: TraitRecord<typeof Armored>,
-) => write(position, shards, neverHit, nothingLost, notDestroyed, shape, true);
+  { shape, closedAt }: TraitRecord<typeof Armored>,
+) => write(position, shards, neverHit, nothingLost, notDestroyed, shape, true, closedAt);
 
-/** Draws everything with the `Shards` trait at once. */
+/** Draws everything with the `Shards` trait at once, except what has a model. */
 export default function Shards() {
   const mesh = useRef<Mesh>(null);
 

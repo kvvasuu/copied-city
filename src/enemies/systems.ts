@@ -1,4 +1,4 @@
-import { createQuery, Global, Not, R, Self, system } from "koota";
+import { createQuery, Global, Not, Or, R, Self, system } from "koota";
 import { lerp, remapClamp, smoothstep } from "math";
 import { easing } from "math/time";
 import { combatActions } from "../combat/actions";
@@ -24,7 +24,7 @@ import {
 import { damages, enemyShots } from "./shots";
 import { IsDrone, IsHeavy, IsRunner, Landing, Shooter } from "./traits";
 
-const falling = createQuery(Position, Shards, R(Landing, Global(Time)), Not(IsDrone), Not(Destroyed), Self);
+const falling = createQuery(Position, Shards, R(Landing, Global(Time)), Or(IsRunner, IsHeavy), Not(Destroyed), Self);
 
 /** Runners and heavy ones fall straight down and get stuck in the ground with their front. Then they rise. */
 export const landOnGround = system((world) => {

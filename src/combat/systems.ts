@@ -5,8 +5,17 @@ import { characterStatus, distanceToPlayer } from "../player/characterStatus";
 import { Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
 import { combatActions } from "./actions";
-import { ARMOR_BLAST_PUSH, CHAIN_SPEED, RAM_DISTANCE, STAGGER_TIME, SWAY_SPEED } from "./config";
-import { Armored, Destroyed, Staggered, Sway } from "./traits";
+import {
+  ARMOR_BLAST_PUSH,
+  CHAIN_SPEED,
+  RAM_DISTANCE,
+  SOLID_DISTANCE,
+  SOLID_RAM_DISTANCE,
+  STAGGER_TIME,
+  SWAY_SPEED,
+} from "./config";
+import { findTouch } from "./solids";
+import { Armored, Destroyed, Hittable, Shards, Solid, Staggered, Sturdy, Sway } from "./traits";
 
 const swaying = createQuery(R(Sway, Position, Velocity, Global(Time)));
 
@@ -29,18 +38,34 @@ export const moveStaggered = system((world) => {
   });
 });
 
-const targets = createQuery(R(Position, Lockable), Self);
+const solids = createQuery(R(Position, Shards, Solid), Not(Destroyed));
+
+/** The player bounces off what is solid, also without its armor. */
+export const touchSolids = system((world) => {
+  if (characterStatus.dashing) return;
+  world.query(solids).each((position, { heading }, box) => {
+    const { distance, from } = findTouch(position, heading, box);
+    if (distance < SOLID_DISTANCE) combatActions(world).bouncePlayer(from);
+  });
+});
+
+const rammable = createQuery(R(Position, Lockable, Shards), Hittable, Self);
 
 /** A dash destroys what is in its way. */
 export const ramTargets = system((world) => {
   if (!characterStatus.dashing) return;
 
-  world.query(targets).each((position, { height }, entity) => {
-    if (distanceToPlayer(position, height / 2) < RAM_DISTANCE) combatActions(world).ram(entity, characterStatus.linvel);
+  world.query(rammable).each((position, { height }, { heading }, _, entity) => {
+    const box = entity.get(Solid);
+    const isClose = box
+      ? findTouch(position, heading, box).distance < SOLID_RAM_DISTANCE
+      : distanceToPlayer(position, height / 2) < RAM_DISTANCE;
+    if (isClose) combatActions(world).ram(entity, characterStatus.linvel);
   });
 });
 
 const blasts = createQuery(R(Position, Destroyed, Global(Time)));
+const breakable = createQuery(R(Position), Hittable, Not(Sturdy), Self);
 const push = new Vector3();
 
 /** What blows up with a `reach` destroys the others around it, the closest first. Armor saves them once. */
@@ -49,7 +74,7 @@ export const spreadBlasts = system((world) => {
     const spread = (elapsed - start) * CHAIN_SPEED;
     if (spread - delta * CHAIN_SPEED > reach) return;
 
-    world.query(targets).each((position, _, entity) => {
+    world.query(breakable).each((position, _, entity) => {
       if (position.distanceTo(middle) >= Math.min(spread, reach)) return;
       if (entity.has(Armored)) {
         combatActions(world).breakArmor(entity, push.subVectors(position, middle).setY(0).setLength(ARMOR_BLAST_PUSH));

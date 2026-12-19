@@ -1,8 +1,8 @@
-import { createActions, type Entity } from "koota";
+import { createActions, Not, type Entity } from "koota";
 import { vec3, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
-import { DropChance, Shards, Sway } from "../combat/traits";
+import { Destroyed, DropChance, Shards, Sway } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { addShot, clearShots } from "../shooting/shots";
@@ -21,6 +21,7 @@ import {
   RUNNER,
   RUNNER_DAMAGE,
   RUNNER_SPEED,
+  SERIES_INTERVAL,
   type EnemyConfig,
 } from "./config";
 import { damages, enemyShots, sizes } from "./shots";
@@ -51,6 +52,8 @@ export const enemyActions = createActions((world) => {
   };
 
   return {
+    spawn,
+
     spawnRunner: (position: Vec3, heading: number) => {
       const runner = spawn(RUNNER, position, heading);
       runner.add(IsRunner);
@@ -59,18 +62,26 @@ export const enemyActions = createActions((world) => {
 
     spawnHeavy: (position: Vec3, heading: number) => {
       const heavy = spawn(HEAVY, position, heading);
-      heavy.add(IsHeavy, Shooter(HEAVY));
+      heavy.add(IsHeavy, Shooter({ gun: HEAVY, left: HEAVY.series }));
       heavy.get(Velocity)!.set(0, -FALL_SPEED, 0);
     },
 
     spawnDrone: (position: Vec3) => {
-      spawn(DRONE, position).add(IsDrone, Shooter(DRONE));
+      spawn(DRONE, position).add(IsDrone, Shooter({ gun: DRONE, left: DRONE.series }));
     },
 
     /** Takes every enemy away, and what they have shot. */
     clear: () => {
       world.query(IsEnemy).destroyAll();
       clearShots(enemyShots);
+    },
+
+    /** Lets every enemy fall apart, with the pieces flying away from a point. */
+    sweep: (from: Vector3, speed: number) => {
+      for (const enemy of world.query(IsEnemy, Not(Destroyed))) {
+        combatActions(world).destroy(enemy);
+        enemy.get(Velocity)!.subVectors(enemy.get(Position)!, from).setY(0).setLength(speed);
+      }
     },
 
     /** Something hits the ground. */
@@ -99,7 +110,7 @@ export const enemyActions = createActions((world) => {
     arm: (shooter: Entity) => {
       const { elapsed } = world.get(Time)!;
       shooter.remove(Landing);
-      shooter.get(Shards)!.firesAt = elapsed + shooter.get(Shooter)!.interval;
+      shooter.get(Shards)!.firesAt = elapsed + shooter.get(Shooter)!.gun.interval;
       if (!shooter.has(IsDrone)) return;
 
       const middle = shooter.get(Position)!.clone();
@@ -107,14 +118,17 @@ export const enemyActions = createActions((world) => {
       shooter.add(Sway({ middle, way, since: elapsed }));
     },
 
-    /** Shoots from a shooter at the light around the tower. */
-    fire: (shooter: Entity) => {
+    /** Shoots from an enemy at the light around the tower. */
+    fire: (enemy: Entity) => {
       const { elapsed } = world.get(Time)!;
-      const { interval, shotDamage, shotSize } = shooter.get(Shooter)!;
-      const shards = shooter.get(Shards)!;
-      shards.firesAt = elapsed + interval;
+      const shooter = enemy.get(Shooter)!;
+      const { interval, series, shotDamage, shotSize } = shooter.gun;
+      const shards = enemy.get(Shards)!;
+      shooter.left--;
+      shards.firesAt = elapsed + (shooter.left > 0 ? SERIES_INTERVAL : interval);
+      if (shooter.left === 0) shooter.left = series;
 
-      shooter.get(Position)!.toArray(from);
+      enemy.get(Position)!.toArray(from);
       vec3.set(to, from[0] - towerX, 0, from[2] - towerZ);
       vec3.scale(to, vec3.normalize(to, to), SHIELD_RADIUS);
       vec3.set(to, to[0] + towerX, SHIELD_HEIGHT, to[2] + towerZ);

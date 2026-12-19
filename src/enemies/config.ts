@@ -16,15 +16,23 @@ export interface EnemyConfig {
   weight?: number;
 }
 
-/** One that stays where it lands and shoots at the tower. */
-export interface ShooterConfig extends EnemyConfig {
-  /** From the tower, in meters. Nothing stands so close to it. */
-  distance: { min: number; max: number };
-  /** From its landing to its first shot, and then from one to the next, in seconds. */
+/** How an enemy shoots at the tower. */
+export interface Gun {
+  /** From its landing to its first shots, and then from the end of one series to the next, in seconds. */
   interval: number;
+  /** How many shots come right after each other. */
+  series: number;
   /** What a shot takes from the tower, in points of `Health`, and how big it is, as a multiple of the smallest one. */
   shotDamage: number;
   shotSize: number;
+}
+/** From one shot of a series to the next, in seconds. */
+export const SERIES_INTERVAL = 0.3;
+
+/** One that stays where it lands and shoots at the tower. */
+export interface ShooterConfig extends EnemyConfig, Gun {
+  /** From the tower, in meters. Nothing stands so close to it. */
+  distance: { min: number; max: number };
 }
 
 /** Long in front and short behind. Lower it would fly into the rubble around the tower. */
@@ -50,6 +58,7 @@ export const DRONE: ShooterConfig = {
   shape: { radius: 0.75, front: 0.32, back: 0.5, spin: 2.2 },
   distance: { min: 11, max: 14 },
   interval: 2.5,
+  series: 1,
   shotDamage: 4,
   shotSize: 1,
 };
@@ -67,6 +76,7 @@ export const HEAVY: ShooterConfig = {
   weight: 1.7,
   distance: { min: 10, max: 12 },
   interval: 4,
+  series: 1,
   shotDamage: 8,
   shotSize: 2,
 };

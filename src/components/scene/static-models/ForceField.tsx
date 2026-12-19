@@ -1,5 +1,6 @@
+import { useFrame } from "@react-three/fiber";
 import { useQueryFirst, useTrait } from "koota/react";
-import { AdditiveBlending, DoubleSide } from "three";
+import { AdditiveBlending, DoubleSide, Vector3 } from "three";
 import {
   cameraPosition,
   color,
@@ -7,6 +8,7 @@ import {
   float,
   floor,
   fract,
+  min,
   mix,
   positionWorld,
   sin,
@@ -17,25 +19,30 @@ import {
   vec2,
 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
+import { Boss } from "../../../boss/traits";
+import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
 import { characterStatus } from "../../../player/characterStatus";
+import { FIELD_Z } from "../../../tower/config";
 import { Hologram, IsTower } from "../../../tower/traits";
+import { world } from "../../../world";
 import { createEventProgress, NEVER } from "../interactive/eventProgress";
 
-/** Across the only way to the tower, which is on the side with the lower x. In meters. */
-export const FIELD_X = -11;
-/** From the wall on one side of the street to the other, along the z axis. */
-const FROM = 13.6;
-const TO = 31.9;
+/** From the wall on one side of the plaza to the other, along the x axis. In meters. */
+const FROM = -36.6;
+const TO = -10;
 const WIDTH = TO - FROM;
 const HEIGHT = 5;
 
 /** Of its squares, in meters. */
 const CELL = 0.3;
-/** How close to the player it lights up, in meters. */
+/** How close to the player and to the boss it lights up, in meters. */
 const REACH = 5.5;
 /** How long it takes to rise, in seconds. */
 const APPEAR_TIME = 1.2;
+
+/** Far away without a boss. */
+const bossPosition = new Vector3();
 
 /** Squares of light like the ones around the tower. Only some of them glow, and more around the player. */
 function createFieldMaterial() {
@@ -50,15 +57,18 @@ function createFieldMaterial() {
     .pow(8);
 
   const toPlayer = distance(positionWorld, uniform(characterStatus.renderPosition));
-  const near = smoothstep(0.5, REACH, toPlayer).oneMinus().pow(2);
-  const ripple = sin(toPlayer.mul(5).sub(gameTime.mul(6))).mul(0.3).add(0.7);
+  const toTouch = min(toPlayer, distance(positionWorld, uniform(bossPosition)));
+  const near = smoothstep(0.5, REACH, toTouch).oneMinus().pow(2);
+  const ripple = sin(toTouch.mul(5).sub(gameTime.mul(6)))
+    .mul(0.3)
+    .add(0.7);
 
   const up = uv().y;
   const ground = up.oneMinus().pow(6).mul(0.35);
   const squares = shimmer.mul(0.35).add(near.mul(ripple)).mul(square).mul(up.mul(0.8).oneMinus());
   const risen = createEventProgress("appearedAt", APPEAR_TIME).mul(1.1).sub(up).mul(10).clamp(0, 1);
   // A camera behind the player can be on the other side, and has to see through it
-  const seen = float(FIELD_X).sub(cameraPosition.x).add(1).clamp(0.12, 1);
+  const seen = float(FIELD_Z).sub(cameraPosition.z).add(1).clamp(0.12, 1);
 
   const material = new MeshBasicNodeMaterial({
     transparent: true,
@@ -80,11 +90,16 @@ export default function ForceField() {
   const tower = useQueryFirst(IsTower);
   const hologram = useTrait(tower, Hologram);
 
+  useFrame(() => {
+    const position = world.queryFirst(Boss)?.get(Position);
+    if (position) bossPosition.copy(position);
+    else bossPosition.setY(-NEVER);
+  });
+
   return (
     <mesh
       material={material}
-      position={[FIELD_X, HEIGHT / 2, (FROM + TO) / 2]}
-      rotation-y={-Math.PI / 2}
+      position={[(FROM + TO) / 2, HEIGHT / 2, FIELD_Z]}
       visible={!!hologram}
       userData-appearedAt={hologram?.shownAt ?? NEVER}
     >

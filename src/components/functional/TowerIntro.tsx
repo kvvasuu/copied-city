@@ -12,8 +12,8 @@ import { TOWER_POSITION } from "../../tower/config";
 import { waveActions } from "../../waves/actions";
 import { world } from "../../world";
 
-/** How close to the tower the player has to come, in meters. */
-const TRIGGER_DISTANCE = 22;
+/** How close to the tower the player has to come, in meters. Then it's already on this side of the force field. */
+const TRIGGER_DISTANCE = 20;
 
 /** How long the tower stays on screen, in seconds. */
 const SHOW_TIME = 1;
