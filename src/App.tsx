@@ -34,6 +34,8 @@ const customBlends: NonNullable<KlippProps["customBlends"]> = [
   { to: "tower", blend: { damping: 0.6 } },
   { from: "tower", blend: { damping: 0.6 } },
   { to: "victory", blend: { curve: BlendCurves.easeInOut, time: 2 } },
+  // There before the tower falls apart
+  { to: "collapse", blend: { curve: BlendCurves.easeInOut, time: 1.5 } },
   // Back to the menu, which can be from the other side of the city
   { to: "start", blend: cut },
   // To the start of a new run

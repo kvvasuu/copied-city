@@ -17,7 +17,13 @@ export default function TowerCollapse() {
   const shake = useSettingsStore((state) => state.shake);
 
   return (
-    <VirtualCamera name="collapse" active={lost} priority={6} hints={BlendHints.inheritPosition}>
+    <VirtualCamera
+      name="collapse"
+      active={lost}
+      priority={6}
+      // The player mostly has the tower behind, and a turn that keeps both in view would jerk
+      hints={BlendHints.inheritPosition | BlendHints.ignoreTarget}
+    >
       <Body.OrbitFollow target={TARGET} radius={11} horizontal={{ autoMove: MOVE }} vertical={{ range: [4, 14] }} />
       <Aim.HardLookAt target={TARGET} />
       {/* Not behind a building. The tower itself is closer to the target than that. */}
