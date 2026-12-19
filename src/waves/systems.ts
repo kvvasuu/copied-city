@@ -14,7 +14,7 @@ import { isTowerLost } from "../tower/values";
 import { victoryActions } from "../victory/actions";
 import { LAST_WAVE } from "../victory/config";
 import { Victory } from "../victory/traits";
-import { drawPause, HEAVY_TURN, MIN_TURN } from "./config";
+import { drawPause, getCrowd, HEAVY_TURN, MIN_TURN } from "./config";
 import { drawFormation } from "./formations";
 import { avoidHeavies, findPlace, findStart, isHidden, isNear } from "./places";
 import { Wave } from "./traits";
@@ -40,6 +40,7 @@ export const spawnEnemies = system((world) => {
   const { count, interval, spread, place } = wave.formation;
 
   if (wave.left === 0) {
+    if (world.query(alive).length > getCrowd(wave.number)) return;
     const side = Math.random() * 2 * Math.PI;
     // Tries another one in the next frame. Wide groups have to come from the side of the player, also twice in a row
     if (isHidden(side, spread) || (spread < MIN_TURN && isNear(side, wave.side, MIN_TURN))) return;

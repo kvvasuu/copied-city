@@ -29,9 +29,9 @@ export const FORMATIONS: Formation[] = [
   // From two sides in turns
   { since: 3, count: 6, interval: 0.4, spread: degreesToRadians(60), place: onBothSides },
   // Around the tower
-  { since: 4, count: 8, interval: 0.25, spread: degreesToRadians(110), place: inOrder },
+  { since: 3, count: 6, interval: 0.25, spread: degreesToRadians(110), place: inOrder },
   // All at once
-  { since: 6, count: 7, interval: 0, spread: degreesToRadians(110), place: inOrder },
+  { since: 5, count: 6, interval: 0, spread: degreesToRadians(110), place: inOrder },
 ];
 
 /** One of those that the wave can have, but not the `last` one again. */
