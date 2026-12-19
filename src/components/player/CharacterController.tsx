@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
 import { IsLocked, Position } from "../../ecs/traits";
 import { useCameraStore } from "../../stores/cameraStore";
-import { EXHAUSTED_SPEED } from "../../player/config";
+import { EXHAUSTED_JUMP_SPEED, EXHAUSTED_SPEED } from "../../player/config";
 import { isExhausted } from "../../player/values";
 import { useStatusStore } from "../../stores/statusStore";
 import { getUpgradeValue } from "../../upgrades/values";
@@ -25,7 +25,7 @@ const DASH_TIME = 0.45;
 const ACCELERATION = 24;
 const COUNTER_ACCELERATION = 36;
 const DECELERATION = 16;
-const AIR_CONTROL = 0.3;
+const AIR_CONTROL = 0.5;
 const TURN_SPEED = 15;
 
 /** How long a blast takes the controls away, in seconds. About as long as the player is in the air after it. */
@@ -33,10 +33,14 @@ const STUN_TIME = 0.5;
 /** From one blast to the next that can throw the player, in seconds. A group of runners blows up faster than that. */
 const BLAST_INTERVAL = 1.5;
 
-const JUMP_SPEED = 3;
-const GRAVITY = 5;
-const FALL_GRAVITY = 10;
+/** A jump is quick and 1.8 m high, so that a dash in it gets to the drones. */
+const JUMP_SPEED = 8.5;
+const JUMP_GRAVITY = { rise: 20, fall: 26 };
+/** Lighter after a blast or over an edge, where the player can't do much. */
+const GRAVITY = { rise: 5, fall: 10 };
 const MAX_FALL_SPEED = 50;
+/** Of the middle of the player. Any higher, it could get over the walls of the city. */
+const MAX_HEIGHT = 3.8;
 
 /** From the center of the capsule's lower cap to the ground. */
 const HOVER_HEIGHT = 0.84;
@@ -72,6 +76,7 @@ export default function CharacterController({ children }: { children: ReactNode 
     previousPosition: characterStatus.position.clone(),
     previousQuaternion: characterStatus.quaternion.clone(),
     onGround: false,
+    jumping: false,
     dashHeld: false,
     dashDirection: new Vector3(),
     dashEndSpeed: 0,
@@ -100,6 +105,7 @@ export default function CharacterController({ children }: { children: ReactNode 
       if (blast.lengthSq() > 0 && motion.sinceBlast > BLAST_INTERVAL) {
         linvel.copy(blast);
         motion.onGround = false;
+        motion.jumping = false;
         motion.sinceBlast = 0;
       }
       blast.set(0, 0, 0);
@@ -128,7 +134,7 @@ export default function CharacterController({ children }: { children: ReactNode 
         const held = inputDir.lengthSq() > 0;
         // With no direction held, a dash goes where the camera looks or at the locked target
         const { x, z } = motion.dashDirection.copy(held ? inputDir : ahead);
-        linvel.set(x * DASH_SPEED, linvel.y, z * DASH_SPEED);
+        linvel.set(x * DASH_SPEED, Math.max(linvel.y, 0), z * DASH_SPEED);
         motion.dashEndSpeed = held ? WALK_SPEED : 0;
         motion.sinceDash = 0;
         characterStatus.dashReset = false;
@@ -167,13 +173,18 @@ export default function CharacterController({ children }: { children: ReactNode 
       motion.onGround = !characterStatus.jumped && (touchesGround || (motion.onGround && groundDistance < GROUND_REACH));
 
       if (characterStatus.jumped) {
-        linvel.y = JUMP_SPEED;
+        linvel.y = exhausted ? EXHAUSTED_JUMP_SPEED : JUMP_SPEED;
+        motion.jumping = true;
       } else if (motion.onGround) {
+        motion.jumping = false;
         const lift = HOVER_STIFFNESS * (HOVER_HEIGHT - groundDistance) - HOVER_DAMPING * linvel.y;
         linvel.y += lift * delta;
       } else {
-        const gravity = linvel.y < 0 ? FALL_GRAVITY : GRAVITY;
-        linvel.y = Math.max(linvel.y - gravity * delta, -MAX_FALL_SPEED);
+        const { rise, fall } = motion.jumping ? JUMP_GRAVITY : GRAVITY;
+        linvel.y = Math.max(linvel.y - (linvel.y > 0 ? rise : fall) * delta, -MAX_FALL_SPEED);
+        // A dash in the air goes straight ahead and doesn't fall
+        if (dashing) linvel.y = Math.max(linvel.y, 0);
+        if (position.y > MAX_HEIGHT) linvel.y = Math.min(linvel.y, 0);
       }
 
       position.addScaledVector(linvel, delta);

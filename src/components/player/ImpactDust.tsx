@@ -29,6 +29,7 @@ const GROUND_DISTANCE = 1;
 const WALL_DISTANCE = 0.3;
 /** Sizes of the puffs, from the weakest impact to the hardest. */
 const GROUND_SIZE = { min: 0.6, max: 1.2 };
+const JUMP_SIZE = 0.9;
 const WALL_SIZE = { min: 0.1, max: 0.6 };
 /** Opacity of a puff of size 1. Smaller ones are fainter, and no one is denser than the second. */
 const OPACITY = 0.4;
@@ -83,7 +84,7 @@ export default function ImpactDust() {
   useFrame(
     () => {
       const { jumped, dashed, inputDir } = characterStatus;
-      if (jumped) kickUp(DOWN, GROUND_DISTANCE, GROUND_SIZE.min);
+      if (jumped) kickUp(DOWN, GROUND_DISTANCE, JUMP_SIZE);
       if (dashed) kickUp([-inputDir.x, 0, -inputDir.z], WALL_DISTANCE, WALL_SIZE.max);
     },
     // In each step of the character controller

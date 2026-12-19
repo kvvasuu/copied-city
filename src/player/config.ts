@@ -6,4 +6,5 @@ export const RECOVER_TIME = 6;
 
 /** Without energy. In meters per second and shots per second. */
 export const EXHAUSTED_SPEED = 3;
+export const EXHAUSTED_JUMP_SPEED = 4;
 export const EXHAUSTED_FIRE_RATE = 1.5;

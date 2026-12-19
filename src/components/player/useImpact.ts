@@ -29,8 +29,8 @@ export default function useImpact(onImpact: (lost: Vec3, strength: number) => vo
       characterStatus.linvel.toArray(velocity);
       vec3.subtract(lost, previous, velocity);
       const vertical = lost[1];
-      // Jumping changes the vertical speed as much, but not while falling
-      const landed = previous[1] < -LANDING_IMPACT && vertical < -LANDING_IMPACT;
+      // Jumping and a dash in the air change the vertical speed as much
+      const landed = !characterStatus.dashed && previous[1] < -LANDING_IMPACT && vertical < -LANDING_IMPACT;
       vec3.copy(previous, velocity);
       // Going back to the menu stops the player at once
       if (!useStatusStore.getState().gameStarted) return;
