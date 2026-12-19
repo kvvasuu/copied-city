@@ -6,6 +6,7 @@ import {
   float,
   hash,
   instanceIndex,
+  min,
   mix,
   modelScale,
   modelViewMatrix,
@@ -23,16 +24,15 @@ import useImpact from "./useImpact";
 
 /** Sprites in each puff. */
 const GRAINS = 48;
-/** In seconds. */
-const DURATION = 0.9;
 /** From the middle of the player to what it hit, in meters. */
 const GROUND_DISTANCE = 1;
 const WALL_DISTANCE = 0.3;
 /** Sizes of the puffs, from the weakest impact to the hardest. */
 const GROUND_SIZE = { min: 0.6, max: 1.2 };
 const WALL_SIZE = { min: 0.1, max: 0.6 };
-/** Opacity of a puff of size 1. Smaller ones are fainter. */
+/** Opacity of a puff of size 1. Smaller ones are fainter, and no one is denser than the second. */
 const OPACITY = 0.4;
+const MAX_OPACITY = 0.7;
 
 const DOWN: Vec3 = [0, -1, 0];
 
@@ -58,7 +58,7 @@ function createDustMaterial() {
   // Shrinks near the camera, where it would cover the whole screen
   material.scaleNode = size.mul(smoothstep(0.3, 0.8, distance));
   const softness = smoothstep(0, 0.5, uv().sub(0.5).length()).oneMinus();
-  material.opacityNode = softness.mul(age.oneMinus()).mul(modelScale.x).mul(OPACITY);
+  material.opacityNode = softness.mul(age.oneMinus()).mul(min(modelScale.x.mul(OPACITY), MAX_OPACITY));
   return material;
 }
 
@@ -93,7 +93,7 @@ export default function ImpactDust() {
   useFrame(({ delta }) => {
     for (const puff of puffs.current?.children ?? []) {
       if (puff.userData.age >= 1) continue;
-      puff.userData.age += delta / DURATION;
+      puff.userData.age += delta / puff.userData.duration;
       puff.visible = puff.userData.age < 1;
     }
   });

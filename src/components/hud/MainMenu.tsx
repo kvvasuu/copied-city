@@ -1,4 +1,5 @@
-import { startGame } from "../../game";
+import { startAtTower, startGame } from "../../game";
+import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
 import useKeyPress from "../functional/useKeyPress";
 import GithubButton from "./GithubButton";
@@ -8,6 +9,7 @@ import Screen from "./Screen";
 const { setState } = useStatusStore;
 
 export default function MainMenu() {
+  const towerReached = useRecordStore((state) => state.towerReached);
   const visible = useStatusStore((state) => state.sceneRendered && !state.gameStarted && !state.page);
 
   // `GameLoop` does it while the game is paused
@@ -17,7 +19,8 @@ export default function MainMenu() {
     <Screen
       visible={visible}
       buttons={[
-        { text: "Start", onClick: startGame },
+        { text: "New game", onClick: startGame },
+        ...(towerReached ? [{ text: "Quick start", onClick: startAtTower }] : []),
         { text: "Controls", onClick: () => setState({ page: "controls" }) },
         { text: "Settings", onClick: () => setState({ page: "settings" }) },
       ]}

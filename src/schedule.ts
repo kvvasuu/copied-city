@@ -1,5 +1,6 @@
 import type { World } from "koota";
 import { landShots, ramTargets, sway, updateDestroyed } from "./combat/systems";
+import { endRun } from "./defeat/systems";
 import { endWave, landEnemies, moveRunners, spawnRunners, touchPlayer } from "./enemies/systems";
 import { collectDrops, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
@@ -15,6 +16,7 @@ const schedule = [
   ramTargets,
   landShots,
   endWave,
+  endRun,
   updateDestroyed,
   recoverEnergy,
   updateTraining,

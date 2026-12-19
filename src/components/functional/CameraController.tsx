@@ -9,13 +9,14 @@ import { useCameraStore } from "../../stores/cameraStore";
 import { useMainStore } from "../../stores/mainStore";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { useStatusStore } from "../../stores/statusStore";
-import { characterStatus, PLAYER_START_POS, PLAYER_START_ROTATION_Y } from "../player/characterStatus";
+import { characterStatus, STARTS } from "../player/characterStatus";
 import TargetLock from "../targeting/TargetLock";
 import CameraInput from "./CameraInput";
 import ImpactImpulse from "./ImpactImpulse";
 import PlayerControls from "./PlayerControls";
 import PlayerLens from "./PlayerLens";
 import PointerDriftPiece from "./PointerDrift";
+import TowerCollapse from "./TowerCollapse";
 import TowerIntro from "./TowerIntro";
 
 /** Mouse look of each player camera. Also on the right button, which takes over the mouse while it is held to zoom. */
@@ -31,6 +32,9 @@ function useLook<T extends { gain: number }>(look: T) {
   return useMemo(() => ({ ...look, gain: look.gain * sensitivity }), [look, sensitivity]);
 }
 
+/** Where the menu shows the player. */
+const MENU_TARGET = STARTS.road.position;
+
 /** Goes inside the `<Klipp>` in App, which also holds the city's `<MeshObstacles>`. */
 export function CameraController() {
   const run = useStatusStore((state) => state.run);
@@ -39,6 +43,7 @@ export function CameraController() {
 
 function Cameras() {
   const gameStarted = useStatusStore((state) => state.gameStarted);
+  const start = useStatusStore((state) => state.start);
   const cameraTarget = useCameraStore((state) => state.cameraTarget);
   const view = useCameraStore((state) => state.view);
   const terrain = useMainStore((state) => state.terrain);
@@ -51,14 +56,16 @@ function Cameras() {
 
   const locked = useQueryFirst(IsLocked);
   const recentering = { enabled: !!locked, wait: 0, time: 0.3 };
+  // The way the player faces, for the orbit and for the pan
+  const startAngle = 180 - radiansToDegrees(STARTS[start].rotationY);
 
   return (
     <>
       <VirtualCamera name="start" active={!gameStarted} priority={100} hints={BlendHints.sphericalPosition}>
-        <Body.Follow target={PLAYER_START_POS} offset={[-1, 0, 1]} bindingMode="worldSpace" />
-        <Aim.HardLookAt target={PLAYER_START_POS} />
+        <Body.Follow target={MENU_TARGET} offset={[-1, 0, 1]} bindingMode="worldSpace" />
+        <Aim.HardLookAt target={MENU_TARGET} />
         <Extension.GroupFraming
-          members={[{ target: PLAYER_START_POS, radius: 0.5 }]}
+          members={[{ target: MENU_TARGET, radius: 0.5 }]}
           padding={0.1}
           screenPosition={[0.2, 0]}
           fitMode="rigid"
@@ -77,7 +84,7 @@ function Cameras() {
           }}
           damping={0.1}
           orbitStyle="threeRing"
-          horizontal={{ center: 180 - radiansToDegrees(PLAYER_START_ROTATION_Y), damping: 0.1, recentering }}
+          horizontal={{ center: startAngle, damping: 0.1, recentering }}
           vertical={{ damping: 0.1, recentering }}
           recenteringTarget="axisCenter"
           radial={{ center: DEFAULT_ZOOM, damping: 0.2 }}
@@ -126,7 +133,7 @@ function Cameras() {
 
       <VirtualCamera name="first-person" active={view === "firstPerson"} priority={3} hints={BlendHints.ignoreTarget}>
         <Body.HardLockToTarget target={characterStatus.renderPosition} />
-        <Aim.PanTilt ref={panTiltRef} tilt={{ range: [-85, 85] }} />
+        <Aim.PanTilt ref={panTiltRef} pan={{ center: startAngle }} tilt={{ range: [-85, 85] }} />
         <InputController
           mouseButtons={{ left: firstPersonLook, right: firstPersonLook }}
           touches={{ one: firstPersonLook }}
@@ -157,6 +164,7 @@ function Cameras() {
       </VirtualCamera>
 
       <TowerIntro />
+      <TowerCollapse />
 
       <CameraInput orbitRef={orbitRef} panTiltRef={panTiltRef} />
       <TargetLock orbitRef={orbitRef} />

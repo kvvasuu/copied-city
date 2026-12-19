@@ -2,6 +2,7 @@ import { createQuery, Global, Not, R, Self, type World } from "koota";
 import { deltaAngle, lerp, smoothstep, vec3 } from "math";
 import { combatActions } from "../combat/actions";
 import { Destroyed, DropChance, IsTower, Shards } from "../combat/traits";
+import { isTowerLost } from "../combat/values";
 import { characterStatus, distanceToPlayer } from "../components/player/characterStatus";
 import { shotObstacles } from "../components/shooting/shooting";
 import { Position, Velocity } from "../ecs/traits";
@@ -62,7 +63,7 @@ function findStart(side: number) {
 export function spawnRunners(world: World) {
   const { elapsed } = world.get(Time)!;
   const wave = world.get(Wave)!;
-  if (elapsed < wave.nextSpawn) return;
+  if (elapsed < wave.nextSpawn || isTowerLost(world)) return;
   world.queryFirst(IsTower)!.get(Position)!.toArray(tower);
 
   if (wave.left === 0) {
@@ -88,7 +89,7 @@ export function spawnRunners(world: World) {
 /** The last enemy of a wave leaves an upgrade and no drop. The next wave waits until the player has taken it. */
 export function endWave(world: World) {
   const { number, nextSpawn, end } = world.get(Wave)!;
-  if (number === 0 || nextSpawn < Infinity) return;
+  if (number === 0 || nextSpawn < Infinity || isTowerLost(world)) return;
 
   const enemy = world.queryFirst(alive);
   if (!enemy) return itemActions(world).showUpgrade(end);

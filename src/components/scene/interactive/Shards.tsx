@@ -39,8 +39,8 @@ import { NEVER, progressSince } from "./eventProgress";
 const CORE_SCALE = 0.4;
 /** From the middle to the pieces, in meters. */
 const GAP = { rest: 0.03, hit: 0.09, charged: 0.12, lost: 0.5, burst: 0.9, blast: 2.6 };
-/** What the core turns into as it blows up, in meters. */
-const BLAST_RADIUS = 1.4;
+/** How big the core gets as it blows up, as a multiple of the radius. */
+const BLAST_SCALE = 3.9;
 /** How far the pieces fall, in meters. */
 const FALL = 1.1;
 const HIT_TIME = 0.25;
@@ -149,7 +149,7 @@ function createMaterial() {
     );
   const size = vec3(shape.x, select(isBack, shape.z, shape.y), shape.x);
   const corner = positionGeometry.mul(size);
-  const coreCorner = mix(corner.mul(coreScale), positionGeometry.mul(flash.mul(BLAST_RADIUS)), event.w);
+  const coreCorner = mix(corner.mul(coreScale), positionGeometry.mul(flash.mul(shape.x).mul(BLAST_SCALE)), event.w);
   const tumble = vec3(2, 1.3, 0.8).mul(burst.add(scattered).add(thrown).mul(hash(piece).add(0.6)));
   const outwards = turn(vec3(1, 1, 1).normalize());
   const whole = select(

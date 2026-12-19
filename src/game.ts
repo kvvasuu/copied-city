@@ -2,10 +2,11 @@ import { combatActions } from "./combat/actions";
 import { resetCharacter } from "./components/player/characterStatus";
 import { IsLocked } from "./ecs/traits";
 import { enemyActions } from "./enemies/actions";
+import { BREAK_TIME } from "./enemies/config";
 import { itemActions } from "./items/actions";
 import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
-import { useStatusStore } from "./stores/statusStore";
+import { useStatusStore, type StatusStore } from "./stores/statusStore";
 import { trainingActions } from "./training/actions";
 import { upgradeActions } from "./upgrades/actions";
 import { world } from "./world";
@@ -15,8 +16,9 @@ export function startGame() {
   useCameraStore.setState({ cameraMode: "gameplay" });
 }
 
-/** Opens the main menu, with everything where the game starts. */
-export function quitToMenu() {
+/** Puts everything where a run starts. */
+function reset(start: StatusStore["start"]) {
+  useStatusStore.setState(({ run }) => ({ paused: false, page: null, run: run + 1, start }));
   world.queryFirst(IsLocked)?.remove(IsLocked);
   enemyActions(world).reset();
   itemActions(world).reset();
@@ -25,7 +27,21 @@ export function quitToMenu() {
   combatActions(world).resetTower();
   playerActions(world).reset();
   resetCharacter();
+}
 
+/** Opens the main menu. */
+export function quitToMenu() {
+  reset("road");
   useCameraStore.setState(useCameraStore.getInitialState());
-  useStatusStore.setState(({ run }) => ({ gameStarted: false, paused: false, page: null, run: run + 1 }));
+  useStatusStore.setState({ gameStarted: false });
+}
+
+/** Starts with the first wave, at the tower. */
+export function startAtTower() {
+  reset("tower");
+  useStatusStore.setState({ gameStarted: true });
+  const { view } = useCameraStore.getState();
+  useCameraStore.setState({ ...useCameraStore.getInitialState(), cameraMode: "gameplay", view });
+  combatActions(world).showHologram();
+  enemyActions(world).startWave(BREAK_TIME);
 }

@@ -1,14 +1,18 @@
 import { degreesToRadians } from "math";
 import { Object3D, Quaternion, Vector3, type Vector3Like } from "three";
+import { useStatusStore } from "../../stores/statusStore";
 
-export const PLAYER_START_POS = new Vector3(42.5, 1.14, -6);
-export const PLAYER_START_ROTATION_Y = degreesToRadians(-45);
+/** Where the player starts, and where it faces. */
+export const STARTS = {
+  road: { position: new Vector3(42.5, 1.14, -6), rotationY: degreesToRadians(-45) },
+  tower: { position: new Vector3(-21, 1.14, -4), rotationY: degreesToRadians(-90) },
+};
 
 export const characterStatus = {
-  position: PLAYER_START_POS.clone(),
+  position: STARTS.road.position.clone(),
   /** Where the player is drawn in this frame, between its last two physics steps. */
-  renderPosition: PLAYER_START_POS.clone(),
-  quaternion: new Quaternion().setFromAxisAngle(Object3D.DEFAULT_UP, PLAYER_START_ROTATION_Y),
+  renderPosition: STARTS.road.position.clone(),
+  quaternion: new Quaternion().setFromAxisAngle(Object3D.DEFAULT_UP, STARTS.road.rotationY),
   linvel: new Vector3(),
   /** Velocity that a blast gives the player in the next physics step, zero without one. */
   blast: new Vector3(),
@@ -29,11 +33,12 @@ export function distanceToPlayer({ x, y, z }: Vector3Like, height: number) {
   return Math.hypot(position.x - x, position.y - y - height, position.z - z);
 }
 
-/** Puts the player back at the start, standing still. */
+/** Puts the player where the run starts, standing still. */
 export function resetCharacter() {
-  characterStatus.position.copy(PLAYER_START_POS);
-  characterStatus.renderPosition.copy(PLAYER_START_POS);
-  characterStatus.quaternion.setFromAxisAngle(Object3D.DEFAULT_UP, PLAYER_START_ROTATION_Y);
+  const { position, rotationY } = STARTS[useStatusStore.getState().start];
+  characterStatus.position.copy(position);
+  characterStatus.renderPosition.copy(position);
+  characterStatus.quaternion.setFromAxisAngle(Object3D.DEFAULT_UP, rotationY);
   characterStatus.linvel.set(0, 0, 0);
   characterStatus.blast.set(0, 0, 0);
   characterStatus.dashing = false;

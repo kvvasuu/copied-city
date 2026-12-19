@@ -71,8 +71,8 @@ export default function GameLoop() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code !== "Escape" || e.repeat) return;
       const { page } = useStatusStore.getState();
-      // The player has to choose an upgrade
-      if (page === "upgrade") return;
+      // The player has to choose an upgrade, or how to go on after a defeat
+      if (page === "upgrade" || page === "defeat") return;
       if (page) useStatusStore.setState({ page: null });
       else pressed = true;
     };

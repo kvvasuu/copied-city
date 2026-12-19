@@ -7,6 +7,7 @@ import { Hologram, IsTower, LastHit } from "../../../combat/traits";
 import { gameTime } from "../../../gameClock";
 import { createEventProgress, createEventTime, NEVER, towerPulse } from "../interactive/eventProgress";
 import { RED } from "../../world-ui/theme";
+import useTowerLostAt from "./useTowerLostAt";
 
 /** In meters. */
 const RADIUS = 2.7;
@@ -14,8 +15,9 @@ const GLOW_HEIGHT = 4;
 const SQUARES_HEIGHT = 3;
 const MIDDLE = 2;
 
-/** How long it takes to rise, in seconds. */
+/** How long it takes to rise, and to sink once the tower is lost, in seconds. */
 const APPEAR_TIME = 1;
+const SINK_TIME = 1.2;
 
 /** Of the squares around the tower and from its bottom to the top. */
 const CELLS = 200;
@@ -29,8 +31,9 @@ const SEEDS = [
 const TAIL = 3;
 
 const createHologramMaterial = (colorNode: Node<"vec3">, opacity: Node<"float">) => {
-  // Its upper edge rises from the ground
-  const risen = createEventProgress("appearedAt", APPEAR_TIME).mul(1.1).sub(uv().y).mul(10).clamp(0, 1);
+  // Its upper edge rises from the ground, and goes back there
+  const edge = createEventProgress("appearedAt", APPEAR_TIME).sub(createEventProgress("lostAt", SINK_TIME));
+  const risen = edge.mul(1.1).sub(uv().y).mul(10).clamp(0, 1);
 
   const material = new MeshBasicNodeMaterial({
     transparent: true,
@@ -85,12 +88,13 @@ const squares = createSquaresMaterial();
 /** The player can't go through it, also while it's off. Shots can. */
 export const towerHologram = createRef<Group>();
 
-/** Light around the tower once the enemies come. Red for a moment after the tower is hit. */
+/** Light around the tower once the enemies come. Red for a moment after the tower is hit, and gone once it's lost. */
 export default function TowerHologram() {
   const tower = useQueryFirst(IsTower);
   const hologram = useTrait(tower, Hologram);
   const lastHit = useTrait(tower, LastHit);
-  const events = { appearedAt: hologram?.shownAt ?? NEVER, hitAt: lastHit?.time ?? -NEVER };
+  const lostAt = useTowerLostAt();
+  const events = { appearedAt: hologram?.shownAt ?? NEVER, hitAt: lastHit?.time ?? -NEVER, lostAt };
 
   return (
     <group ref={towerHologram} position-y={MIDDLE} visible={!!hologram}>

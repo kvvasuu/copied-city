@@ -2,13 +2,14 @@ import { BlendCurves } from "@pmndrs/klipp";
 import { Klipp, type KlippProps } from "@pmndrs/klipp/react";
 import { Canvas } from "@react-three/fiber";
 import { WorldProvider } from "koota/react";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import DebugPanel from "./components/debug/DebugPanel";
 import DebugStats from "./components/debug/DebugStats";
 import GameLoop from "./components/functional/GameLoop";
 import PostProcessing from "./components/functional/PostProcessing";
 import { Preload } from "./components/functional/Preload";
 import ControlsScreen from "./components/hud/ControlsScreen";
+import DefeatScreen from "./components/hud/DefeatScreen";
 import FpsCounter from "./components/hud/FpsCounter";
 import HudLayer from "./components/hud/HudLayer";
 import MainMenu from "./components/hud/MainMenu";
@@ -23,12 +24,28 @@ import { useStatusStore } from "./stores/statusStore";
 import { CameraController } from "./components/functional/CameraController";
 import { world } from "./world";
 
-const customBlends: KlippProps["customBlends"] = [
+const cut = { curve: BlendCurves.linear, time: 0 };
+
+const customBlends: NonNullable<KlippProps["customBlends"]> = [
   { to: "tower", blend: { damping: 0.6 } },
   { from: "tower", blend: { damping: 0.6 } },
   // Back to the menu, which can be from the other side of the city
-  { to: "start", blend: { curve: BlendCurves.linear, time: 0 } },
+  { to: "start", blend: cut },
+  // To the start of a new run
+  { from: "collapse", blend: cut },
 ];
+/** In a run that starts at the tower, the menu is on the other side of the city too. */
+const towerBlends = [...customBlends, { from: "start", blend: cut }];
+
+/** On its own, so that a new run doesn't render the whole scene again. */
+function Director({ children }: { children: ReactNode }) {
+  const start = useStatusStore((state) => state.start);
+  return (
+    <Klipp defaultBlend={{ damping: 0.5 }} customBlends={start === "tower" ? towerBlends : customBlends}>
+      {children}
+    </Klipp>
+  );
+}
 
 export default function App() {
   return (
@@ -55,7 +72,7 @@ export default function App() {
         <DebugStats />
 
         {/* Around the scene too, so <MeshObstacles> in it reach the cameras. */}
-        <Klipp defaultBlend={{ damping: 0.5 }} customBlends={customBlends}>
+        <Director>
           <CameraController />
 
           <PostProcessing />
@@ -89,6 +106,7 @@ export default function App() {
               <ControlsScreen />
               <SettingsScreen />
               <UpgradeScreen />
+              <DefeatScreen />
               <FpsCounter />
             </HudLayer>
 
@@ -99,7 +117,7 @@ export default function App() {
               }}
             />
           </Suspense>
-        </Klipp>
+        </Director>
       </Canvas>
     </WorldProvider>
   );

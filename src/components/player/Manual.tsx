@@ -24,16 +24,17 @@ function useLesson() {
   return training && training.stage !== null && !training.learned ? STAGES[training.stage].lesson : undefined;
 }
 
-/** Next to the pod: how to move as the game starts, then what the training teaches. */
+/** Next to the pod: how to move as a run starts on the road, then what the training teaches. */
 export default function Manual() {
   const [isStart, setStart] = useState(false);
   const current = useLesson() ?? (isStart ? "move" : undefined);
 
   const gameStarted = useStatusStore((state) => state.gameStarted);
+  const onRoad = useStatusStore((state) => state.gameStarted && state.start === "road");
   const playerHidden = useStatusStore((state) => state.playerHidden);
 
   useEffect(() => {
-    if (!gameStarted) return;
+    if (!onRoad) return;
     const cancelShow = afterSeconds(1, () => setStart(true));
     const cancelHide = afterSeconds(6, () => setStart(false));
     return () => {
@@ -41,7 +42,7 @@ export default function Manual() {
       cancelHide();
       setStart(false);
     };
-  }, [gameStarted]);
+  }, [onRoad]);
 
   return HINTS.map(({ lesson, keys, action, width }) => (
     <Note key={lesson} visible={lesson === current && gameStarted && !playerHidden} width={width}>

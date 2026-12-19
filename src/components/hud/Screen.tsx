@@ -9,6 +9,8 @@ const CORNER_MARGIN = 35;
 
 interface ScreenProps {
   visible: boolean;
+  /** Whether the buttons work. */
+  enabled?: boolean;
   /** In the bottom left corner. */
   buttons?: ListedButton[];
   /** Stands on the bottom right corner. */
@@ -20,7 +22,7 @@ interface ScreenProps {
 }
 
 /** A menu over the picture of the game. */
-export default function Screen({ visible, buttons, corner, aside, children }: ScreenProps) {
+export default function Screen({ visible, enabled = visible, buttons, corner, aside, children }: ScreenProps) {
   const halfWidth = useHalfWidth();
   const [chosen, setChosen] = useState(0);
   const bottom = -HUD_HEIGHT / 2;
@@ -30,7 +32,7 @@ export default function Screen({ visible, buttons, corner, aside, children }: Sc
       {children}
       {buttons && (
         <group position={[BUTTONS_MARGIN - halfWidth, bottom + BUTTONS_MARGIN + getListHeight(buttons.length), 0]}>
-          <ButtonList buttons={buttons} enabled={visible} chosen={chosen} onChoose={setChosen} />
+          <ButtonList buttons={buttons} enabled={enabled} chosen={chosen} onChoose={setChosen} />
         </group>
       )}
       <group position={[halfWidth - BUTTONS_MARGIN, bottom + BUTTONS_MARGIN, 0]}>{aside}</group>

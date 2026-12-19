@@ -14,6 +14,7 @@ import Title from "./Title";
 import { upgradeIcons } from "./upgradeIcons";
 import { useHalfWidth } from "./units";
 import useMenuKeys from "./useMenuKeys";
+import useReady from "./useReady";
 import Veil from "./Veil";
 
 /** From the middle of one card to the next. */
@@ -24,14 +25,12 @@ const HINTS_RIGHT = 101;
 const HINTS_Y = -411;
 /** On a narrow screen the cards get smaller to keep this much space on each side. */
 const MIN_MARGIN = 40;
-/** A click or a key meant for the game doesn't choose yet, in milliseconds. */
-const READY_TIME = 400;
 
 /** Lets the player choose what an upgrade makes better, with the mouse or with `A`, `D` and `E`. Then the game goes on. */
 export default function UpgradeScreen() {
   const visible = useStatusStore((state) => state.page === "upgrade");
   const halfWidth = useHalfWidth();
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useReady(visible);
   // Only as it opens, so the cards stay as they were while they fade out
   const [choices, setChoices] = useState(() => getChoices(world));
   const [chosen, setChosen] = useState(1);
@@ -41,12 +40,6 @@ export default function UpgradeScreen() {
     const next = getChoices(world);
     setChoices(next);
     setChosen(Math.floor(next.length / 2));
-
-    const timer = setTimeout(() => setEnabled(true), READY_TIME);
-    return () => {
-      clearTimeout(timer);
-      setEnabled(false);
-    };
   }, [visible]);
 
   useEffect(wakeUi, [choices, chosen]);

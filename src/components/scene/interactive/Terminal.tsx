@@ -11,7 +11,7 @@ import { gameTime } from "../../../gameClock";
 import { IsTerminal } from "../../../training/traits";
 import StaticCollider from "../../collision/StaticCollider";
 import InteractionHint from "../../interaction/InteractionHint";
-import { PLAYER_START_POS } from "../../player/characterStatus";
+import { STARTS } from "../../player/characterStatus";
 import { blockShots } from "../../shooting/shooting";
 import { CREAM } from "../../world-ui/theme";
 
@@ -75,7 +75,7 @@ function Slab({ entity }: { entity: Entity }) {
         textWidth={206}
       />
       {/* Turned to where the player comes from */}
-      <group rotation-y={Math.atan2(PLAYER_START_POS.x - position.x, PLAYER_START_POS.z - position.z)}>
+      <group rotation-y={Math.atan2(STARTS.road.position.x - position.x, STARTS.road.position.z - position.z)}>
         <mesh ref={mesh} geometry={geometry} material={material} castShadow receiveShadow />
         {isReady && (
           <StaticCollider>

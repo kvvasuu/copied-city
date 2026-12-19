@@ -21,6 +21,7 @@ import {
   Sway,
   type ShardsShape,
 } from "./traits";
+import { isTowerLost } from "./values";
 
 interface TargetConfig {
   /** On the ground under it, where its drop lands. */
@@ -127,6 +128,7 @@ export const combatActions = createActions((world) => {
     },
 
     damageTower: (amount: number) => {
+      if (isTowerLost(world)) return;
       const tower = world.queryFirst(IsTower);
       tower?.set(Health, ({ value, max }) => ({ value: Math.max(value - amount, 0), max }));
       tower?.set(LastHit, { time: world.get(Time)!.elapsed });
@@ -141,6 +143,7 @@ export const combatActions = createActions((world) => {
       const tower = world.queryFirst(IsTower);
       tower?.remove(Hologram);
       tower?.set(Health, ({ max }) => ({ value: max, max }));
+      tower?.set(LastHit, { time: -1e6 });
     },
   };
 });

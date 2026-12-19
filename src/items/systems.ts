@@ -12,12 +12,15 @@ import { itemActions } from "./actions";
 import { COLLECT_DISTANCE, DROP_REPAIR } from "./config";
 import { IsDrop, PickedUp } from "./traits";
 
-/** Whether the tower has something to repair. In the training, and until the tower is defended, any drop can be taken. */
+/**
+ * Whether the tower has something to repair, which it can't once it's lost. In the training, and until the tower is
+ * defended, any drop can be taken.
+ */
 function needsDrops(world: World) {
   const tower = world.queryFirst(IsTower, Hologram);
   if (!tower || world.get(Training)!.stage !== null) return true;
   const { value, max } = tower.get(Health)!;
-  return value < max;
+  return value > 0 && value < max;
 }
 
 /** Picks up the drops around the player, if the tower needs them. The others stay for later. */

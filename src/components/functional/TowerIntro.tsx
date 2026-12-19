@@ -5,6 +5,7 @@ import { combatActions } from "../../combat/actions";
 import { enemyActions } from "../../enemies/actions";
 import { afterSeconds } from "../../gameClock";
 import { useCameraStore } from "../../stores/cameraStore";
+import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { world } from "../../world";
 import { characterStatus } from "../player/characterStatus";
@@ -28,9 +29,11 @@ function Reveal({ onEnd }: { onEnd: () => void }) {
   return null;
 }
 
-/** Shows the tower once the player gets to it. Then the enemies come. */
+/** Shows the tower once the player gets to it. Then the enemies come. Not in a run that starts there. */
 export default function TowerIntro() {
-  const [stage, setStage] = useState<"waiting" | "playing" | "done">("waiting");
+  const [stage, setStage] = useState<"waiting" | "playing" | "done">(() =>
+    useStatusStore.getState().start === "tower" ? "done" : "waiting",
+  );
 
   const start = () => {
     setStage("playing");
@@ -52,6 +55,7 @@ export default function TowerIntro() {
   const end = () => {
     setStage("done");
     useCameraStore.setState({ cinematicMode: false, towerShot: false });
+    useRecordStore.setState({ towerReached: true });
     enemyActions(world).startWave();
   };
 
