@@ -1,6 +1,8 @@
 # Copied City
 
-![A pod in front of a tank that attacks the tower of a white city](public/preview.jpg)
+[![A pod in front of a tank that attacks the tower of a white city](public/preview.jpg)](https://kvvasuu.github.io/copied-city/)
+
+**[Play it in the browser](https://kvvasuu.github.io/copied-city/)**. It needs a computer with a keyboard and a mouse.
 
 A small tower defence game in the browser. You fly a pod through an abandoned city, get to its tower and defend it from what falls from the sky.
 
@@ -17,7 +19,7 @@ pnpm install
 pnpm dev
 ```
 
-The game opens at http://localhost:5180. It needs a computer with a keyboard and a mouse. It draws with WebGPU, or with WebGL 2 where there is no WebGPU.
+The game opens at http://localhost:5180. It draws with WebGPU, or with WebGL 2 where there is no WebGPU.
 
 `pnpm build` checks the types and builds the page into `dist`.
 
