@@ -16,10 +16,14 @@ export const playerActions = createActions((world) => ({
     energy.hits++;
     energy.hitAt = world.get(Time)!.elapsed;
     playSound("hurt");
+    if (energy.hits === MAX_HITS) playSound("powerDown");
   },
 
   /** Takes all of it at once. */
-  shutDown: () => world.set(Energy, { hits: MAX_HITS, hitAt: world.get(Time)!.elapsed }),
+  shutDown: () => {
+    world.set(Energy, { hits: MAX_HITS, hitAt: world.get(Time)!.elapsed });
+    playSound("powerDown");
+  },
 
   /** Puts the player where the run starts, standing still, with all of the energy. */
   reset: () => {

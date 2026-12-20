@@ -1,4 +1,5 @@
 import { createActions } from "koota";
+import { playSound } from "../sound/sounds";
 import { useStatusStore } from "../stores/statusStore";
 import type { UpgradeName } from "./config";
 import { createLevels, UpgradeLevels } from "./traits";
@@ -17,5 +18,6 @@ export const upgradeActions = createActions((world) => ({
     const levels = world.get(UpgradeLevels)!;
     world.set(UpgradeLevels, { ...levels, [name]: levels[name] + 1 });
     useStatusStore.setState({ paused: false, page: null });
+    playSound("upgrade");
   },
 }));

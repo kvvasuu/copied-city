@@ -1,4 +1,5 @@
 import type { ShardsShape } from "../combat/traits";
+import type { SoundName } from "../sound/config";
 
 /** One kind of enemies. */
 export interface EnemyConfig {
@@ -25,6 +26,7 @@ export interface Gun {
   /** What a shot takes from the tower, in points of `Health`, and how big it is, as a multiple of the smallest one. */
   shotDamage: number;
   shotSize: number;
+  shotSound: SoundName;
 }
 /** From one shot of a series to the next, in seconds. */
 export const SERIES_INTERVAL = 0.3;
@@ -61,6 +63,7 @@ export const DRONE: ShooterConfig = {
   series: 1,
   shotDamage: 4,
   shotSize: 1,
+  shotSound: "enemyShot",
 };
 /** How far it flies to each side, in meters. */
 export const DRONE_SWAY = 1.5;
@@ -79,6 +82,7 @@ export const HEAVY: ShooterConfig = {
   series: 1,
   shotDamage: 8,
   shotSize: 2,
+  shotSound: "heavyShot",
 };
 
 /** Of their shots, in meters per second. Slow enough to watch. */

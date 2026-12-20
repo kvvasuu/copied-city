@@ -187,6 +187,7 @@ export default function CharacterController({ children }: { children: ReactNode 
       motion.onGround = !characterStatus.jumped && (touchesGround || (motion.onGround && groundDistance < GROUND_REACH));
 
       if (characterStatus.jumped) {
+        playSound("jump");
         linvel.y = exhausted ? EXHAUSTED_JUMP_SPEED : JUMP_SPEED;
         motion.jumping = true;
       } else if (motion.onGround) {

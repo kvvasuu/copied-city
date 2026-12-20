@@ -23,6 +23,7 @@ import {
   RECOIL_LIFT,
   RECOIL_SPEED,
   STAGGER_TIME,
+  STURDY_PITCH,
 } from "./config";
 import { findTouch } from "./solids";
 import {
@@ -132,7 +133,7 @@ export const combatActions = createActions((world) => {
     entity.get(LastHit)!.time = elapsed;
     entity.add(Staggered({ push: sturdy ? new Vector3() : push.clone(), end: elapsed + time }));
     shake(entity.get(Position)!, 1);
-    playSound("armor", entity.get(Position)!);
+    playSound("armor", entity.get(Position)!, 1, sturdy ? STURDY_PITCH : 1);
   };
 
   /** Lets the player bounce away `from` something, which ends the dash. */

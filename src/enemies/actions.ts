@@ -6,6 +6,7 @@ import { Destroyed, DropChance, Shards, Sway } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { addShot, clearShots } from "../shooting/shots";
+import { playSound } from "../sound/sounds";
 import { Time } from "../time/traits";
 import { towerActions } from "../tower/actions";
 import { TOWER_POSITION } from "../tower/config";
@@ -90,6 +91,7 @@ export const enemyActions = createActions((world) => {
       const { x, z } = position;
       const { weight } = enemy.get(Landing)!;
       enemy.get(Velocity)!.set(0, 0, 0);
+      playSound("land", position, 1, 1 / Math.sqrt(weight));
       combatActions(world).shake(position, 0.25 * weight);
       kickUpDust({ x, y: 0, z }, { x, y: 1, z }, DUST_SIZE * weight);
     },
@@ -122,7 +124,7 @@ export const enemyActions = createActions((world) => {
     fire: (enemy: Entity) => {
       const { elapsed } = world.get(Time)!;
       const shooter = enemy.get(Shooter)!;
-      const { interval, series, shotDamage, shotSize } = shooter.gun;
+      const { interval, series, shotDamage, shotSize, shotSound } = shooter.gun;
       const shards = enemy.get(Shards)!;
       shooter.left--;
       shards.firesAt = elapsed + (shooter.left > 0 ? SERIES_INTERVAL : interval);
@@ -137,6 +139,7 @@ export const enemyActions = createActions((world) => {
       vec3.normalize(direction, vec3.subtract(direction, to, from));
       const shot = addShot(enemyShots, from, direction, vec3.distance(from, to), elapsed);
       damages[shot] = shotDamage;
+      playSound(shotSound, enemy.get(Position)!);
       sizes.setX(shot, shotSize);
       sizes.needsUpdate = true;
     },

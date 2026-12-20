@@ -7,6 +7,7 @@ import { kickUpDust } from "../effects/dust";
 import { enemyActions } from "../enemies/actions";
 import { playerActions } from "../player/actions";
 import { characterStatus } from "../player/characterStatus";
+import { playSound } from "../sound/sounds";
 import { saveResult } from "../stores/recordStore";
 import { getTower } from "../tower/values";
 import { Wave } from "../waves/traits";
@@ -40,9 +41,10 @@ export const defeatActions = createActions((world) => {
       combatActions(world).shake(tower, 1);
     },
 
-    /** The tower falls apart, and takes the enemies with it. */
+    /** The tower falls apart, and takes the enemies with it. Its sound has the landing in it too. */
     collapse: () => {
       const tower = getPosition();
+      playSound("collapse", tower);
       combatActions(world).blast(tower, 2, 1.3);
       combatActions(world).blast(tower, 5.5, 0.8);
       raiseDust(tower, [0, 0.3, 0], 6, 2.6);

@@ -13,6 +13,8 @@ export const ARMOR_PUSH = 0.2;
 /** The same from a blast next to it, in meters per second. */
 export const ARMOR_BLAST_PUSH = 3;
 export const STAGGER_TIME = 0.9;
+/** Of the sound as the armor of something big breaks, where 1 is the one of the others. */
+export const STURDY_PITCH = 0.75;
 /** Of a player that bounces off the armor, back and up, in meters per second. */
 export const RECOIL_SPEED = 7;
 export const RECOIL_LIFT = 3.5;

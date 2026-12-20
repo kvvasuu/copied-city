@@ -16,7 +16,11 @@ export const towerActions = createActions((world) => ({
     tower.set(LastHit, { time: -1e6 });
   },
 
-  showHologram: () => getTower(world).add(Hologram({ shownAt: world.get(Time)!.elapsed })),
+  showHologram: () => {
+    const tower = getTower(world);
+    tower.add(Hologram({ shownAt: world.get(Time)!.elapsed }));
+    playSound("hologram", tower.get(Position)!);
+  },
 
   repair: (amount: number) => {
     getTower(world).set(Health, ({ value, max }) => ({ value: Math.min(value + amount, max), max }));

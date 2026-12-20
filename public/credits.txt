@@ -10,10 +10,14 @@ Gothic A1 by HanYang I&C Co., SIL Open Font License 1.1, modified
 https://fonts.google.com/specimen/Gothic+A1
 The license is in fonts/OFL.txt
 
-Most of the sounds are from Endless Sky (public domain), SoundKit by Soundza (CC0)
-and two packs by rubberduck (CC0), modified
+"Nightfall" by Scott Buckley, released under CC BY 4.0, cut into loops
+https://www.scottbuckley.com.au/library/nightfall/
+
+Most of the sounds are from Endless Sky (public domain), SoundKit by Soundza (CC0), Space Station 14 (only CC0 ones)
+and packs by rubberduck (CC0), modified
 https://github.com/endless-sky/endless-sky
 https://github.com/soundza/soundkit
+https://github.com/space-wizards/space-station-14
 https://opengameart.org/content/100-cc0-sfx
 https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 
