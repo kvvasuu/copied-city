@@ -3,7 +3,7 @@ import type { Entity } from "koota";
 import { useTag, useTrait } from "koota/react";
 import { spring } from "math/time";
 import { useRef, useState } from "react";
-import { BoxGeometry, CylinderGeometry, type Group, type Mesh } from "three";
+import { BoxGeometry, type Group, type Mesh } from "three";
 import {
   color,
   dot,
@@ -17,7 +17,7 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
+import { MeshStandardNodeMaterial } from "three/webgpu";
 import { Position } from "../../../ecs/traits";
 import { gameTime } from "../../../gameClock";
 import { IsFocused } from "../../../interaction/traits";
@@ -28,6 +28,7 @@ import InteractionHint from "../../interaction/InteractionHint";
 import { BROWN } from "../../world-ui/theme";
 import { DIAGONAL_QUAT } from "../RotatingCube";
 import { createEventProgress, NEVER } from "./eventProgress";
+import { lineGeometry, lineMaterial } from "./skyLine";
 
 /** In meters. */
 const CUBE_SIZE = 0.13;
@@ -43,13 +44,6 @@ const SPIN_SPEED = 0.6;
 /** Eight cubes and the core. */
 const COUNT = 9;
 const geometry = new BoxGeometry();
-
-/** From the upgrade to the sky, so that the player finds it. In meters. */
-const LINE_RADIUS = 0.04;
-const LINE_HEIGHT = 60;
-const lineGeometry = new CylinderGeometry(LINE_RADIUS, LINE_RADIUS, LINE_HEIGHT, 8, 1, true);
-lineGeometry.translate(0, LINE_HEIGHT / 2, 0);
-const lineMaterial = new MeshBasicNodeMaterial({ color: "#ffb52e", fog: false });
 
 /**
  * Eight cubes around a glowing core, as one. They move apart as the mesh's `userData.open` goes from 0 to 1.

@@ -3,6 +3,7 @@ import { callRunners, closeBossArmor, endBoss, landBoss, moveBoss } from "./boss
 import { moveStaggered, ramTargets, spreadBlasts, sway, touchSolids, updateDestroyed } from "./combat/systems";
 import { endRun } from "./defeat/systems";
 import { fireShooters, landDrones, landEnemyShots, landOnGround, moveRunners, touchPlayer } from "./enemies/systems";
+import { guidePlayer } from "./guide/systems";
 import { collectDrops, removeExpired, removePickedUp } from "./items/systems";
 import { recoverEnergy } from "./player/systems";
 import { landShots } from "./shooting/systems";
@@ -40,6 +41,7 @@ const schedule = [
   updateDestroyed,
   recoverEnergy,
   updateTraining,
+  guidePlayer,
   collectDrops,
   removeExpired,
   removePickedUp,

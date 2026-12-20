@@ -14,6 +14,7 @@ import LockMarker from "../targeting/LockMarker";
 import AirParticles from "./AirParticles";
 import Tank from "./boss/Tank";
 import FallenPod from "./interactive/FallenPod";
+import GuideLine from "./interactive/GuideLine";
 import LandingBeams from "./interactive/LandingBeams";
 import PickableItems from "./interactive/PickableItems";
 import Shards from "./interactive/Shards";
@@ -64,6 +65,7 @@ export function Scene() {
       <ForceField />
       <PickableItems />
       <Terminal />
+      <GuideLine />
       <FallenPod />
       <Shards />
       <Tank />

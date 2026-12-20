@@ -4,6 +4,7 @@ import { Health, LastHit } from "./combat/traits";
 import { Position } from "./ecs/traits";
 import { FALLEN_POD_POSITION, FALLEN_POD_REACH } from "./fallenPod/config";
 import { IsFallenPod } from "./fallenPod/traits";
+import { Guide } from "./guide/traits";
 import { Interactable } from "./interaction/traits";
 import { itemActions } from "./items/actions";
 import { Energy } from "./player/traits";
@@ -17,7 +18,7 @@ import { Victory } from "./victory/traits";
 import { Wave } from "./waves/traits";
 
 export const world = createWorld();
-world.add(Energy, Time, Training, UpgradeLevels, Victory, Wave);
+world.add(Energy, Guide, Time, Training, UpgradeLevels, Victory, Wave);
 
 itemActions(world).reset();
 trainingActions(world).reset();

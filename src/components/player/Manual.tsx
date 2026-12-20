@@ -2,6 +2,8 @@ import { useQueryFirst, useTrait } from "koota/react";
 import { useEffect, useState } from "react";
 import { Armored, HasDeflected } from "../../combat/traits";
 import { afterSeconds } from "../../gameClock";
+import { ROAD_START } from "../../guide/config";
+import { Guide } from "../../guide/traits";
 import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { STAGES } from "../../training/config";
@@ -14,6 +16,7 @@ import { CREAM } from "../world-ui/theme";
 
 const HINTS = [
   { lesson: "move", keys: ["W", "A", "S", "D"], action: "Move" },
+  { lesson: "follow", action: "Follow the light to the tower", width: 406 },
   { lesson: "shoot", keys: ["Left mouse"], action: "Shoot" },
   { lesson: "collect", action: "Drops repair the tower", width: 331 },
   { lesson: "lock", keys: ["Q"], action: "Lock on" },
@@ -33,10 +36,15 @@ function useLesson() {
   return armored && !armorBroken ? "dash" : undefined;
 }
 
-/** Next to the pod: how to move as a run starts on the road, then what the player has to learn. */
+/**
+ * Next to the pod: how to move as a run starts on the road, then what the player has to learn. After that where to go,
+ * for who has never got there.
+ */
 export default function Manual() {
   const [isStart, setStart] = useState(false);
-  const current = useLesson() ?? (isStart ? "move" : undefined);
+  const towerReached = useRecordStore((state) => state.towerReached);
+  const isLeaving = useTrait(world, Guide)!.goal === ROAD_START && !towerReached;
+  const current = useLesson() ?? (isStart ? "move" : isLeaving ? "follow" : undefined);
 
   const gameStarted = useStatusStore((state) => state.gameStarted);
   const onRoad = useStatusStore((state) => state.gameStarted && state.start === "road");
