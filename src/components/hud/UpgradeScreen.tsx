@@ -6,9 +6,10 @@ import { upgradeActions } from "../../upgrades/actions";
 import { drawChoices } from "../../upgrades/values";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
+import Shape from "../world-ui/Shape";
 import { BROWN } from "../world-ui/theme";
 import Arrow from "./Arrow";
-import Card, { CARD_HEIGHT, CARD_WIDTH } from "./Card";
+import Card, { CARD_HEIGHT, CARD_WIDTH, ICON_HEIGHT, ICON_WIDTH } from "./Card";
 import { setCursor } from "./cursor";
 import KeyHints, { HINTS_BOTTOM, HINTS_RIGHT } from "./KeyHints";
 import Title from "./Title";
@@ -108,6 +109,11 @@ export default function UpgradeScreen() {
             )}
           </group>
         ))}
+      </group>
+
+      {/* Drawn only behind the loading screen, like the others in <UpgradeList>, so that it doesn't compile later */}
+      <group visible={false}>
+        <Shape width={ICON_WIDTH} height={ICON_HEIGHT} color={BROWN} opacityNode={upgradeIcons.repair} />
       </group>
 
       <group position={[halfWidth - HINTS_RIGHT, HINTS_BOTTOM - halfHeight, 0]}>

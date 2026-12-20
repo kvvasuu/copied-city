@@ -1,7 +1,7 @@
 import type { Vector2Tuple } from "three";
 import { atan, cos, dot, fract, length, max, min, positionGeometry, sin, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import type { UpgradeName } from "../../upgrades/config";
+import type { ChoiceName } from "../../upgrades/config";
 import { sharp } from "./units";
 
 const point = positionGeometry.xy;
@@ -66,12 +66,21 @@ function pierce() {
   return min(arrow, lines([-4, 13], [-4, 25], 4));
 }
 
+/** A plus. */
+function plus() {
+  const { x, y } = point.abs();
+  const across = max(x.sub(24), y.sub(8));
+  const up = max(x.sub(8), y.sub(24));
+  return min(across, up);
+}
+
 /** Opacities for the plates of the cards, around their middle. */
-export const upgradeIcons: Record<UpgradeName, Node<"float">> = {
+export const upgradeIcons: Record<ChoiceName, Node<"float">> = {
   fireRate: sharp(shots()),
   damage: sharp(star(0, 0, 28)),
   dash: sharp(recharge()),
   dashReset: sharp(twoDashes()),
   chainReaction: sharp(chain()),
   piercing: sharp(pierce()),
+  repair: sharp(plus()),
 };

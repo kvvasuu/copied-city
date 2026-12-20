@@ -1,6 +1,7 @@
 import { useTrait } from "koota/react";
 import { UPGRADES, type UpgradeName } from "../../upgrades/config";
 import { UpgradeLevels } from "../../upgrades/traits";
+import { getUnit, getValue } from "../../upgrades/values";
 import { world } from "../../world";
 import Box from "../world-ui/Box";
 import Label from "../world-ui/Label";
@@ -29,6 +30,7 @@ export default function UpgradeList() {
     const { title, effect, unit, values } = UPGRADES[name];
     const steps = unit ? values.slice(1) : [];
     const level = levels[name];
+    const levelUnit = getUnit(name, level);
     const row = taken.length - 1 - taken.indexOf(name);
 
     return (
@@ -42,7 +44,7 @@ export default function UpgradeList() {
           {title}
         </Label>
         <Label size={17} letterSpacing={1.2} anchor="left" position={[TEXT_X, -14, 0]}>
-          {unit ? `${values[level]} ${unit}` : effect}
+          {levelUnit ? `${getValue(name, level)} ${levelUnit}` : effect}
         </Label>
 
         {steps.map((value, index, { length }) => (
