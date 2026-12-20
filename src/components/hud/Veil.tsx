@@ -4,7 +4,7 @@ import type { Node, ViewportTextureNode } from "three/webgpu";
 import { useFade } from "../world-ui/fadeContext";
 import { BACK_LAYER } from "../world-ui/theme";
 import { displayColor } from "./screenEffects";
-import { HUD_HEIGHT, screenWidth, useHalfWidth } from "./units";
+import { screenWidth, useHalfSize } from "./units";
 
 /**
  * Which mipmap of the picture it ends at. Each one blurs twice as much. Not a whole number: `textureBicubicLevel` takes the
@@ -25,7 +25,7 @@ interface VeilProps {
 
 /** Blurs and tints the picture behind a screen. */
 export default function Veil({ color, strength, fringe = 0 }: VeilProps) {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const { opacity } = useFade();
 
   const colorNode = useMemo(() => {
@@ -40,7 +40,7 @@ export default function Veil({ color, strength, fringe = 0 }: VeilProps) {
 
   return (
     <mesh renderOrder={BACK_LAYER - 2}>
-      <planeGeometry args={[2 * halfWidth, HUD_HEIGHT]} />
+      <planeGeometry args={[2 * halfWidth, 2 * halfHeight]} />
       <meshBasicNodeMaterial
         colorNode={colorNode}
         opacityNode={opacity}

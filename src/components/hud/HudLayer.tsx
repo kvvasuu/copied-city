@@ -6,7 +6,7 @@ import type { Node } from "three/webgpu";
 import { useStatusStore } from "../../stores/statusStore";
 import showAll from "../functional/showAll";
 import { grid } from "./screenEffects";
-import { HUD_HEIGHT, useHalfWidth } from "./units";
+import { useHalfSize } from "./units";
 
 /** Nothing converts the colors after the HUD, so its materials do it. They draw the grid too, so it lies over everything. */
 const toScreen = context({
@@ -23,7 +23,7 @@ function createScene() {
 }
 
 function createCamera() {
-  const camera = new OrthographicCamera(-1, 1, HUD_HEIGHT / 2, -HUD_HEIGHT / 2, 0, 2);
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
   camera.position.z = 1;
   // R3F leaves its size alone
   return Object.assign(camera, { manual: true });
@@ -42,7 +42,7 @@ function PortalSize() {
  * on the canvas, and only while any of them is visible.
  */
 export default function HudLayer({ children }: { children: ReactNode }) {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const content = useRef<Group>(null);
   const [scene] = useState(createScene);
   const [camera] = useState(createCamera);
@@ -50,8 +50,10 @@ export default function HudLayer({ children }: { children: ReactNode }) {
   useEffect(() => {
     camera.right = halfWidth;
     camera.left = -halfWidth;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
     camera.updateProjectionMatrix();
-  }, [camera, halfWidth]);
+  }, [camera, halfWidth, halfHeight]);
 
   useFrame(
     ({ renderer }) => {

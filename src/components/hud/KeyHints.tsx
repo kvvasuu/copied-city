@@ -12,6 +12,10 @@ const HINTS = {
   back: { keys: ["Esc"], text: "Back", width: 68 },
 };
 
+/** Where they end and how high their middle is, from the bottom right corner of the screen. */
+export const HINTS_RIGHT = 101;
+export const HINTS_BOTTOM = 129;
+
 const KEYS_GAP = 13;
 const HINT_GAP = 46;
 

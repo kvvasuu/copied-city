@@ -22,7 +22,7 @@ import { NEVER, progressSince, towerPulse } from "../scene/interactive/eventProg
 import { boxDistance } from "../world-ui/shapes";
 import { LIGHT, RED } from "../world-ui/theme";
 import { tearRows } from "./tear";
-import { HUD_HEIGHT, screenPoint, screenWidth, sharp, toPixels } from "./units";
+import { screenHeight, screenPoint, screenWidth, sharp, toPixels } from "./units";
 
 /** How much of each there is, from 0 to 1. */
 export const cinematicBars = uniform(0);
@@ -74,7 +74,7 @@ export function grid(color: Node<"vec3">, amount: Node<"float">) {
 const inside = smoothstep(
   -SHADOW_WIDTH,
   SHADOW_WIDTH,
-  min(screenPoint, vec2(screenWidth, HUD_HEIGHT).sub(screenPoint)),
+  min(screenPoint, vec2(screenWidth, screenHeight).sub(screenPoint)),
 );
 /** The shadow along the edges of the screen, 0 in the middle. */
 export const edgeShadow = inside.x.mul(inside.y).oneMinus();

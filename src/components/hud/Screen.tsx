@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import Fade from "../world-ui/Fade";
 import ButtonList, { getListHeight, type ListedButton } from "./ButtonList";
-import { HUD_HEIGHT, useHalfWidth } from "./units";
+import { useHalfSize } from "./units";
 
 /** From the corners of the screen. */
 const BUTTONS_MARGIN = 160;
@@ -23,20 +23,19 @@ interface ScreenProps {
 
 /** A menu over the picture of the game. */
 export default function Screen({ visible, enabled = visible, buttons, corner, aside, children }: ScreenProps) {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const [chosen, setChosen] = useState(0);
-  const bottom = -HUD_HEIGHT / 2;
 
   return (
     <Fade visible={visible}>
       {children}
       {buttons && (
-        <group position={[BUTTONS_MARGIN - halfWidth, bottom + BUTTONS_MARGIN + getListHeight(buttons.length), 0]}>
+        <group position={[BUTTONS_MARGIN - halfWidth, BUTTONS_MARGIN - halfHeight + getListHeight(buttons.length), 0]}>
           <ButtonList buttons={buttons} enabled={enabled} chosen={chosen} onChoose={setChosen} />
         </group>
       )}
-      <group position={[halfWidth - BUTTONS_MARGIN, bottom + BUTTONS_MARGIN, 0]}>{aside}</group>
-      <group position={[halfWidth - CORNER_MARGIN, bottom + CORNER_MARGIN, 0]}>{corner}</group>
+      <group position={[halfWidth - BUTTONS_MARGIN, BUTTONS_MARGIN - halfHeight, 0]}>{aside}</group>
+      <group position={[halfWidth - CORNER_MARGIN, CORNER_MARGIN - halfHeight, 0]}>{corner}</group>
     </Fade>
   );
 }

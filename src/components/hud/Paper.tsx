@@ -3,58 +3,63 @@ import type { Node } from "three/webgpu";
 import { useFade } from "../world-ui/fadeContext";
 import { boxDistance } from "../world-ui/shapes";
 import { BACK_LAYER, BROWN, PAPER } from "../world-ui/theme";
+import { HINTS_BOTTOM } from "./KeyHints";
 import { displayColor, edgeShadow } from "./screenEffects";
-import { HUD_HEIGHT, screenPoint, screenWidth, sharp, useHalfWidth } from "./units";
+import { screenHeight, screenPoint, screenWidth, sharp, useHalfSize } from "./units";
 
 const paper = displayColor(PAPER);
 const brown = displayColor(BROWN);
 const strip = displayColor("#e8e3c6");
 
-/** Of the strip at the bottom, from the left, the right and the top of the screen. */
+/** Of the strip at the bottom, from the left and the right edge of the screen. The hints are in its middle. */
 const STRIP_MARGIN = 62;
-const STRIP_TOP = 911;
 const STRIP_HEIGHT = 80;
 
-/** The lines across the paper at 45 degrees: where they cross the top of the screen, and the heights they go between. */
+/**
+ * The lines across the paper at 45 degrees: where they cross the top of the screen, and how far from its top and its
+ * bottom they end.
+ */
 const FROM_LEFT = [
-  [-81, 86, 911],
-  [0, 0, HUD_HEIGHT],
-  [95, 0, 848],
+  [-81, 86, 169],
+  [0, 0, 0],
+  [95, 0, 232],
 ];
 /** They cross it as far from its right edge. */
 const FROM_RIGHT = [
-  [-1158, 133, 911],
-  [-1068, 0, HUD_HEIGHT],
-  [-985, 135, 985],
+  [-1158, 133, 169],
+  [-1068, 0, 0],
+  [-985, 135, 95],
 ];
 
 /** The rows of marks: how far the first one is from the edge, and about how far apart they are. */
 const MARKS_MARGIN = 72;
 const MARKS_STEP = 77;
+/** From the top and from the bottom of the screen. */
 const TOP_ROW = 38;
-const BOTTOM_ROW = 1014;
+const BOTTOM_ROW = 66;
 
 const { x, y } = screenPoint;
 const fromRight = x.sub(screenWidth);
+const fromBottom = screenHeight.sub(y);
 
 function backgroundLines() {
   const diagonal = (along: Node<"float">, [start, top, bottom]: number[]) =>
     max(
       abs(along.sub(y).sub(start)).mul(Math.SQRT1_2).sub(1),
-      max(y.sub(top).negate(), y.sub(bottom)),
+      min(y.sub(top), fromBottom.sub(bottom)).negate(),
     );
   const rings = (toCenter: Node<"float">) => abs(abs(toCenter.sub(597)).sub(7)).sub(1);
 
   return [
     ...FROM_LEFT.map((line) => diagonal(x, line)),
     ...FROM_RIGHT.map((line) => diagonal(fromRight, line)),
-    rings(length(vec2(fromRight, y.sub(HUD_HEIGHT)))),
+    rings(length(vec2(fromRight, fromBottom))),
   ].reduce((a, b) => min(a, b), rings(length(screenPoint)) as Node<"float">);
 }
 
 /** A line with a tick every step and three dots between them, at the top and at the bottom. */
 function marks() {
-  const row = y.sub(select(y.lessThan(HUD_HEIGHT / 2), TOP_ROW, BOTTOM_ROW));
+  const row = y.sub(select(y.lessThan(fromBottom), TOP_ROW, screenHeight.sub(BOTTOM_ROW)));
   const width = screenWidth.sub(2 * MARKS_MARGIN);
   const cell = width.div(round(width.div(MARKS_STEP)));
   const fromFirst = x.sub(MARKS_MARGIN);
@@ -71,7 +76,7 @@ function marks() {
 
 function paperColor() {
   const stripHalf = vec2(screenWidth.div(2).sub(STRIP_MARGIN), STRIP_HEIGHT / 2);
-  const inStrip = screenPoint.sub(vec2(screenWidth.div(2), STRIP_TOP + STRIP_HEIGHT / 2));
+  const inStrip = screenPoint.sub(vec2(screenWidth.div(2), screenHeight.sub(HINTS_BOTTOM)));
   const fromStrip = x.sub(STRIP_MARGIN);
   const edge = min(abs(fromStrip.sub(7)).sub(7), abs(fromStrip.sub(23.5)).sub(1.5));
   const corner = boxDistance(vec2(inStrip.x.sub(stripHalf.x).add(23), inStrip.y.sub(23)), vec2(8, 8));
@@ -88,12 +93,12 @@ const colorNode = sRGBTransferEOTF(paperColor()) as Node<"vec3">;
 
 /** The background of a page, with a strip for hints at the bottom. */
 export default function Paper() {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const { opacity } = useFade();
 
   return (
     <mesh renderOrder={BACK_LAYER - 1}>
-      <planeGeometry args={[2 * halfWidth, HUD_HEIGHT]} />
+      <planeGeometry args={[2 * halfWidth, 2 * halfHeight]} />
       <meshBasicNodeMaterial
         colorNode={colorNode}
         opacityNode={opacity}

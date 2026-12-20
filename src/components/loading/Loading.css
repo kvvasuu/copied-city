@@ -1,9 +1,9 @@
 .loading {
-  /* A pixel at 1080p */
-  --u: calc(100vh / 1080);
+  /* A pixel at 1080p, smaller on a narrow screen. The same as in `units.ts` */
+  --u: min(100vh / 1080, 100vw / 1600);
   /* The same as in `screenEffects.ts` */
-  --grid-cell: max(4px, round(100vh * 7 / 1080, 1px));
-  --grid-line: max(1px, round(100vh * 1.6 / 1080, 1px));
+  --grid-cell: max(4px, round(7 * var(--u), 1px));
+  --grid-line: max(1px, round(1.6 * var(--u), 1px));
   --lines: #0e0c09;
 
   position: absolute;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { uiClock } from "../../uiClock";
 import { openPmndrs } from "./links";
 import { logoOpacity } from "./screenEffects";
-import { HUD_HEIGHT, useHalfWidth } from "./units";
+import { useHalfSize } from "./units";
 import usePointer from "./usePointer";
 
 /** From the corner of the screen to the middle of the logo. */
@@ -14,7 +14,7 @@ const FADE_TIME = 0.1;
 
 /** Lets the player click the logo, which `screenEffects` draws, and hides it when the menu is closed. */
 export default function LogoLink({ enabled }: { enabled: boolean }) {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const { hovered, handlers } = usePointer(enabled, openPmndrs);
   const [opacity] = useState(() => spring.create());
 
@@ -25,7 +25,7 @@ export default function LogoLink({ enabled }: { enabled: boolean }) {
 
   return (
     // Only for the pointer, which finds it while it is hidden
-    <mesh position={[MIDDLE - halfWidth, HUD_HEIGHT / 2 - MIDDLE, 0]} visible={false} {...handlers}>
+    <mesh position={[MIDDLE - halfWidth, halfHeight - MIDDLE, 0]} visible={false} {...handlers}>
       <planeGeometry args={[SIZE, SIZE]} />
     </mesh>
   );

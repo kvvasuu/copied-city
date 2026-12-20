@@ -4,7 +4,7 @@ import { useSettingsStore } from "../../stores/settingsStore";
 import { useStatusStore } from "../../stores/statusStore";
 import Label from "../world-ui/Label";
 import { CREAM } from "../world-ui/theme";
-import { HUD_HEIGHT, useHalfWidth } from "./units";
+import { useHalfSize } from "./units";
 
 /** How often the number changes, in milliseconds. */
 const INTERVAL = 500;
@@ -12,7 +12,7 @@ const MARGIN = 32;
 
 function Counter() {
   const playing = useStatusStore((state) => state.gameStarted && !state.paused);
-  const right = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const [fps, setFps] = useState(0);
   const [stats] = useState(() => ({ since: 0, last: 0, frames: 0 }));
 
@@ -32,7 +32,7 @@ function Counter() {
   });
 
   return (
-    <group visible={playing} position={[right - MARGIN, HUD_HEIGHT / 2 - MARGIN, 0]}>
+    <group visible={playing} position={[halfWidth - MARGIN, halfHeight - MARGIN, 0]}>
       <Label size={20} color={CREAM} anchor="right">
         {String(fps)}
       </Label>

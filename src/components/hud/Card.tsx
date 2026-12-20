@@ -10,7 +10,7 @@ import { sharp } from "./units";
 import useFill from "./useFill";
 
 export const CARD_WIDTH = 504;
-const HEIGHT = 100;
+export const CARD_HEIGHT = 100;
 /** Of the shadow of a chosen card. */
 const MARGIN = 5;
 export const ICON_WIDTH = 84;
@@ -21,11 +21,11 @@ const TEXT_X = -66;
 const LINES_X = 228;
 
 const point = positionGeometry.xy;
-const halfSize = vec2(CARD_WIDTH / 2, HEIGHT / 2);
+const halfSize = vec2(CARD_WIDTH / 2, CARD_HEIGHT / 2);
 const plate = sharp(boxDistance(point, halfSize));
 const shadow = sharp(boxDistance(point.sub(vec2(2, -3)), halfSize)).mul(0.5);
 const icon = sharp(boxDistance(point.sub(vec2(ICON_X, 0)), vec2(ICON_WIDTH / 2, ICON_HEIGHT / 2)));
-const lines = sharp(boxDistance(vec2(point.x.abs().sub(LINES_X), point.y), vec2(2, HEIGHT / 2)));
+const lines = sharp(boxDistance(vec2(point.x.abs().sub(LINES_X), point.y), vec2(2, CARD_HEIGHT / 2)));
 
 const brown = color(BROWN);
 const cream = color(CREAM);
@@ -65,7 +65,7 @@ export default function Card({ title, details, iconNode, chosen, ...handlers }: 
   return (
     <>
       <mesh renderOrder={BACK_LAYER} {...handlers}>
-        <planeGeometry args={[CARD_WIDTH + 2 * MARGIN, HEIGHT + 2 * MARGIN]} />
+        <planeGeometry args={[CARD_WIDTH + 2 * MARGIN, CARD_HEIGHT + 2 * MARGIN]} />
         <meshBasicNodeMaterial
           colorNode={colorNode}
           opacityNode={opacityNode}

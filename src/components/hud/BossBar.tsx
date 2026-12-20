@@ -19,7 +19,7 @@ import Label from "../world-ui/Label";
 import Shape from "../world-ui/Shape";
 import { boxDistance } from "../world-ui/shapes";
 import { BACK_LAYER, BROWN, CREAM, LIGHT } from "../world-ui/theme";
-import { HUD_HEIGHT, sharp, useHalfWidth } from "./units";
+import { sharp, useHalfSize } from "./units";
 
 const NAME = "Behemoth";
 const LETTERS = [..."-WARNING-"];
@@ -41,8 +41,8 @@ const SPACING = 46;
 /** Of the bar, from its middle to its ends, and of the thin line at first. */
 const BAR = { width: 150, height: 5 };
 const LINE_WIDTH = 564;
-/** Where the line goes up to, over the middle of the screen. */
-const TOP = 290;
+/** Where the line goes up to, as a part of the way from the middle of the screen to its top. */
+const TOP = 0.54;
 /** How close to the edges of the screen the bar gets, when the boss is out of it. */
 const MARGIN = { x: 210, y: 90 };
 /** Over the ground under the boss, in meters. */
@@ -98,20 +98,20 @@ const anchor = new Vector3();
 const target: [number, number] = [0, 0];
 
 /** Sets `target` to where something is on the screen, or to the closest place at its edge. */
-function findOnScreen({ x, z }: Vector3, camera: Camera, halfWidth: number) {
+function findOnScreen({ x, z }: Vector3, camera: Camera, halfWidth: number, halfHeight: number) {
   anchor.set(x, ANCHOR_HEIGHT, z).applyMatrix4(camera.matrixWorldInverse);
   const isBehind = anchor.z > -0.1;
   const side = anchor.x < 0 ? -1 : 1;
   anchor.applyMatrix4(camera.projectionMatrix);
   const maxX = halfWidth - MARGIN.x;
-  const maxY = HUD_HEIGHT / 2 - MARGIN.y;
+  const maxY = halfHeight - MARGIN.y;
   target[0] = isBehind ? side * maxX : clamp(anchor.x * halfWidth, -maxX, maxX);
-  target[1] = isBehind ? TOP : clamp((anchor.y * HUD_HEIGHT) / 2, 0, maxY);
+  target[1] = isBehind ? TOP * halfHeight : clamp(anchor.y * halfHeight, 0, maxY);
 }
 
 /** Warns of the boss with a strip over the screen. That turns into the bar of its life, which stays over it. */
 export default function BossBar() {
-  const halfWidth = useHalfWidth();
+  const { halfWidth, halfHeight } = useHalfSize();
   const game = useThree((state) => state.previousRoot!);
   const boss = useQueryFirst(Boss, Not(Landing));
   const cinematic = useCameraStore((state) => state.cinematicMode);
@@ -135,7 +135,6 @@ export default function BossBar() {
       }),
       afterSeconds(start + CLOSE[1] - gameTime.value, () => setWarning(false)),
     ];
-    place.value = [0, TOP];
     place.velocity = [0, 0];
     shownLife.value = 1;
     return () => {
@@ -169,11 +168,15 @@ export default function BossBar() {
     spring.damp(shownLife, life.value, LOSE_TIME, uiClock.delta);
     lastLife.value = shownLife.value;
 
-    findOnScreen(boss.get(Position)!, game.getState().camera, halfWidth);
+    findOnScreen(boss.get(Position)!, game.getState().camera, halfWidth, halfHeight);
     const follow = smoothstep(FOLLOW[0], FOLLOW[1], time);
     target[0] *= follow;
-    target[1] = lerp(TOP, target[1], follow);
+    target[1] = lerp(TOP * halfHeight, target[1], follow);
     if (rise === 1) spring2.damp(place, target, FOLLOW_TIME, uiClock.delta);
+    else {
+      place.value[0] = target[0];
+      place.value[1] = target[1];
+    }
     group.current.position.set(place.value[0], place.value[1] * rise, 0);
   });
 

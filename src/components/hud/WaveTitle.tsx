@@ -14,10 +14,10 @@ import { boxDistance } from "../world-ui/shapes";
 import { CREAM } from "../world-ui/theme";
 import Strip from "./Strip";
 import Title from "./Title";
-import { sharp } from "./units";
+import { sharp, useHalfSize } from "./units";
 
-/** Over the pod and the crosshair. */
-const Y = 240;
+/** Over the pod and the crosshair, as a part of the way from the middle of the screen to its top. */
+const Y = 0.44;
 const STRIP = { width: 760, height: 92 };
 /** Of the full line, under the strip. */
 const LINE = { width: 420, height: 3 };
@@ -34,6 +34,7 @@ export default function WaveTitle() {
   const [coming, setComing] = useState(false);
   const visible = coming && !paused;
   const announced = useRef(Infinity);
+  const { halfHeight } = useHalfSize();
 
   useEffect(() => {
     if (startsAt === Infinity) return;
@@ -55,7 +56,7 @@ export default function WaveTitle() {
 
   return (
     <Fade visible={visible}>
-      <group position-y={Y}>
+      <group position-y={Y * halfHeight}>
         <Strip {...STRIP} />
         <Title color={CREAM}>{number === LAST_WAVE ? "FINAL WAVE" : `WAVE ${number}`}</Title>
         <Shape

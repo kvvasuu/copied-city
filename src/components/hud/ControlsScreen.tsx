@@ -4,7 +4,7 @@ import Label from "../world-ui/Label";
 import { BROWN } from "../world-ui/theme";
 import { BUTTON_HEIGHT, BUTTON_TEXT } from "./Button";
 import Page, { CONTENT_TOP } from "./Page";
-import { useHalfWidth } from "./units";
+import { useHalfSize } from "./units";
 
 const CONTROLS = [
   { column: 0, row: 0, keys: ["W", "A", "S", "D"], action: "Move" },
@@ -24,10 +24,13 @@ const ROW = 67;
 const LEFT = 712;
 const RIGHT = 62;
 const COLUMN_GAP = 38;
+/** On a very wide screen the rest of it stays empty. */
+const MAX_WIDTH = 554;
 const KEYS_MARGIN = 13;
 
 export default function ControlsScreen() {
-  const width = (2 * useHalfWidth() - LEFT - RIGHT - COLUMN_GAP) / 2;
+  const { halfWidth } = useHalfSize();
+  const width = Math.min((2 * halfWidth - LEFT - RIGHT - COLUMN_GAP) / 2, MAX_WIDTH);
 
   return (
     <Page name="controls" title="CONTROLS">
