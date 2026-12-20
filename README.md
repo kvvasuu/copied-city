@@ -6,9 +6,15 @@
 
 A small tower defence game in the browser. You fly a pod through an abandoned city, get to its tower and defend it from what falls from the sky.
 
-It is a fan tribute to NieR:Automata, and a place to try out the [pmndrs](https://github.com/pmndrs) libraries together, most of all the cameras of [`@pmndrs/klipp`](https://www.npmjs.com/package/@pmndrs/klipp).
+It is a fan tribute to NieR:Automata, and a tech demo of the [pmndrs](https://github.com/pmndrs) libraries working together, most of all the cameras of [`@pmndrs/klipp`](https://www.npmjs.com/package/@pmndrs/klipp). It was made in the spirit of a game jam, so don't expect many updates.
 
-**Work in progress.** You can move, shoot, dash, train at the range behind the start, and defend the tower from eight waves of enemies, with an upgrade after each one. Save the tower and you can keep going for a record. There are three kinds of enemies, and a boss in the last wave.
+## The game
+
+- Defend the tower from eight waves of enemies, with a tank in the last one. It takes about ten minutes.
+- Runners blow up at the tower and drones shoot at it from the air. Shots bounce off the armored ones until you dash into them.
+- Choose an upgrade after each wave.
+- Once you have saved the tower, you can keep going. The waves get harder, and the tank comes back in every fourth one. Only your record is kept from one run to the next.
+- New here? Next to the start there is a terminal that begins a short training.
 
 ## Running it
 
@@ -37,17 +43,17 @@ The game opens at http://localhost:5180. It draws with WebGPU, or with WebGL 2 w
 | `F` | First person |
 | Mouse wheel | Camera distance |
 | `Esc` | Pause |
-| `` ` `` | Performance counters |
+| `` ` `` | Performance counters. While they are on, `N` skips a wave and `U` gives an upgrade |
 
 ## What it is made with
 
-- [React Three Fiber](https://github.com/pmndrs/react-three-fiber) 10 and [three.js](https://threejs.org) with TSL shaders
-- `@pmndrs/klipp` for all the cameras: following, aiming, blends, cutscenes and shakes
-- [koota](https://github.com/pmndrs/koota) for the state of the game, as an ECS
-- `@pmndrs/glyph` for the text, which is drawn in the canvas like the rest of the UI
-- `math` for vectors, springs and easing
+- [React Three Fiber](https://github.com/pmndrs/react-three-fiber) 10 and [three.js](https://threejs.org) with TSL shaders. All the smaller enemies are [one instanced mesh](src/components/scene/interactive/Shards.tsx), and its shader moves their pieces.
+- `@pmndrs/klipp` for all the cameras: [following, aiming and first person](src/components/functional/CameraController.tsx), [cutscenes](src/components/functional/BossIntro.tsx), blends and shakes.
+- [koota](https://github.com/pmndrs/koota) for the state of the game, as an ECS. [One list](src/schedule.ts) has all the systems of a frame in their order.
+- `@pmndrs/glyph` for the text. It is drawn in the canvas, like [the rest of the UI](src/components/hud).
+- `math` for vectors, springs and easing.
 
-Many of these are canary versions, so their APIs can still change.
+Most of these are canary versions, so their APIs can still change.
 
 ## Where things are
 
@@ -56,6 +62,7 @@ Many of these are canary versions, so their APIs can still change.
 | `src/waves`, `src/enemies`, `src/boss`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
 | `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades` | What the player has and does, built the same way |
 | `src/training`, `src/guide`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
+| `src/collision` | What the player runs into, without a physics engine |
 | `src/sound` | The sounds, and how loud each of them is |
 | `src/schedule.ts` | The order in which the systems run in each frame |
 | `src/components/functional` | The cameras, the input and the game loop |
