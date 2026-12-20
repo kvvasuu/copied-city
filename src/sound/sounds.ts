@@ -32,7 +32,13 @@ async function load(name: SoundName) {
   }
 }
 
-names.forEach(load);
+let loading = false;
+
+/** Once the models are in, so that on a slow connection they come first. */
+export function loadSounds() {
+  if (!loading) names.forEach(load);
+  loading = true;
+}
 
 /** One of those that can play at once. Only the source is new each time, as it can't play twice. */
 interface Voice {

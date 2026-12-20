@@ -7,10 +7,12 @@ export type PreloadProps = {
   all?: boolean;
   scene?: Object3D;
   camera?: Camera;
+  /** Once all that it waits for is loaded, as it starts to compile. */
+  onStart?: () => void;
   onComplete?: () => void;
 };
 
-export function Preload({ all, scene, camera, onComplete }: PreloadProps) {
+export function Preload({ all, scene, camera, onStart, onComplete }: PreloadProps) {
   const renderer = useThree((state) => state.renderer);
   const defaultCamera = useThree((state) => state.camera);
   const defaultScene = useThree((state) => state.scene);
@@ -36,6 +38,7 @@ export function Preload({ all, scene, camera, onComplete }: PreloadProps) {
 
     // A frame later, so that a mount React takes back at once, like in StrictMode, doesn't compile
     const frame = requestAnimationFrame(() => {
+      onStart?.();
       compile().catch(setError);
     });
 

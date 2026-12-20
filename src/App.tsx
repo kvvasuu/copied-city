@@ -25,6 +25,7 @@ import WaveTitle from "./components/hud/WaveTitle";
 import Loading from "./components/loading/Loading";
 import { Scene } from "./components/scene/Scene";
 import Sky, { SUN_POSITION } from "./components/scene/Sky";
+import { loadSounds } from "./sound/sounds";
 import { useStatusStore } from "./stores/statusStore";
 import { LEAVE_TIME } from "./victory/config";
 import { Victory } from "./victory/traits";
@@ -136,6 +137,7 @@ export default function App() {
 
             <Preload
               all
+              onStart={loadSounds}
               onComplete={() => {
                 useStatusStore.setState({ sceneRendered: true });
               }}
