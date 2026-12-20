@@ -9,7 +9,7 @@ export const ARMOR = NO_SHAPE;
 /** Half of its width and of its length, and its height without the antennas. In meters. */
 export const SIZE: Vec3 = [2.31, 3.3, 2.85];
 
-/** A tank. Its middle is where the gun is, so that its shots come out of that. */
+/** A tank. Its middle is where the gun is, so that its shots come out of that. Each return adds as much `health`. */
 export const BOSS: EnemyConfig = { health: 2400, height: 2.45, hitRadius: 2.3, shape: NO_SHAPE, armor: ARMOR };
 
 /** Where it always comes down, behind the force field. The player can't get there. */

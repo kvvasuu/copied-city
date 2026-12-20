@@ -1,8 +1,7 @@
 import { createActions } from "koota";
 import { enemyActions } from "../enemies/actions";
 import { Time } from "../time/traits";
-import { LAST_WAVE } from "../victory/config";
-import { BREAK_TIME, getDrones, getGroups, getHeavies } from "./config";
+import { BREAK_TIME, getPlan, isBossWave } from "./config";
 import { drawFormation } from "./formations";
 import { Wave } from "./traits";
 
@@ -12,16 +11,12 @@ export const waveActions = createActions((world) => {
     const wave = world.get(Wave)!;
     const number = wave.number + 1;
     const startsAt = world.get(Time)!.elapsed + BREAK_TIME;
-    const boss = number === LAST_WAVE;
     // Not in place, so that the title of the wave notices it
     world.set(Wave, {
       ...wave,
+      ...getPlan(number),
       number,
-      // The boss comes alone, and then calls some groups
-      groups: boss ? 0 : getGroups(number),
-      drones: boss ? 0 : getDrones(number),
-      heavies: boss ? 0 : getHeavies(number),
-      boss,
+      boss: isBossWave(number),
       formation: drawFormation(number),
       nextSpawn: startsAt,
       startsAt,

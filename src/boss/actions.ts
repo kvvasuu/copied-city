@@ -10,6 +10,8 @@ import { playSound } from "../sound/sounds";
 import { timeActions } from "../time/actions";
 import { Time } from "../time/traits";
 import { waveActions } from "../waves/actions";
+import { getReturns } from "../waves/config";
+import { Wave } from "../waves/traits";
 import {
   ARMOR,
   BOSS,
@@ -37,7 +39,8 @@ export const bossActions = createActions((world) => ({
     const landsAt = elapsed + fall;
 
     const [gun] = ROUNDS;
-    const boss = enemyActions(world).spawn(BOSS, LANDING_PLACE, LANDING_HEADING);
+    const health = BOSS.health * (1 + getReturns(world.get(Wave)!.number));
+    const boss = enemyActions(world).spawn({ ...BOSS, health }, LANDING_PLACE, LANDING_HEADING);
     boss.remove(DropChance);
     boss.get(Landing)!.at = landsAt;
     // Closed from the start

@@ -15,15 +15,15 @@ import { isTowerLost } from "../tower/values";
 import { victoryActions } from "../victory/actions";
 import { LAST_WAVE } from "../victory/config";
 import { Victory } from "../victory/traits";
-import { drawPause, getCrowd, HEAVY_TURN, LAST_KILL_TIME, MIN_TURN } from "./config";
+import { DRONE_TURN, drawPause, getCrowd, HEAVY_TURN, LAST_KILL_TIME, MIN_TURN } from "./config";
 import { drawFormation } from "./formations";
 import { avoidHeavies, findPlace, findStart, isHidden, isNear } from "./places";
 import { Wave } from "./traits";
 
 const alive = createQuery(IsEnemy, Not(Destroyed));
 
-/** Whether one of the `count` still to come is in the next of the `groups`. By chance, but all until the last one. */
-const isNext = (count: number, groups: number) => Math.random() * groups < count;
+/** How many of the `count` still to come are in the next of the `groups`. By chance, but all until the last one. */
+const drawShare = (count: number, groups: number) => Math.floor(count / groups + Math.random());
 
 /** Lets the enemies of the wave come, one after the other. */
 export const spawnEnemies = system((world) => {
@@ -49,14 +49,14 @@ export const spawnEnemies = system((world) => {
     wave.turn = random.sign(Math.random);
     wave.left = count;
 
-    if (isNext(wave.heavies, wave.groups)) {
+    if (drawShare(wave.heavies, wave.groups) > 0) {
       wave.heavies--;
       const heavySide = avoidHeavies(world, side + random.sign(Math.random) * HEAVY_TURN);
       enemyActions(world).spawnHeavy(findPlace(heavySide, HEAVY), heavySide + Math.PI);
     }
-    if (isNext(wave.drones, wave.groups)) {
+    for (let i = drawShare(wave.drones, wave.groups) - 1; i >= 0; i--) {
       wave.drones--;
-      enemyActions(world).spawnDrone(findPlace(side, DRONE));
+      enemyActions(world).spawnDrone(findPlace(side + i * wave.turn * DRONE_TURN, DRONE));
     }
     wave.groups--;
   }
@@ -72,7 +72,7 @@ export const spawnEnemies = system((world) => {
     return;
   }
   wave.formation = drawFormation(wave.number, wave.formation);
-  wave.nextSpawn = wave.groups > 0 ? elapsed + drawPause(wave.number) : Infinity;
+  wave.nextSpawn = wave.groups > 0 ? elapsed + drawPause(wave.number, wave.pause) : Infinity;
 });
 
 const Added = createAdded();

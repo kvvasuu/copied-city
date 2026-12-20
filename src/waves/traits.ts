@@ -11,6 +11,8 @@ export const Wave = trait(() => ({
   /** How many drones and heavy ones are still to come, each with another group. */
   drones: 0,
   heavies: 0,
+  /** About how long it takes from one group to the next, in seconds. */
+  pause: 0,
   /** Whether the boss is still to come, instead of all of them. */
   boss: false,
   /** When the next enemy comes, in seconds of the game. `Infinity` once all of the wave have come. */
