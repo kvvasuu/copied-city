@@ -27,11 +27,11 @@ importers:
         specifier: 10.0.0-canary.5818c9e
         version: 10.0.0-canary.5818c9e(@react-three/fiber@10.0.0-canary.5818c9e(patch_hash=c8476627e9b9f2e25cb6c026fe44d51dac6203dd22146825915a1fa40ea5641b)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       koota:
-        specifier: 0.7.0-canary.d675f02
-        version: 0.7.0-canary.d675f02(@types/react@19.3.4)(react@19.3.1)
+        specifier: 0.7.0-canary.1813f71
+        version: 0.7.0-canary.1813f71(@types/react@19.3.4)(react@19.3.1)(vite@8.4.4(@types/node@22.20.7))
       math:
-        specifier: 0.0.0-canary-20261203-14f51529
-        version: 0.0.0-canary-20261203-14f51529
+        specifier: 0.0.0-canary-20261216-4fdbb02a
+        version: 0.0.0-canary-20261216-4fdbb02a
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1107,18 +1107,21 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  koota@0.7.0-canary.d675f02:
-    resolution: {integrity: sha512-NNjTiTcXDFq3LWjuXGf2J26XPOyijq1NAAfafAMjNGIlaI7CxckkQRWfUAx3+92+7TtLh+JM7ZmBDo6bV7MvqA==}
+  koota@0.7.0-canary.1813f71:
+    resolution: {integrity: sha512-r+/q0HjCAalzkCMR13LQ7qeO9LY6Ar2HQhbea/C5dj4v+AXVs0nxzVvK03v/tY9xFGowYaiFePau76EiuPt40g==}
     peerDependencies:
       '@types/react': '>=18.0.0'
       react: '>=18.0.0'
       svelte: '>=5.0.0'
+      vite: '>=8.0.0'
     peerDependenciesMeta:
       '@types/react':
         optional: true
       react:
         optional: true
       svelte:
+        optional: true
+      vite:
         optional: true
 
   levn@0.4.1:
@@ -1217,6 +1220,9 @@ packages:
 
   math@0.0.0-canary-20261203-14f51529:
     resolution: {integrity: sha512-+ysu+iNSobIGsXbAnCjUFDchzasNSnpxOC7ZstMj65I4GtX5GzxaYienAyGYHOsmRU7BrFKHmAoGmRrsQZWTFw==}
+
+  math@0.0.0-canary-20261216-4fdbb02a:
+    resolution: {integrity: sha512-ASlupk9Awx+EirwGhpMDS2501Qou5cZtO8fBPI1M+lXJUho/1H0JLP6vtC/AAN6J2Cxt0E+DpH5K87IO7oWufQ==}
 
   meshoptimizer@1.1.1:
     resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
@@ -2453,10 +2459,11 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  koota@0.7.0-canary.d675f02(@types/react@19.3.4)(react@19.3.1):
+  koota@0.7.0-canary.1813f71(@types/react@19.3.4)(react@19.3.1)(vite@8.4.4(@types/node@22.20.7)):
     optionalDependencies:
       '@types/react': 19.3.4
       react: 19.3.1
+      vite: 8.4.4(@types/node@22.20.7)
 
   levn@0.4.1:
     dependencies:
@@ -2530,6 +2537,8 @@ snapshots:
       three: 0.187.0
 
   math@0.0.0-canary-20261203-14f51529: {}
+
+  math@0.0.0-canary-20261216-4fdbb02a: {}
 
   meshoptimizer@1.1.1: {}
 
