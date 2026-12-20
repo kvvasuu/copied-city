@@ -20,6 +20,7 @@ https://github.com/soundza/soundkit
 https://github.com/space-wizards/space-station-14
 https://opengameart.org/content/100-cc0-sfx
 https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+https://opengameart.org/content/25-cc0-bang-firework-sfx
 
 Two colors of the UI are from "yorha" by metakirby5, MIT
 https://metakirby5.github.io/yorha/
