@@ -26,6 +26,7 @@ import { gameTime } from "../../../gameClock";
 import { blockShots } from "../../../shooting/obstacles";
 import StaticCollider from "../../collision/StaticCollider";
 import InteractionHint from "../../interaction/InteractionHint";
+import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 import createPod from "../../player/createPod";
 
 const toRadians = ([x, y, z]: Vector3Tuple) =>
@@ -83,7 +84,7 @@ function createFallenPod(scene: Object3D) {
 const bodyGeometry = new BoxGeometry(0.5, 0.7, 0.5);
 
 function Remains({ entity }: { entity: Entity }) {
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`);
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`, GLTF_OPTIONS);
   const armature = useMemo(() => createFallenPod(scene), [scene]);
 
   return (

@@ -24,3 +24,6 @@ https://opengameart.org/content/25-cc0-bang-firework-sfx
 
 Two colors of the UI are from "yorha" by metakirby5, MIT
 https://metakirby5.github.io/yorha/
+
+The Draco decoder by Google, Apache License 2.0, as it comes with three.js
+https://github.com/google/draco

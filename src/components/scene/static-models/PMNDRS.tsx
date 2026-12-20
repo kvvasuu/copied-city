@@ -7,6 +7,7 @@ import { Position } from "../../../ecs/traits";
 import { Lockable } from "../../../targeting/traits";
 import { world } from "../../../world";
 import StaticCollider from "../../collision/StaticCollider";
+import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 import useBakedGLTF from "./useBakedGLTF";
 
 type GLTFResult = GLTF & {
@@ -20,7 +21,7 @@ type GLTFResult = GLTF & {
 
 const MODEL = `${import.meta.env.BASE_URL}models/PMNDRS.glb`;
 
-useGLTF.preload(MODEL);
+useGLTF.preload(MODEL, GLTF_OPTIONS);
 
 const POSITION: Vector3Tuple = [42, 0, -15];
 

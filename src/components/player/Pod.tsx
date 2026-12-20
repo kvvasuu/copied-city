@@ -9,12 +9,13 @@ import { MeshStandardNodeMaterial } from "three/webgpu";
 import { characterStatus } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
+import { GLTF_OPTIONS } from "../loading/gltfOptions";
 import Afterimages from "./Afterimages";
 import createPod from "./createPod";
 import Manual from "./Manual";
 import usePodMotion from "./usePodMotion";
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/pod.glb`);
+useGLTF.preload(`${import.meta.env.BASE_URL}models/pod.glb`, GLTF_OPTIONS);
 
 const FADE_TIME = 0.15;
 
@@ -32,7 +33,7 @@ function dissolveNearCamera(material: Material) {
 
 export default function Pod(props: JSX.IntrinsicElements["group"]) {
   const group = useRef<Group>(null);
-  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`);
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`, GLTF_OPTIONS);
   const { armature, mesh } = useMemo(() => createPod(scene, dissolveNearCamera), [scene]);
 
   const { actions, mixer } = useAnimations(animations, group);

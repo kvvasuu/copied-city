@@ -2,6 +2,7 @@ import { useGLTF } from "@react-three/drei";
 import { useMemo, type JSX } from "react";
 import { Mesh, MeshStandardMaterial } from "three";
 import type { GLTF } from "three/examples/jsm/Addons.js";
+import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 import { NEVER } from "../interactive/eventProgress";
 import shatter from "./shatter";
 import TowerHologram from "./TowerHologram";
@@ -20,7 +21,7 @@ type GLTFResult = GLTF & {
 
 const MODEL = `${import.meta.env.BASE_URL}models/TowerNode.glb`;
 
-useGLTF.preload(MODEL);
+useGLTF.preload(MODEL, GLTF_OPTIONS);
 
 export default function TowerNode(props: JSX.IntrinsicElements["group"]) {
   const { nodes, materials } = useBakedGLTF<GLTFResult>(MODEL);

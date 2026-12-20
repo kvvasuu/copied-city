@@ -2,10 +2,11 @@ import { useGLTF } from "@react-three/drei";
 import { useLayoutEffect } from "react";
 import { DoubleSide, RedFormat, type MeshStandardMaterial } from "three";
 import type { GLTF } from "three/examples/jsm/Addons.js";
+import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 
 /** Loads a model with ambient occlusion baked by `assets/bake-ao.py`. */
 export default function useBakedGLTF<T extends GLTF & { materials: Record<string, MeshStandardMaterial> }>(path: string) {
-  const model = useGLTF(path) as unknown as T;
+  const model = useGLTF(path, GLTF_OPTIONS) as unknown as T;
 
   useLayoutEffect(() => {
     for (const material of Object.values(model.materials)) {

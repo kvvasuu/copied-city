@@ -5,6 +5,7 @@ import { Mesh, MeshStandardMaterial } from "three";
 import type { GLTF } from "three/examples/jsm/Addons.js";
 import { TOWER_POSITION } from "../../../tower/config";
 import StaticCollider from "../../collision/StaticCollider";
+import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 import TowerNode from "./TowerNode";
 import useBakedGLTF from "./useBakedGLTF";
 
@@ -22,7 +23,7 @@ type GLTFResult = GLTF & {
 
 const MODEL = `${import.meta.env.BASE_URL}models/copied-city.glb`;
 
-useGLTF.preload(MODEL);
+useGLTF.preload(MODEL, GLTF_OPTIONS);
 
 /** The simpler, hidden shape of the city that the player can't go through. */
 export const cityCollider = createRef<Mesh>();
