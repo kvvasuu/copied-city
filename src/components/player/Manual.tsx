@@ -2,7 +2,6 @@ import { useQueryFirst, useTrait } from "koota/react";
 import { useEffect, useState } from "react";
 import { Armored, HasDeflected } from "../../combat/traits";
 import { afterSeconds } from "../../gameClock";
-import { ROAD_START } from "../../guide/config";
 import { Guide } from "../../guide/traits";
 import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
@@ -37,13 +36,14 @@ function useLesson() {
 }
 
 /**
- * Next to the pod: how to move as a run starts on the road, then what the player has to learn. After that where to go,
- * for who has never got there.
+ * Next to the pod: how to move as a run starts on the road, then what the player has to learn. After the training
+ * where to go, for who has never got there.
  */
 export default function Manual() {
   const [isStart, setStart] = useState(false);
   const towerReached = useRecordStore((state) => state.towerReached);
-  const isLeaving = useTrait(world, Guide)!.goal === ROAD_START && !towerReached;
+  const { goal, trained } = useTrait(world, Guide)!;
+  const isLeaving = trained && goal === 0 && !towerReached;
   const current = useLesson() ?? (isStart ? "move" : isLeaving ? "follow" : undefined);
 
   const gameStarted = useStatusStore((state) => state.gameStarted);
