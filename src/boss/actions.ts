@@ -39,7 +39,8 @@ export const bossActions = createActions((world) => ({
     const landsAt = elapsed + fall;
 
     const [gun] = ROUNDS;
-    const health = BOSS.health * (1 + getReturns(world.get(Wave)!.number));
+    const returns = getReturns(world.get(Wave)!.number);
+    const health = BOSS.health * (1 + returns);
     const boss = enemyActions(world).spawn({ ...BOSS, health }, LANDING_PLACE, LANDING_HEADING);
     boss.remove(DropChance);
     boss.get(Landing)!.at = landsAt;
@@ -47,7 +48,7 @@ export const bossActions = createActions((world) => ({
     boss.get(Armored)!.closedAt = -1e6;
     boss.add(Boss, HasModel, Shooter({ gun, left: gun.series }));
     boss.add(Sturdy({ ramDamage: RAM_DAMAGE, staggerTime: OPEN_TIME }), Solid(BOX));
-    boss.get(Boss)!.startsAt = landsAt + rest + front + side + pullBack + far;
+    boss.get(Boss)!.startsAt = landsAt + rest + (returns > 0 ? 0 : front + side) + pullBack + far;
     playSound("bossFall", boss.get(Position)!);
   },
 

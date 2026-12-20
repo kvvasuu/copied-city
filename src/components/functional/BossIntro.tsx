@@ -1,7 +1,7 @@
 import { BlendCurves } from "@pmndrs/klipp";
 import { Aim, Body, Extension, Noise, SequencerCamera, VirtualCamera } from "@pmndrs/klipp/react";
 import type { OrbitFollowBodyThree, PanTiltAimThree } from "@pmndrs/klipp/three";
-import { useQueryFirst } from "koota/react";
+import { useQueryFirst, useTrait } from "koota/react";
 import { degreesToRadians, lerp, radiansToDegrees } from "math";
 import { useEffect, type RefObject } from "react";
 import type { Vector3Tuple } from "three";
@@ -14,6 +14,8 @@ import { playerActions } from "../../player/actions";
 import { characterStatus } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { getReturns } from "../../waves/config";
+import { Wave } from "../../waves/traits";
 import { world } from "../../world";
 
 const [x, , z] = LANDING_PLACE;
@@ -28,6 +30,8 @@ const SHOTS = [
   { camera: "boss-side", hold: INTRO.side, blend: cut },
   { camera: "boss-far", hold: INTRO.pullBack + INTRO.far, blend: cut },
 ];
+/** Once the player knows it. */
+const SHORT_SHOTS = [SHOTS[0], SHOTS[3]];
 
 /** A place around the boss: the angle from its front in degrees, and how far and how high it is in meters. */
 type Place = [angle: number, distance: number, height: number];
@@ -51,10 +55,14 @@ interface BossIntroProps {
   panTiltRef: RefObject<PanTiltAimThree | null>;
 }
 
-/** Comes down with the boss, shows it from the front and the side, and pulls back. Then the player sees it ahead. */
+/**
+ * Comes down with the boss, shows it from the front and the side, and pulls back. Then the player sees it ahead.
+ * The next times without the front and the side.
+ */
 export default function BossIntro({ orbitRef, panTiltRef }: BossIntroProps) {
   const boss = useQueryFirst(Boss, Landing);
   const shake = useSettingsStore((state) => state.shake);
+  const isReturn = getReturns(useTrait(world, Wave)!.number) > 0;
   const falling = boss?.get(Position) ?? LANDING_PLACE;
 
   useEffect(() => {
@@ -70,7 +78,7 @@ export default function BossIntro({ orbitRef, panTiltRef }: BossIntroProps) {
   }, [boss, orbitRef, panTiltRef]);
 
   return (
-    <SequencerCamera name="boss" active={!!boss} priority={6} instructions={SHOTS}>
+    <SequencerCamera name="boss" active={!!boss} priority={6} instructions={isReturn ? SHORT_SHOTS : SHOTS}>
       <VirtualCamera name="boss-fall">
         <Body.Follow target={falling} offset={[-3, 7.5, 4]} bindingMode="worldSpace" damping={0.12} />
         <Aim.HardLookAt target={falling} />

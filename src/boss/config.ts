@@ -16,7 +16,10 @@ export const BOSS: EnemyConfig = { health: 2400, height: 2.45, hitRadius: 2.3, s
 export const LANDING_PLACE: Vec3 = [-16.5, 0, 25];
 /** How high it starts, in meters. Any higher, and the camera over it would see that there is nothing around the city. */
 export const DROP_HEIGHT = 24;
-/** How it comes, shot by shot, in seconds. It falls, rests with the camera still over it, and then just stands there. */
+/**
+ * How it comes, shot by shot, in seconds. It falls, rests with the camera still over it, and then just stands there.
+ * The `front` and the `side` only show it the first time.
+ */
 export const INTRO = { fall: 1.6, rest: 0.7, front: 2, side: 1.7, pullBack: 1.1, far: 0.4 };
 /** On its way from the landing place to the circle, in meters per second. */
 export const WAY_SPEED = 5;
