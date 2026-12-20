@@ -3,6 +3,7 @@ import { useHas } from "koota/react";
 import { useEffect, useRef } from "react";
 import { updateClock } from "../../gameClock";
 import { runSchedule } from "../../schedule";
+import { playSound } from "../../sound/sounds";
 import { useStatusStore } from "../../stores/statusStore";
 import { updateTime } from "../../time/systems";
 import { SlowMotion } from "../../time/traits";
@@ -78,8 +79,10 @@ export default function GameLoop() {
       const { page } = useStatusStore.getState();
       // The player has to choose an upgrade, or how to go on after a defeat
       if (page === "upgrade" || page === "defeat") return;
-      if (page) useStatusStore.setState({ page: null });
-      else pressed = true;
+      if (page) {
+        playSound("click");
+        useStatusStore.setState({ page: null });
+      } else pressed = true;
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === "Escape" && pressed) useStatusStore.setState({ paused: false });

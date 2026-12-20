@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playSound } from "../../sound/sounds";
 import { wakeUi } from "../../uiClock";
 import { setCursor } from "./cursor";
 
@@ -17,8 +18,12 @@ export default function usePointer(enabled: boolean, onClick: () => void) {
   }, [enabled]);
 
   const handlers = enabled && {
-    onClick,
+    onClick: () => {
+      playSound("click");
+      onClick();
+    },
     onPointerOver: () => {
+      playSound("hover");
       setHovered(true);
       setCursor("pointer");
     },

@@ -5,6 +5,7 @@ import { Ray, type Camera } from "three";
 import { Hittable } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
+import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
 import { IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
@@ -63,6 +64,7 @@ export const shootingActions = createActions((world) => {
 
       const time = world.get(Time)!.elapsed - MUZZLE_DISTANCE / SPEED;
       addShot(playerShots, from, direction, findHit(from, direction), time);
+      playSound("shot");
     },
 
     /** Lets a shot that has flown this `distance` bounce off something, and hit others on its new way. */
@@ -80,6 +82,7 @@ export const shootingActions = createActions((world) => {
       setShot(playerShots, shot, from, direction, findHit(from, direction), world.get(Time)!.elapsed);
       // Otherwise it would hit the same one on its way out
       target.get(Hittable)!.hitBy = starts.getW(shot);
+      playSound("deflect", target.get(Position)!);
     },
   };
 });

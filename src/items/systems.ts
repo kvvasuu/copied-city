@@ -2,6 +2,7 @@ import { createQuery, Global, Not, R, Self, system, type World } from "koota";
 import { Health } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
+import { playSound } from "../sound/sounds";
 import { Time } from "../time/traits";
 import { towerActions } from "../tower/actions";
 import { Hologram } from "../tower/traits";
@@ -31,6 +32,7 @@ export const collectDrops = system((world) => {
   world.query(drops).each((position, drop) => {
     if (characterStatus.position.distanceToSquared(position) >= COLLECT_DISTANCE ** 2 || !needsDrops(world)) return;
     itemActions(world).pickUp(drop);
+    playSound("pickup");
     towerActions(world).repair(DROP_REPAIR);
   });
 });

@@ -1,4 +1,4 @@
-import { useSettingsStore } from "../../stores/settingsStore";
+import { NORMAL_VOLUME, useSettingsStore } from "../../stores/settingsStore";
 import { toggleFullscreen, useFullscreen } from "./fullscreen";
 import Page from "./Page";
 import { MAX_LEVEL } from "./Slider";
@@ -10,7 +10,7 @@ const { setState } = useSettingsStore;
 const onOff = (on: boolean) => (on ? "On" : "Off");
 
 export default function SettingsScreen() {
-  const { sensitivity, shake, fpsCounter } = useSettingsStore();
+  const { sensitivity, volume, shake, fpsCounter } = useSettingsStore();
   const fullscreen = useFullscreen();
 
   return (
@@ -26,6 +26,15 @@ export default function SettingsScreen() {
             level: Math.round(sensitivity * NORMAL_SENSITIVITY),
             normal: NORMAL_SENSITIVITY,
             onChange: (level) => setState({ sensitivity: Math.max(level, 1) / NORMAL_SENSITIVITY }),
+          },
+        },
+        {
+          text: "Volume",
+          hint: "Adjust how loud the sounds are.",
+          slider: {
+            level: Math.round(volume * MAX_LEVEL),
+            normal: NORMAL_VOLUME * MAX_LEVEL,
+            onChange: (level) => setState({ volume: level / MAX_LEVEL }),
           },
         },
         {

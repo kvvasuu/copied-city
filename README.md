@@ -54,6 +54,7 @@ Many of these are canary versions, so their APIs can still change.
 | `src/waves`, `src/enemies`, `src/boss`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
 | `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades` | What the player has and does, built the same way |
 | `src/training`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
+| `src/sound` | The sounds, and how loud each of them is |
 | `src/schedule.ts` | The order in which the systems run in each frame |
 | `src/components/functional` | The cameras, the input and the game loop |
 | `src/components/player` | The character controller, and how the pod moves |
@@ -62,6 +63,6 @@ Many of these are canary versions, so their APIs can still change.
 
 ## License
 
-The code is under the [MIT license](LICENSE). That doesn't cover the models, the logo of pmndrs and the font. Their authors and licenses are in [credits.txt](public/credits.txt).
+The code is under the [MIT license](LICENSE). That doesn't cover the models, the sounds, the logo of pmndrs and the font. Their authors and licenses are in [credits.txt](public/credits.txt).
 
 This is a non-commercial fan project. It is not affiliated with or endorsed by Square Enix or PlatinumGames. NieR:Automata and its characters belong to Square Enix.

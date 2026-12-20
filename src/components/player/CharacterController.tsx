@@ -9,6 +9,7 @@ import { Position } from "../../ecs/traits";
 import { characterStatus } from "../../player/characterStatus";
 import { EXHAUSTED_JUMP_SPEED, EXHAUSTED_SPEED } from "../../player/config";
 import { isExhausted } from "../../player/values";
+import { playSound } from "../../sound/sounds";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { IsLocked } from "../../targeting/traits";
@@ -150,6 +151,7 @@ export default function CharacterController({ children }: { children: ReactNode 
         motion.dashEndSpeed = held ? WALK_SPEED : 0;
         motion.sinceDash = 0;
         characterStatus.dashReset = false;
+        playSound("dash");
       }
       const dashing = motion.sinceDash < DASH_TIME;
       characterStatus.dashing = dashing;

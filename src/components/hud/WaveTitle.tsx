@@ -1,7 +1,8 @@
 import { useTrait } from "koota/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { positionGeometry, uniform, vec2 } from "three/tsl";
 import { afterSeconds, gameTime } from "../../gameClock";
+import { playSound } from "../../sound/sounds";
 import { useStatusStore } from "../../stores/statusStore";
 import { LAST_WAVE } from "../../victory/config";
 import { BREAK_TIME } from "../../waves/config";
@@ -31,6 +32,8 @@ export default function WaveTitle() {
   const { number, startsAt } = useTrait(world, Wave)!;
   const paused = useStatusStore((state) => state.paused);
   const [coming, setComing] = useState(false);
+  const visible = coming && !paused;
+  const announced = useRef(Infinity);
 
   useEffect(() => {
     if (startsAt === Infinity) return;
@@ -43,8 +46,15 @@ export default function WaveTitle() {
     };
   }, [startsAt]);
 
+  useEffect(() => {
+    // Only once for each wave, also when the player pauses the game under the title
+    if (!visible || announced.current === startsAt) return;
+    announced.current = startsAt;
+    playSound("wave");
+  }, [visible, startsAt]);
+
   return (
-    <Fade visible={coming && !paused}>
+    <Fade visible={visible}>
       <group position-y={Y}>
         <Strip {...STRIP} />
         <Title color={CREAM}>{number === LAST_WAVE ? "FINAL WAVE" : `WAVE ${number}`}</Title>

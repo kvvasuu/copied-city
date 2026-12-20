@@ -9,6 +9,7 @@ import { CameraController } from "./components/functional/CameraController";
 import GameLoop from "./components/functional/GameLoop";
 import PostProcessing from "./components/functional/PostProcessing";
 import { Preload } from "./components/functional/Preload";
+import Sounds from "./components/functional/Sounds";
 import BossBar from "./components/hud/BossBar";
 import ControlsScreen from "./components/hud/ControlsScreen";
 import DefeatScreen from "./components/hud/DefeatScreen";
@@ -88,6 +89,7 @@ export default function App() {
         forceEven
       >
         <GameLoop />
+        <Sounds />
         <DebugStats />
 
         {/* Around the scene too, so <MeshObstacles> in it reach the cameras. */}

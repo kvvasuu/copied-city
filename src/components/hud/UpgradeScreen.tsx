@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { playSound } from "../../sound/sounds";
 import { useStatusStore } from "../../stores/statusStore";
 import { wakeUi } from "../../uiClock";
 import { upgradeActions } from "../../upgrades/actions";
+import type { UpgradeName } from "../../upgrades/config";
 import { drawChoices } from "../../upgrades/values";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
@@ -44,11 +46,20 @@ export default function UpgradeScreen() {
 
   useEffect(wakeUi, [choices, chosen]);
 
+  const choose = (index: number) => {
+    if (index !== chosen) playSound("hover");
+    setChosen(index);
+  };
+  const take = (name: UpgradeName) => {
+    playSound("click");
+    upgradeActions(world).take(name);
+  };
+
   useMenuKeys(enabled, ({ code, repeat }) => {
     if (repeat) return;
-    if (code === "KeyA" || code === "ArrowLeft") setChosen(Math.max(chosen - 1, 0));
-    else if (code === "KeyD" || code === "ArrowRight") setChosen(Math.min(chosen + 1, choices.length - 1));
-    else if (code === "KeyE" || code === "Enter") upgradeActions(world).take(choices[chosen].name);
+    if (code === "KeyA" || code === "ArrowLeft") choose(Math.max(chosen - 1, 0));
+    else if (code === "KeyD" || code === "ArrowRight") choose(Math.min(chosen + 1, choices.length - 1));
+    else if (code === "KeyE" || code === "Enter") take(choices[chosen].name);
   });
 
   const left = ((choices.length - 1) * -STEP) / 2;
@@ -71,9 +82,9 @@ export default function UpgradeScreen() {
               iconNode={upgradeIcons[name]}
               chosen={index === chosen}
               {...(enabled && {
-                onClick: () => upgradeActions(world).take(name),
+                onClick: () => take(name),
                 onPointerOver: () => {
-                  setChosen(index);
+                  choose(index);
                   setCursor("pointer");
                 },
                 onPointerOut: () => setCursor(""),
