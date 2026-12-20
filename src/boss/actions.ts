@@ -6,6 +6,7 @@ import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { enemyActions } from "../enemies/actions";
 import { Landing, Shooter } from "../enemies/traits";
+import { playSound } from "../sound/sounds";
 import { timeActions } from "../time/actions";
 import { Time } from "../time/traits";
 import { waveActions } from "../waves/actions";
@@ -44,11 +45,13 @@ export const bossActions = createActions((world) => ({
     boss.add(Boss, HasModel, Shooter({ gun, left: gun.series }));
     boss.add(Sturdy({ ramDamage: RAM_DAMAGE, staggerTime: OPEN_TIME }), Solid(BOX));
     boss.get(Boss)!.startsAt = landsAt + rest + front + side + pullBack + far;
+    playSound("bossFall", boss.get(Position)!);
   },
 
   land: (entity: Entity) => {
     const position = entity.get(Position)!;
     const { x, z } = position;
+    playSound("bossLand", position);
     combatActions(world).shake(position, 3, 0.9);
     kickUpDust({ x, y: 0.2, z }, { x, y: 1, z }, 7, 2);
   },
@@ -68,6 +71,7 @@ export const bossActions = createActions((world) => ({
     entity.add(Armored({ shape: ARMOR, closedAt: elapsed }));
     entity.set(Shooter, { gun, left: gun.series });
     entity.get(Shards)!.firesAt = elapsed + gun.interval;
+    playSound("armorClose", entity.get(Position)!);
     combatActions(world).shake(entity.get(Position)!, 1);
   },
 
@@ -81,6 +85,7 @@ export const bossActions = createActions((world) => ({
     enemyActions(world).sweep(position, SWEEP_SPEED);
     waveActions(world).stop();
     timeActions(world).slowDown(SLOW_TIME);
+    playSound("bossBlast", position);
     combatActions(world).shake(position, 3, 1);
     kickUpDust({ x, y: 0.3, z }, { x, y: 1, z }, 7, 2);
   },

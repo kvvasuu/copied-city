@@ -3,6 +3,7 @@ import { Vector3, type Vector3Like } from "three";
 import { findGround } from "../collision/colliders";
 import { Position } from "../ecs/traits";
 import { CameraShot, Interactable } from "../interaction/traits";
+import { playSound } from "../sound/sounds";
 import { Time } from "../time/traits";
 import { Training } from "../training/traits";
 import { DROP_LIFETIME, DROP_TIME, UPGRADE_HEIGHT, UPGRADE_TIME } from "./config";
@@ -38,6 +39,7 @@ export const itemActions = createActions((world) => {
       upgrade.get(Position)!.copy(findPlace(from));
       upgrade.remove(IsHidden);
       upgrade.add(Interactable({ radius: 3 }));
+      playSound("appear", upgrade.get(Position)!);
     },
 
     /** Takes every item away, and hides an upgrade for the next time. */

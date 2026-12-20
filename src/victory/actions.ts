@@ -3,6 +3,7 @@ import { combatActions } from "../combat/actions";
 import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { playerActions } from "../player/actions";
+import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
 import { saveResult } from "../stores/recordStore";
 import { useStatusStore } from "../stores/statusStore";
@@ -20,8 +21,11 @@ export const victoryActions = createActions((world) => ({
     world.set(Victory, { stage: "won", at: world.get(Time)!.elapsed, leftAt: 1e6 });
   },
 
-  /** The tower gathers light. */
-  charge: () => world.set(Victory, { ...world.get(Victory)!, stage: "charging" }),
+  /** The tower gathers light. Its sound goes on to the end of `flare`. */
+  charge: () => {
+    world.set(Victory, { ...world.get(Victory)!, stage: "charging" });
+    playSound("victory");
+  },
 
   /** All of it bursts out. */
   flare: () => {

@@ -4,6 +4,7 @@ import { combatActions } from "../combat/actions";
 import { Destroyed, DropChance, Sway } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { Interactable } from "../interaction/traits";
+import { playSound } from "../sound/sounds";
 import { Time } from "../time/traits";
 import {
   DUMMY_ARMOR,
@@ -34,6 +35,7 @@ export const trainingActions = createActions((world) => {
   const begin = (stage: number) => {
     world.set(Training, { stage, since: world.get(Time)!.elapsed, learned: false });
     STAGES[stage].dummies.forEach(spawnDummy);
+    playSound("terminal");
   };
 
   const end = () => {

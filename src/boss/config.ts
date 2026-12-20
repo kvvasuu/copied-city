@@ -38,11 +38,13 @@ interface Round extends Gun {
   callInterval: number;
 }
 
+const SHOT = { shotDamage: 3, shotSize: 1.6, shotSound: "cannon" } as const;
+
 /** It can lose the same part of its life in each of them. */
 export const ROUNDS: Round[] = [
-  { speed: 1.6, callInterval: 16, interval: 5, series: 3, shotDamage: 3, shotSize: 1.6 },
-  { speed: 2.4, callInterval: 14, interval: 4.5, series: 4, shotDamage: 3, shotSize: 1.6 },
-  { speed: 3.2, callInterval: 12, interval: 4, series: 5, shotDamage: 3, shotSize: 1.6 },
+  { speed: 1.6, callInterval: 16, interval: 5, series: 3, ...SHOT },
+  { speed: 2.4, callInterval: 14, interval: 4.5, series: 4, ...SHOT },
+  { speed: 3.2, callInterval: 12, interval: 4, series: 5, ...SHOT },
 ];
 
 /** How long it takes to fall apart, in seconds. */
