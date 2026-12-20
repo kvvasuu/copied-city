@@ -6,6 +6,7 @@ import { Position, Velocity } from "../ecs/traits";
 import { itemActions } from "../items/actions";
 import { playerActions } from "../player/actions";
 import { characterStatus } from "../player/characterStatus";
+import { playSound } from "../sound/sounds";
 import { useRecordStore } from "../stores/recordStore";
 import { IsLockCandidate, IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
@@ -81,6 +82,7 @@ export const combatActions = createActions((world) => {
     entity.get(Velocity)!.set(0, 0, 0);
     entity.remove(Hittable, Lockable, IsLocked, IsLockCandidate, Sway);
     entity.add(Destroyed({ start: elapsed, end: elapsed + DESTROY_TIME, blast, reach }));
+    playSound("explosion", entity.get(Position)!);
   };
 
   /**
@@ -130,6 +132,7 @@ export const combatActions = createActions((world) => {
     entity.get(LastHit)!.time = elapsed;
     entity.add(Staggered({ push: sturdy ? new Vector3() : push.clone(), end: elapsed + time }));
     shake(entity.get(Position)!, 1);
+    playSound("armor", entity.get(Position)!);
   };
 
   /** Lets the player bounce away `from` something, which ends the dash. */

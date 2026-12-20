@@ -3,6 +3,7 @@ import { clamp } from "math";
 import { spring } from "math/time";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
+import { playSound } from "../../sound/sounds";
 import { uiClock, wakeUi } from "../../uiClock";
 import Box from "../world-ui/Box";
 import { useFade } from "../world-ui/fadeContext";
@@ -62,15 +63,29 @@ export default function ButtonList({ buttons, enabled, chosen, onChoose, wide = 
 
   useEffect(wakeUi, [chosen]);
 
+  const choose = (index: number) => {
+    if (index !== chosen) playSound("hover");
+    onChoose(index);
+  };
+  const press = (onClick: () => void) => {
+    playSound("click");
+    onClick();
+  };
+  const slideTo = (next: number, { level, onChange }: SliderProps) => {
+    if (next === level) return;
+    playSound("hover");
+    onChange(next);
+  };
+
   useMenuKeys(enabled, (e) => {
     const { length } = buttons;
     const { onClick, slider } = buttons[chosen];
-    const slide = (step: number) => slider?.onChange(clamp(slider.level + step, 0, MAX_LEVEL));
-    if (e.code === "KeyS" || e.code === "ArrowDown") onChoose((chosen + 1) % length);
-    else if (e.code === "KeyW" || e.code === "ArrowUp") onChoose((chosen + length - 1) % length);
+    const slide = (step: number) => slider && slideTo(clamp(slider.level + step, 0, MAX_LEVEL), slider);
+    if (e.code === "KeyS" || e.code === "ArrowDown") choose((chosen + 1) % length);
+    else if (e.code === "KeyW" || e.code === "ArrowUp") choose((chosen + length - 1) % length);
     else if (e.code === "KeyD" || e.code === "ArrowRight") slide(1);
     else if (e.code === "KeyA" || e.code === "ArrowLeft") slide(-1);
-    else if (e.code === "Enter" && !e.repeat) onClick?.();
+    else if (e.code === "Enter" && !e.repeat && onClick) press(onClick);
   });
 
   useFrame(() => {
@@ -98,9 +113,9 @@ export default function ButtonList({ buttons, enabled, chosen, onChoose, wide = 
             outlined={!wide}
             onPaper={onPaper}
             {...(enabled && {
-              onClick,
+              onClick: onClick && (() => press(onClick)),
               onPointerOver: () => {
-                onChoose(index);
+                choose(index);
                 setCursor("pointer");
               },
               onPointerOut: () => setCursor(""),
@@ -118,7 +133,7 @@ export default function ButtonList({ buttons, enabled, chosen, onChoose, wide = 
           )}
           {slider && (
             <group position={[width - SLIDER_MARGIN - SLIDER_WIDTH / 2, 0, 0]}>
-              <Slider {...slider} chosen={index === chosen} />
+              <Slider {...slider} chosen={index === chosen} onChange={(level) => slideTo(level, slider)} />
             </group>
           )}
         </group>

@@ -58,8 +58,7 @@ export default function Slider({ level, normal, onChange, chosen }: SliderProps 
 
   const slide = ({ uv, nativeEvent }: ThreeEvent<PointerEvent>) => {
     if (!uv || !(nativeEvent.buttons & 1)) return;
-    const next = Math.min(Math.floor(uv.x * CELLS), MAX_LEVEL);
-    if (next !== level) onChange(next);
+    onChange(Math.min(Math.floor(uv.x * CELLS), MAX_LEVEL));
   };
 
   return (

@@ -2,6 +2,8 @@ import { system } from "koota";
 import { Ray } from "three";
 import { combatActions } from "../combat/actions";
 import { Armored, HasDeflected, Hittable } from "../combat/traits";
+import { Position } from "../ecs/traits";
+import { playSound } from "../sound/sounds";
 import { Time } from "../time/traits";
 import { getUpgradeValue } from "../upgrades/values";
 import { shootingActions } from "./actions";
@@ -41,6 +43,7 @@ export const landShots = system((world) => {
         break;
       }
       entity.get(Hittable)!.hitBy = firedAt;
+      playSound("hit", entity.get(Position)!);
       combatActions(world).hit(entity, damage);
       if (!piercing) {
         // The shader draws the burst there

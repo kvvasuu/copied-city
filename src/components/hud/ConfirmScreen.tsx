@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { spring } from "math/time";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
+import { playSound } from "../../sound/sounds";
 import { uiClock, wakeUi } from "../../uiClock";
 import Box from "../world-ui/Box";
 import Fade from "../world-ui/Fade";
@@ -48,6 +49,15 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
     { text: "No", left: NO_LEFT, onClick: onNo },
   ];
 
+  const choose = (index: number) => {
+    if (index !== chosen) playSound("hover");
+    setChosen(index);
+  };
+  const press = (onClick: () => void) => {
+    playSound("click");
+    onClick();
+  };
+
   useEffect(wakeUi, [chosen]);
 
   useEffect(() => {
@@ -55,9 +65,9 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
   }, [visible]);
 
   useMenuKeys(visible, ({ code, repeat }) => {
-    if (code === "KeyA" || code === "ArrowLeft") setChosen(YES);
-    else if (code === "KeyD" || code === "ArrowRight") setChosen(NO);
-    else if (code === "Enter" && !repeat) buttons[chosen].onClick();
+    if (code === "KeyA" || code === "ArrowLeft") choose(YES);
+    else if (code === "KeyD" || code === "ArrowRight") choose(NO);
+    else if (code === "Enter" && !repeat) press(buttons[chosen].onClick);
   });
 
   useFrame(() => {
@@ -104,9 +114,9 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
               outlined={false}
               onPaper
               {...(visible && {
-                onClick,
+                onClick: () => press(onClick),
                 onPointerOver: () => {
-                  setChosen(index);
+                  choose(index);
                   setCursor("pointer");
                 },
                 onPointerOut: () => setCursor(""),

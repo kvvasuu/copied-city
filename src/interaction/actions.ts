@@ -7,6 +7,7 @@ import { afterSeconds } from "../gameClock";
 import { itemActions } from "../items/actions";
 import { UPGRADE_TIME } from "../items/config";
 import { IsPickable } from "../items/traits";
+import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
 import { trainingActions } from "../training/actions";
 import { IsTerminal } from "../training/traits";
@@ -44,7 +45,10 @@ export const interactionActions = createActions((world) => ({
       const position = entity.get(Position)!.toArray();
       const delay = shot ? SHOT_DELAY : 0;
       itemActions(world).pickUp(entity, delay);
-      afterSeconds(delay, () => impulseField.generate({ position, shape: ImpulseShapes.explosion, duration: 0.8 }));
+      afterSeconds(delay, () => {
+        impulseField.generate({ position, shape: ImpulseShapes.explosion, duration: 0.8 });
+        playSound("pickup");
+      });
     }
   },
 }));

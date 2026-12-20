@@ -1,5 +1,6 @@
 import { createActions } from "koota";
 import { Object3D } from "three";
+import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
 import { useStatusStore } from "../stores/statusStore";
 import { targetingActions } from "../targeting/actions";
@@ -14,6 +15,7 @@ export const playerActions = createActions((world) => ({
     const energy = world.get(Energy)!;
     energy.hits++;
     energy.hitAt = world.get(Time)!.elapsed;
+    playSound("hurt");
   },
 
   /** Takes all of it at once. */
