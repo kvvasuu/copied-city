@@ -11,7 +11,7 @@ import { Time } from "../time/traits";
 import { towerActions } from "../tower/actions";
 import { TOWER_POSITION } from "../tower/config";
 import { getTower } from "../tower/values";
-import { getDropChance } from "../waves/config";
+import { getDropChance, getStrength } from "../waves/config";
 import { Wave } from "../waves/traits";
 import {
   DRONE,
@@ -43,10 +43,12 @@ export const enemyActions = createActions((world) => {
   /** Lets an enemy come from the sky to `position` on the ground. `heading` is the way to the tower from there. */
   const spawn = (config: EnemyConfig, position: Vec3, heading?: number) => {
     const { tilt = 0, weight = 1 } = config;
-    const enemy = combatActions(world).spawnTarget({ ...config, position, heading });
+    const { number } = world.get(Wave)!;
+    const health = config.health * getStrength(number);
+    const enemy = combatActions(world).spawnTarget({ ...config, health, position, heading });
     enemy.add(
       IsEnemy,
-      DropChance({ value: getDropChance(world.get(Wave)!.number) }),
+      DropChance({ value: getDropChance(number) }),
       Landing({ at: world.get(Time)!.elapsed + FALL_TIME, tilt, weight }),
     );
     return enemy;

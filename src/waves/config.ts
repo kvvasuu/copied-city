@@ -36,9 +36,14 @@ const ENDLESS: ((turn: number) => Plan)[] = [
 const TURN_LENGTH = ENDLESS.length + 1;
 /** The part of a pause that each turn takes from it. */
 const SHORTER_PAUSE = 0.22;
-/** From here on only the boss gets harder. */
+/** After this turn no more of them come, so that waves don't get too long. They get stronger instead. */
 const HARDEST_TURN = 2;
 const HARDEST_WAVE = LAST_WAVE + (HARDEST_TURN + 1) * TURN_LENGTH;
+/** How much each wave after that adds. */
+const GROWTH = 0.1;
+
+/** A multiple of the life of the enemies, and of what they take from the tower. */
+export const getStrength = (wave: number) => 1 + GROWTH * Math.max(wave - HARDEST_WAVE, 0);
 
 /** How many times the boss has come back by then. Not whole in a wave without it, and under 0 before the last one. */
 export const getReturns = (wave: number) => (wave - LAST_WAVE) / TURN_LENGTH;
