@@ -8,9 +8,7 @@ import { enemyActions } from "../enemies/actions";
 import { playerActions } from "../player/actions";
 import { characterStatus } from "../player/characterStatus";
 import { playSound } from "../sound/sounds";
-import { saveResult } from "../stores/recordStore";
 import { getTower } from "../tower/values";
-import { Wave } from "../waves/traits";
 import { BLASTS, SWEEP_SPEED, THROW_LIFT, THROW_RADIUS, THROW_SPEED } from "./config";
 
 const away = new Vector3();
@@ -24,10 +22,7 @@ export const defeatActions = createActions((world) => {
   };
 
   return {
-    begin: () => {
-      saveResult(world.get(Wave)!.number);
-      playerActions(world).watch();
-    },
+    begin: () => playerActions(world).watch(),
 
     /** One of the blasts on the tower, each higher than the last. */
     blastTower: (index: number) => {

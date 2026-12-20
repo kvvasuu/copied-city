@@ -5,7 +5,7 @@ import Title from "./Title";
 
 /** How a run ended and how far the player got, with the title around the middle. */
 export default function Result({ title }: { title: string }) {
-  const { wave, best, beaten } = useRecordStore();
+  const { wave, best, beatenAt } = useRecordStore();
 
   return (
     <>
@@ -14,7 +14,7 @@ export default function Result({ title }: { title: string }) {
         {`Wave ${wave}`}
       </Label>
       <Label size={24} letterSpacing={2} position={[0, -140, 0]}>
-        {beaten ? "New record" : `Record: ${best}`}
+        {beatenAt > 0 ? "New record" : `Record: ${best}`}
       </Label>
     </>
   );

@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { positionGeometry, uniform, vec2 } from "three/tsl";
 import { afterSeconds, gameTime } from "../../gameClock";
 import { playSound } from "../../sound/sounds";
+import { useRecordStore } from "../../stores/recordStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { LAST_WAVE } from "../../victory/config";
 import { BREAK_TIME } from "../../waves/config";
 import { Wave } from "../../waves/traits";
 import { world } from "../../world";
 import Fade from "../world-ui/Fade";
+import Label from "../world-ui/Label";
 import Shape from "../world-ui/Shape";
 import { boxDistance } from "../world-ui/shapes";
 import { CREAM } from "../world-ui/theme";
@@ -21,15 +23,24 @@ const Y = 0.44;
 const STRIP = { width: 760, height: 92 };
 /** Of the full line, under the strip. */
 const LINE = { width: 420, height: 3 };
+/** Under the line, with a gap. */
+const RECORD = { width: 160, height: 42 };
+const RECORD_Y = -(STRIP.height + RECORD.height) / 2 - 10;
 
 /** When the line is gone, in seconds of the game. */
 const lineEnd = uniform(0);
 const left = lineEnd.sub(gameTime).div(BREAK_TIME).clamp(0, 1);
 const line = sharp(boxDistance(positionGeometry.xy, vec2(left.mul(LINE.width / 2), LINE.height / 2)));
 
-/** The number of the next wave, with a line that gets shorter until the first enemy comes. */
+/**
+ * The number of the next wave, with a line that gets shorter until the first enemy comes. Once in a run it also says
+ * that the player has never got so far.
+ */
 export default function WaveTitle() {
   const { number, startsAt } = useTrait(world, Wave)!;
+  const beatenAt = useRecordStore((state) => state.beatenAt);
+  // The very first run has nothing to beat
+  const isRecord = number > 1 && number === beatenAt;
   const paused = useStatusStore((state) => state.paused);
   const [coming, setComing] = useState(false);
   const visible = coming && !paused;
@@ -66,6 +77,12 @@ export default function WaveTitle() {
           opacityNode={line}
           position={[0, -STRIP.height / 2, 0]}
         />
+        <group visible={isRecord} position-y={RECORD_Y}>
+          <Strip {...RECORD} />
+          <Label size={24} letterSpacing={2} color={CREAM}>
+            New record
+          </Label>
+        </group>
       </group>
     </Fade>
   );

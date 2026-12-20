@@ -5,18 +5,15 @@ import { kickUpDust } from "../effects/dust";
 import { playerActions } from "../player/actions";
 import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
-import { saveResult } from "../stores/recordStore";
 import { useStatusStore } from "../stores/statusStore";
 import { Time } from "../time/traits";
 import { getTower } from "../tower/values";
-import { LAST_WAVE } from "./config";
 import { Victory } from "./traits";
 
 export const victoryActions = createActions((world) => ({
   reset: () => world.set(Victory, { stage: null, at: 1e6, leftAt: 1e6 }),
 
   win: () => {
-    saveResult(LAST_WAVE);
     playerActions(world).watch();
     world.set(Victory, { stage: "won", at: world.get(Time)!.elapsed, leftAt: 1e6 });
   },

@@ -1,5 +1,6 @@
 import { createActions } from "koota";
 import { enemyActions } from "../enemies/actions";
+import { saveWave } from "../stores/recordStore";
 import { Time } from "../time/traits";
 import { BREAK_TIME, getPlan, isBossWave } from "./config";
 import { drawFormation } from "./formations";
@@ -11,6 +12,7 @@ export const waveActions = createActions((world) => {
     const wave = world.get(Wave)!;
     const number = wave.number + 1;
     const startsAt = world.get(Time)!.elapsed + BREAK_TIME;
+    saveWave(number);
     // Not in place, so that the title of the wave notices it
     world.set(Wave, {
       ...wave,

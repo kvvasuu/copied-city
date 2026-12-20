@@ -6,20 +6,24 @@ export type RecordStore = {
   towerReached: boolean;
   /** Whether the player has ever dashed into armor. Until then the pod says how, once shots bounce off it. */
   armorBroken: boolean;
-  /** The one that ended the last run. */
+  /** The one that the last run got to. */
   wave: number;
   /** The highest of all runs. */
   best: number;
-  /** Whether the last run got farther than all before. */
-  beaten: boolean;
+  /** The first one in the last run that no run before had got to, 0 without one. */
+  beatenAt: number;
 };
 
 /** Kept in the browser, the only things that go from one run to the next. */
 export const useRecordStore = create<RecordStore>()(
-  persist((): RecordStore => ({ towerReached: false, armorBroken: false, wave: 0, best: 0, beaten: false }), {
+  persist((): RecordStore => ({ towerReached: false, armorBroken: false, wave: 0, best: 0, beatenAt: 0 }), {
     name: "copied-city-record",
   }),
 );
 
-export const saveResult = (wave: number) =>
-  useRecordStore.setState(({ best }) => ({ wave, best: Math.max(wave, best), beaten: wave > best }));
+/** The player has got to a wave. The first one starts a new run. */
+export const saveWave = (wave: number) =>
+  useRecordStore.setState(({ best, beatenAt }) => {
+    const before = wave > 1 ? beatenAt : 0;
+    return { wave, best: Math.max(wave, best), beatenAt: before || (wave > best ? wave : 0) };
+  });
