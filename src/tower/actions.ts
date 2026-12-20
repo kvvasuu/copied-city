@@ -1,9 +1,13 @@
 import { createActions } from "koota";
+import { remapClamp } from "math";
 import { Health, LastHit } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { playSound } from "../sound/sounds";
+import { useRecordStore } from "../stores/recordStore";
 import { Time } from "../time/traits";
-import { LOUD_DAMAGE, WAVE_REPAIR } from "./config";
+import { LAST_WAVE } from "../victory/config";
+import { Wave } from "../waves/traits";
+import { FIRST_DAMAGE, LOUD_DAMAGE, WAVE_REPAIR } from "./config";
 import { Hologram } from "./traits";
 import { getTower, isTowerLost } from "./values";
 
@@ -36,7 +40,9 @@ export const towerActions = createActions((world) => ({
   damage: (amount: number) => {
     if (isTowerLost(world)) return;
     const tower = getTower(world);
-    tower.set(Health, ({ value, max }) => ({ value: Math.max(value - amount, 0), max }));
+    const isNew = useRecordStore.getState().best < LAST_WAVE;
+    const part = isNew ? remapClamp(world.get(Wave)!.number, 1, LAST_WAVE, FIRST_DAMAGE, 1) : 1;
+    tower.set(Health, ({ value, max }) => ({ value: Math.max(value - amount * part, 0), max }));
     tower.set(LastHit, { time: world.get(Time)!.elapsed });
     playSound("tower", tower.get(Position)!, Math.sqrt(Math.min(amount / LOUD_DAMAGE, 1)));
   },
