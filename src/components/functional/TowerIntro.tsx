@@ -37,7 +37,7 @@ export default function TowerIntro() {
 
   const start = () => {
     setStage("playing");
-    useCameraStore.setState({ cinematicMode: true, towerShot: true });
+    useCameraStore.setState({ cinematicMode: true, sight: "tower" });
     useStatusStore.setState({ controlsEnabled: false });
   };
 
@@ -54,7 +54,7 @@ export default function TowerIntro() {
 
   const end = () => {
     setStage("done");
-    useCameraStore.setState({ cinematicMode: false, towerShot: false });
+    useCameraStore.setState({ cinematicMode: false, sight: null });
     useRecordStore.setState({ towerReached: true });
     waveActions(world).start();
   };

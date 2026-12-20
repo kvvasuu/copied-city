@@ -1,6 +1,8 @@
 import { impulseField, ImpulseShapes } from "@pmndrs/klipp";
 import { createActions } from "koota";
 import { Position } from "../ecs/traits";
+import { fallenPodActions } from "../fallenPod/actions";
+import { IsFallenPod } from "../fallenPod/traits";
 import { afterSeconds } from "../gameClock";
 import { itemActions } from "../items/actions";
 import { UPGRADE_TIME } from "../items/config";
@@ -14,8 +16,13 @@ import { CameraShot, IsFocused } from "./traits";
 const SHOT_DELAY = 1;
 
 export const interactionActions = createActions((world) => ({
-  /** Uses what the player is next to. */
+  /** Uses what the player is next to, or stops looking at it. */
   interact: () => {
+    if (useCameraStore.getState().sight === "fallenPod") {
+      fallenPodActions(world).leave();
+      return;
+    }
+
     const entity = world.queryFirst(IsFocused);
     if (!entity) return;
     entity.remove(IsFocused);
@@ -31,6 +38,7 @@ export const interactionActions = createActions((world) => ({
     }
 
     if (entity.has(IsTerminal)) trainingActions(world).start();
+    if (entity.has(IsFallenPod)) fallenPodActions(world).inspect();
 
     if (entity.has(IsPickable)) {
       const position = entity.get(Position)!.toArray();

@@ -1,54 +1,48 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import { degreesToRadians } from "math";
-import { useEffect, useMemo, useRef, type JSX } from "react";
-import { Group, SkinnedMesh, type Material, type Object3D } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { spring } from "math/time";
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
+import type { Group, Material } from "three";
 import { bool, cameraPosition, interleavedGradientNoise, screenCoordinate, smoothstep, uniform } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
+import { characterStatus } from "../../player/characterStatus";
+import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import Afterimages from "./Afterimages";
-import { characterStatus } from "../../player/characterStatus";
+import createPod from "./createPod";
 import Manual from "./Manual";
 import usePodMotion from "./usePodMotion";
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/pod.glb`);
 
+const FADE_TIME = 0.15;
+
+/** 0 while a camera looks at something that the player can be in front of. */
+const presence = uniform(1);
+
 function dissolveNearCamera(material: Material) {
   const dissolving = new MeshStandardNodeMaterial().copy(material);
   const distance = cameraPosition.distance(uniform(characterStatus.renderPosition));
-  const visibility = smoothstep(0.5, 0.9, distance);
+  const visibility = smoothstep(0.5, 0.9, distance).mul(presence);
   dissolving.maskNode = visibility.greaterThan(interleavedGradientNoise(screenCoordinate.xy));
   dissolving.maskShadowNode = bool(true);
   return dissolving;
 }
 
-/** Makes one mesh of the parts of the model, as they share a material and bones. */
-function createPod(scene: Object3D) {
-  const armature = SkeletonUtils.clone(scene).getObjectByName("Armature")!;
-  const parts: SkinnedMesh[] = [];
-  armature.traverse((child) => {
-    if (child instanceof SkinnedMesh) parts.push(child);
-  });
-  for (const part of parts) part.removeFromParent();
-
-  const [{ material, skeleton, bindMatrix }] = parts;
-  const geometry = mergeGeometries(parts.map((part) => part.geometry));
-  const mesh = new SkinnedMesh(geometry, dissolveNearCamera(material as Material));
-  mesh.bind(skeleton, bindMatrix);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  armature.add(mesh);
-  return { armature, mesh };
-}
-
 export default function Pod(props: JSX.IntrinsicElements["group"]) {
   const group = useRef<Group>(null);
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`);
-  const { armature, mesh } = useMemo(() => createPod(scene), [scene]);
+  const { armature, mesh } = useMemo(() => createPod(scene, dissolveNearCamera), [scene]);
 
   const { actions, mixer } = useAnimations(animations, group);
   usePodMotion(group, armature, mixer);
+
+  const [shown] = useState(() => spring.create(1));
+  useFrame(({ delta }) => {
+    const inTheWay = useCameraStore.getState().sight === "fallenPod";
+    presence.value = spring.damp(shown, inTheWay ? 0 : 1, FADE_TIME, delta).value;
+  });
 
   const gameStarted = useStatusStore((state) => state.gameStarted);
   const sceneRendered = useStatusStore((state) => state.sceneRendered);
@@ -71,7 +65,7 @@ export default function Pod(props: JSX.IntrinsicElements["group"]) {
 
   return (
     <group ref={group} {...props} dispose={null} rotation={[0, degreesToRadians(-90), 0, "XZY"]}>
-      <primitive object={armature} scale={0.16} />
+      <primitive object={armature} />
       <Afterimages pod={mesh} />
       <Manual />
     </group>

@@ -17,7 +17,7 @@ import HudLayer from "./components/hud/HudLayer";
 import MainMenu from "./components/hud/MainMenu";
 import PauseScreen from "./components/hud/PauseScreen";
 import SettingsScreen from "./components/hud/SettingsScreen";
-import TowerCaption from "./components/hud/TowerCaption";
+import SightCaption from "./components/hud/SightCaption";
 import UpgradeScreen from "./components/hud/UpgradeScreen";
 import VictoryScreen from "./components/hud/VictoryScreen";
 import WaveTitle from "./components/hud/WaveTitle";
@@ -119,7 +119,7 @@ export default function App() {
             <Sky />
 
             <HudLayer>
-              <TowerCaption />
+              <SightCaption />
               <WaveTitle />
               <BossBar />
               <MainMenu />

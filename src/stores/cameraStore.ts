@@ -1,6 +1,6 @@
 import type { Vector3Tuple } from "three";
 import { create } from "zustand";
-import type { CameraMode, PlayerView } from "../types";
+import type { CameraMode, PlayerView, Sight } from "../types";
 
 export interface CameraStore {
   cameraMode: CameraMode;
@@ -10,8 +10,7 @@ export interface CameraStore {
 
   cinematicMode: boolean;
 
-  /** The camera shows the tower before the enemies come. */
-  towerShot: boolean;
+  sight: Sight | null;
 
   view: PlayerView;
 
@@ -25,7 +24,7 @@ export const useCameraStore = create<CameraStore>(() => ({
 
   cinematicMode: false,
 
-  towerShot: false,
+  sight: null,
 
   view: "follow",
 

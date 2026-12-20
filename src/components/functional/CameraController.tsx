@@ -14,6 +14,7 @@ import { IsLocked, Lockable } from "../../targeting/traits";
 import TargetLock from "../targeting/TargetLock";
 import BossIntro from "./BossIntro";
 import CameraInput from "./CameraInput";
+import FallenPodShot from "./FallenPodShot";
 import ImpactImpulse from "./ImpactImpulse";
 import PlayerControls from "./PlayerControls";
 import PlayerLens from "./PlayerLens";
@@ -166,6 +167,7 @@ function Cameras() {
         />
       </VirtualCamera>
 
+      <FallenPodShot />
       <TowerIntro />
       <TowerCollapse />
       <TowerVictory />
