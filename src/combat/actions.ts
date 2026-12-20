@@ -211,7 +211,9 @@ export const combatActions = createActions((world) => {
         hit(entity, Infinity);
         entity.get(Velocity)!.copy(velocity).multiplyScalar(RAM_THROW);
       }
-      if (getUpgradeValue(world, "dashReset") > 0) characterStatus.dashReset = true;
+      // Something sturdy stays in front of the player, who could ram it again and again
+      const resets = !(sturdy && characterStatus.freeDash);
+      if (resets && getUpgradeValue(world, "dashReset") > 0) characterStatus.dashReset = true;
       const push = velocity.toArray();
       impulseField.generate({
         position: position.toArray(),

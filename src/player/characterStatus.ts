@@ -29,6 +29,8 @@ export const characterStatus = {
   dashing: false,
   /** Whether the next dash doesn't have to wait for the recharge. */
   dashReset: false,
+  /** Whether the last dash started without waiting for the recharge. */
+  freeDash: false,
 };
 
 /** From the middle of the player to a point this far above `position`, in meters. */

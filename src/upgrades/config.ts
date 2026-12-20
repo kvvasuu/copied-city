@@ -19,7 +19,7 @@ export const UPGRADES: Record<UpgradeName, Upgrade> = {
   damage: { title: "Damage", effect: "Stronger shots", unit: "per hit", values: [10, 14, 20, 28] },
   /** From the end of a dash until the player can dash again. */
   dash: { title: "Dash", effect: "Shorter recharge", unit: "seconds", values: [2, 1.5, 1.1, 0.8] },
-  /** Whether the player can dash again right after a ram. */
+  /** Whether the player can dash again right after a ram. Only once in a row from something sturdy. */
   dashReset: { title: "Dash Reset", effect: "A ram recharges the dash", more: "right away", values: [0, 1] },
   /** How far something that the player destroys takes others with it, in meters. */
   chainReaction: {
