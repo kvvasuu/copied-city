@@ -88,8 +88,8 @@ function Cameras() {
           }}
           damping={0.1}
           orbitStyle="threeRing"
-          horizontal={{ center: startAngle, damping: 0.1, recentering }}
-          vertical={{ damping: 0.1, recentering }}
+          horizontal={{ center: startAngle, damping: 0.05, recentering }}
+          vertical={{ damping: 0.05, recentering }}
           recenteringTarget="axisCenter"
           radial={{ center: DEFAULT_ZOOM, damping: 0.2 }}
         />
