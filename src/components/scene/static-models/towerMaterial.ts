@@ -22,6 +22,7 @@ import { MeshStandardNodeMaterial } from "three/webgpu";
 import { COLLAPSE_TIME } from "../../../defeat/config";
 import { gameTime } from "../../../gameClock";
 import { createEventTime } from "../interactive/eventProgress";
+import { bakedOcclusion } from "./bakedOcclusion";
 
 /** What the tower breaks into. */
 export const PIECES = 56;
@@ -86,6 +87,7 @@ export default function createTowerMaterial({ color: base, aoMap, roughness }: M
     side: DoubleSide,
     shadowSide: DoubleSide,
   });
+  material.aoNode = bakedOcclusion;
   material.positionNode = middle
     .add(outwards.mul(gap))
     .add(moved)
