@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { mix, screenUV, sRGBTransferEOTF, textureBicubicLevel, vec2, vec3, viewportMipTexture } from "three/tsl";
-import type { Node, ViewportTextureNode } from "three/webgpu";
+import type { ViewportTextureNode } from "three/webgpu";
 import { useFade } from "../world-ui/fadeContext";
 import { BACK_LAYER } from "../world-ui/theme";
 import { displayColor } from "./screenEffects";
@@ -31,11 +31,11 @@ export default function Veil({ color, strength, fringe = 0 }: VeilProps) {
   const colorNode = useMemo(() => {
     const blur = (side: number) => {
       const moved = screenUV.add(vec2(opacity.mul(side * fringe).div(screenWidth), 0));
-      return textureBicubicLevel(picture.sample(moved), opacity.mul(BLUR)) as unknown as Node<"vec4">;
+      return textureBicubicLevel(picture.sample(moved), opacity.mul(BLUR));
     };
     const blurred = fringe ? vec3(blur(1).r, blur(-1).gb) : blur(0).rgb;
     // The picture already has the colors of the screen, and `HudLayer` converts to them
-    return sRGBTransferEOTF(mix(blurred, displayColor(color), strength)) as Node<"vec3">;
+    return sRGBTransferEOTF(mix(blurred, displayColor(color), strength));
   }, [opacity, color, strength, fringe]);
 
   return (

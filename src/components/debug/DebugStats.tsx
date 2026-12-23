@@ -12,44 +12,34 @@ import { debugPanel } from "./DebugPanel";
 /** How often the numbers change, in milliseconds. */
 const INTERVAL = 500;
 
-/** When a pass and those inside it began and ended, in milliseconds. `null` without support for timers. */
-type Span = { start: number; end: number } | null;
-
-/** The parts of three's backend that its types leave out. */
-interface TimedBackend {
-  beginTimer: () => object | null;
-  endTimer: (timer: object | null) => Promise<Span>;
-}
+/** When a pass and those inside it began and ended, in milliseconds. Without the times in WebGL. */
+type Span = ReturnType<WebGPURenderer["backend"]["endTimer"]>;
 
 /** Adds up the time that the graphics card spends in each pass. */
 class PassTimer extends InspectorBase {
   readonly times = new Map<string, number>();
   /** The passes that go on, each inside the one before it. */
-  private readonly passes: { name: string; timer: object | null; inner: Promise<Span>[] }[] = [];
-
-  private get backend() {
-    return this.getRenderer().backend as unknown as TimedBackend;
-  }
+  private readonly passes: { name: string; timer: object | null; inner: Span[] }[] = [];
 
   beginRender(_uid: string, scene: Object3D) {
     const name = scene.name || ((scene as Mesh).material as Material | undefined)?.name || scene.type;
     // Passes of one effect go together, like "Bloom / High Pass" and "Bloom / Composite"
-    this.passes.push({ name: name.split(" / ")[0], timer: this.backend.beginTimer(), inner: [] });
+    this.passes.push({ name: name.split(" / ")[0], timer: this.getRenderer().backend.beginTimer(), inner: [] });
   }
 
   finishRender() {
     const { name, timer, inner } = this.passes.pop()!;
-    const span = this.backend.endTimer(timer);
+    const span = this.getRenderer().backend.endTimer(timer);
     this.passes.at(-1)?.inner.push(span);
     this.add(name, span, inner);
   }
 
   /** The graphics card gets to a pass once it's done with those inside, which have times of their own. */
-  private async add(name: string, whole: Promise<Span>, inner: Promise<Span>[]) {
-    const span = await whole;
-    if (!span) return;
-    const start = (await Promise.all(inner)).reduce((last, part) => Math.max(last, part?.end ?? 0), span.start);
-    this.times.set(name, (this.times.get(name) ?? 0) + span.end - start);
+  private async add(name: string, whole: Span, inner: Span[]) {
+    const { start, end } = (await whole) ?? {};
+    if (start == null || end == null) return;
+    const ownStart = (await Promise.all(inner)).reduce((last, part) => Math.max(last, part?.end ?? 0), start);
+    this.times.set(name, (this.times.get(name) ?? 0) + end - ownStart);
   }
 }
 

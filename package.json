@@ -12,30 +12,30 @@
     "bake:font": "cd public/fonts && glyph bake --input ../../src/assets/GothicA1.ttf --output gothic-a1.font.glb --slug --unicodes U+0020-007E --layout-features=-liga"
   },
   "dependencies": {
-    "@pmndrs/glyph": "0.2.0-canary-068695ce-20261219",
-    "@pmndrs/klipp": "0.21.0-canary-df1ea010-20261219",
+    "@pmndrs/glyph": "0.2.0-canary-5f54b399-20261223",
+    "@pmndrs/klipp": "0.21.0-canary-c8d663bc-20261223",
     "@react-three/drei": "^11.0.0-alpha.8",
     "@react-three/fiber": "10.0.0-canary.5818c9e",
     "@react-three/tsl": "10.0.0-canary.5818c9e",
-    "koota": "0.7.0-canary.f044e54",
-    "math": "0.0.0-canary-20261216-4fdbb02a",
+    "koota": "0.7.0-canary.d2f4716",
+    "math": "0.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.4"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
   }
 }
