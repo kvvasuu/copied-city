@@ -7,7 +7,7 @@ import Box from "../world-ui/Box";
 import Fade from "../world-ui/Fade";
 import { useFade } from "../world-ui/fadeContext";
 import Label from "../world-ui/Label";
-import { BROWN, FRONT_LAYER, LIGHT } from "../world-ui/theme";
+import { BROWN, CREAM, FRONT_LAYER, LIGHT } from "../world-ui/theme";
 
 interface InteractionHintProps {
   entity: Entity;
@@ -16,6 +16,8 @@ interface InteractionHintProps {
   /** What `E` does, where it isn't clear. `textWidth` is in pixels. */
   text?: string;
   textWidth?: number;
+  /** What it is, over the key. */
+  caption?: string;
 }
 
 const LINE_HEIGHT = 0.4;
@@ -25,6 +27,7 @@ const KEY_SIZE = 80;
 const PLATE_HEIGHT = 56;
 const PLATE_GAP = 8;
 const PLATE_MARGIN = 18;
+const CAPTION_HEIGHT = 64;
 
 /** From the item up to the label, with a dot at its start. */
 function Line() {
@@ -50,6 +53,7 @@ export default function InteractionHint({
   showLine = true,
   text,
   textWidth = 0,
+  caption,
 }: InteractionHintProps) {
   const show = useTag(entity, IsFocused);
 
@@ -60,6 +64,18 @@ export default function InteractionHint({
           <Box width={KEY_SIZE} height={KEY_SIZE} color={LIGHT} />
           <Box width={52} height={52} radius={26} color={BROWN} renderOrder={FRONT_LAYER} />
           <Label size={36}>E</Label>
+          {caption && (
+            <Label
+              size={25}
+              letterSpacing={1}
+              color={CREAM}
+              anchor="left"
+              position={[-KEY_SIZE / 2, CAPTION_HEIGHT, 0]}
+              shadow
+            >
+              {caption}
+            </Label>
+          )}
           {text && (
             <group position-x={KEY_SIZE / 2 + PLATE_GAP}>
               <Box

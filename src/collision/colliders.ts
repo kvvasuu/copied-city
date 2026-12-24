@@ -1,10 +1,12 @@
 import { triangleTree, type TriangleTree } from "@pmndrs/klipp";
 import { vec3, type Vec3 } from "math";
 import { box3, type Box3 } from "math/shapes";
-import { Line3, Mesh, Triangle, Vector3, type Group } from "three";
+import { Line3, Mesh, Triangle, Vector3, type Group, type Vector3Like } from "three";
 
 /** Cosine of the steepest slope that counts as ground. */
 const MIN_GROUND_NORMAL_Y = Math.cos(1);
+/** Over the rubble and under everything else, in meters. */
+const SEARCH_HEIGHT = 2;
 
 const trees = new Set<TriangleTree>();
 
@@ -18,6 +20,7 @@ const a = vec3.create();
 const b = vec3.create();
 const c = vec3.create();
 const start = vec3.create();
+const above = new Vector3();
 
 /** Makes the meshes under `root` solid where they are now. Returns a function that undoes it. */
 export function registerCollider(root: Group) {
@@ -106,4 +109,10 @@ export function findGround(from: Vector3, radius: number, reach: number) {
     });
   }
   return fraction < 1 ? fraction * (reach - radius) + radius : Infinity;
+}
+
+/** The place under a point, on the ground or on the rubble that lies there. */
+export function findPlace({ x, z }: Vector3Like) {
+  const distance = findGround(above.set(x, SEARCH_HEIGHT, z), 0.1, SEARCH_HEIGHT + 1);
+  return new Vector3(x, distance < Infinity ? SEARCH_HEIGHT - distance : 0, z);
 }

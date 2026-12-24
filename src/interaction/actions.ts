@@ -11,6 +11,8 @@ import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
 import { trainingActions } from "../training/actions";
 import { IsTerminal } from "../training/traits";
+import { wreckActions } from "../wreck/actions";
+import { Wreck } from "../wreck/traits";
 import { CameraShot, IsFocused } from "./traits";
 
 /** How long the camera has to get to its shot before the item disappears, in seconds. */
@@ -40,6 +42,7 @@ export const interactionActions = createActions((world) => ({
 
     if (entity.has(IsTerminal)) trainingActions(world).start();
     if (entity.has(IsFallenPod)) fallenPodActions(world).inspect();
+    if (entity.has(Wreck)) wreckActions(world).wake(entity);
 
     if (entity.has(IsPickable)) {
       const position = entity.get(Position)!.toArray();

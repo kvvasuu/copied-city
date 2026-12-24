@@ -1,7 +1,7 @@
 import { createActions, type Entity } from "koota";
 import { vec3, type Vec3 } from "math";
 import { random } from "math/random";
-import { Ray, type Camera } from "three";
+import { Ray, type Camera, type Vector3 } from "three";
 import { Hittable } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
@@ -10,7 +10,7 @@ import { useCameraStore } from "../stores/cameraStore";
 import { IsLocked, Lockable } from "../targeting/traits";
 import { Time } from "../time/traits";
 import castHittables from "./castHittables";
-import { MUZZLE_DISTANCE, RANGE, SPEED, SPREAD } from "./config";
+import { MUZZLE_DISTANCE, RANGE, SPEED, SPREAD, WRECK_MUZZLE_DISTANCE } from "./config";
 import { shotObstacles } from "./obstacles";
 import { addShot, playerShots, setShot } from "./shots";
 
@@ -23,6 +23,10 @@ const direction = vec3.create();
 const stray = vec3.create();
 const lead = vec3.create();
 const normal = vec3.create();
+
+/** Of the wreck next to the one of the player. It shoots at the same things, so it doesn't have to be as loud. */
+const WRECK_LOUDNESS = 0.5;
+const WRECK_PITCH = 1.2;
 
 /** How far something gets from `origin` before it hits an obstacle. */
 function findHit(origin: Vec3, direction: Vec3) {
@@ -65,6 +69,16 @@ export const shootingActions = createActions((world) => {
       const time = world.get(Time)!.elapsed - MUZZLE_DISTANCE / SPEED;
       addShot(playerShots, from, direction, findHit(from, direction), time);
       playSound("shot");
+    },
+
+    /** Shoots at something from the wreck at `origin`, right where it will be. */
+    fireAt: (origin: Vector3, target: Entity) => {
+      origin.toArray(from);
+      aimAt(target);
+      vec3.normalize(direction, vec3.subtract(direction, aim, from));
+      const time = world.get(Time)!.elapsed - WRECK_MUZZLE_DISTANCE / SPEED;
+      addShot(playerShots, from, direction, findHit(from, direction), time);
+      playSound("shot", origin, WRECK_LOUDNESS, WRECK_PITCH);
     },
 
     /** Lets a shot that has flown this `distance` bounce off something, and hit others on its new way. */

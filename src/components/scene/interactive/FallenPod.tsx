@@ -3,34 +3,15 @@ import type { Entity } from "koota";
 import { useQueryFirst } from "koota/react";
 import { degreesToRadians } from "math";
 import { useMemo } from "react";
-import { BoxGeometry, Euler, Quaternion, type Material, type Object3D, type Vector3Tuple } from "three";
-import {
-  color,
-  exp,
-  fract,
-  materialColor,
-  materialMetalness,
-  materialRoughness,
-  mix,
-  mx_noise_float,
-  normalWorldGeometry,
-  positionGeometry,
-  positionWorld,
-  smoothstep,
-  vec3,
-} from "three/tsl";
-import { MeshStandardNodeMaterial } from "three/webgpu";
+import { BoxGeometry, type Material, type Object3D, type Vector3Tuple } from "three";
 import { Position } from "../../../ecs/traits";
 import { IsFallenPod } from "../../../fallenPod/traits";
-import { gameTime } from "../../../gameClock";
 import { blockShots } from "../../../shooting/obstacles";
 import StaticCollider from "../../collision/StaticCollider";
 import InteractionHint from "../../interaction/InteractionHint";
 import { GLTF_OPTIONS } from "../../loading/gltfOptions";
 import createPod from "../../player/createPod";
-
-const toRadians = ([x, y, z]: Vector3Tuple) =>
-  [degreesToRadians(x), degreesToRadians(y), degreesToRadians(z)] as const;
+import { createFallenMaterial, getTurn, toRadians } from "../../player/fallenPod";
 
 /** Its front to the way out between the columns, leaning back on the wall. In degrees, like the turns of the bones. */
 const LEAN = toRadians([-38, -113, -14]);
@@ -46,36 +27,11 @@ const TURNS: Record<string, Vector3Tuple> = {
   "Hand-R": [-31, 0, 12],
 };
 
-const DUST = "#a89f88";
-const EYE_COLOR = "#ff9a3c";
-/** On the front of the model, in its units. */
-const EYE = vec3(0.71, -0.965, 0);
-/** Between two blinks, in seconds, and how fast the light goes out. */
-const BLINK_INTERVAL = 2.8;
-const BLINK_DECAY = 4.5;
-
-/** Darker than the player, with dust on what looks up, and an eye that still blinks. */
-function createFallenMaterial(material: Material) {
-  const fallen = new MeshStandardNodeMaterial().copy(material);
-  const grain = mx_noise_float(positionWorld.mul(14)).mul(0.5);
-  const dust = smoothstep(0.1, 0.9, normalWorldGeometry.y.add(grain)).mul(0.75);
-  fallen.colorNode = mix(materialColor.rgb.mul(0.45), color(DUST), dust);
-  fallen.roughnessNode = mix(materialRoughness, 1, dust);
-  fallen.metalnessNode = materialMetalness.mul(dust.oneMinus());
-
-  const toEye = positionGeometry.distance(EYE);
-  const light = smoothstep(0.05, 0.09, toEye).oneMinus().mul(5).add(smoothstep(0.05, 0.4, toEye).oneMinus().mul(0.12));
-  const blink = exp(fract(gameTime.div(BLINK_INTERVAL)).mul(-BLINK_INTERVAL * BLINK_DECAY));
-  fallen.emissiveNode = color(EYE_COLOR).mul(light).mul(blink);
-  return fallen;
-}
-
 function createFallenPod(scene: Object3D) {
-  const { armature, mesh } = createPod(scene, createFallenMaterial);
+  const { armature, mesh } = createPod(scene, (material: Material) => createFallenMaterial(material));
   for (const bone of mesh.skeleton.bones) {
-    // Meshes share names with their bones, and GLTFLoader adds a number to one of them
-    const turn = TURNS[bone.name.replace(/_\d+$/, "")];
-    if (turn) bone.quaternion.multiply(new Quaternion().setFromEuler(new Euler(...toRadians(turn))));
+    const turn = getTurn(bone, TURNS);
+    if (turn) bone.quaternion.multiply(turn);
   }
   return armature;
 }

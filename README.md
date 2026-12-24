@@ -13,7 +13,7 @@ It is a fan tribute to NieR:Automata, and a tech demo of the [pmndrs](https://gi
 - Defend the tower from eight waves of enemies, with a tank in the last one. It takes about ten minutes.
 - Runners blow up at the tower and drones shoot at it from the air. Shots bounce off the armored ones until you dash into them.
 - Choose an upgrade after each wave.
-- Once you have saved the tower, you can keep going. The waves get harder, and the tank comes back in every fourth one. Only your record is kept from one run to the next.
+- Once you have saved the tower, you can keep going. The waves get harder, and the tank comes back in every fourth one.
 - New here? Next to the start there is a terminal that begins a short training.
 
 ## Running it
@@ -60,7 +60,7 @@ Most of these are canary versions, so their APIs can still change.
 | Path | What is there |
 | --- | --- |
 | `src/waves`, `src/enemies`, `src/boss`, `src/combat`, `src/shooting`, `src/tower` | The rules of the fight, each with its `traits`, `actions` and `systems` |
-| `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades` | What the player has and does, built the same way |
+| `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades`, `src/wreck` | What the player has and does, built the same way |
 | `src/training`, `src/guide`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
 | `src/collision` | What the player runs into, without a physics engine |
 | `src/sound` | The sounds, and how loud each of them is |

@@ -1,3 +1,4 @@
+import type { Vec3 } from "math";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -12,13 +13,16 @@ export type RecordStore = {
   best: number;
   /** The first one in the last run that no run before had got to, 0 without one. */
   beatenAt: number;
+  /** The pod of the last lost run, with the wave it fell in and the ground it lies on. `null` once it's used. */
+  wreck: { wave: number; position: Vec3 } | null;
 };
 
 /** Kept in the browser, the only things that go from one run to the next. */
 export const useRecordStore = create<RecordStore>()(
-  persist((): RecordStore => ({ towerReached: false, armorBroken: false, wave: 0, best: 0, beatenAt: 0 }), {
-    name: "copied-city-record",
-  }),
+  persist(
+    (): RecordStore => ({ towerReached: false, armorBroken: false, wave: 0, best: 0, beatenAt: 0, wreck: null }),
+    { name: "copied-city-record" },
+  ),
 );
 
 /** The player has got to a wave. The first one starts a new run. */

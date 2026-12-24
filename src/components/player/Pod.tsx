@@ -4,7 +4,7 @@ import { degreesToRadians } from "math";
 import { spring } from "math/time";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import type { Group, Material } from "three";
-import { bool, cameraPosition, interleavedGradientNoise, screenCoordinate, smoothstep, uniform } from "three/tsl";
+import { uniform } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
 import { characterStatus } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
@@ -12,6 +12,7 @@ import { useStatusStore } from "../../stores/statusStore";
 import { GLTF_OPTIONS } from "../loading/gltfOptions";
 import Afterimages from "./Afterimages";
 import createPod from "./createPod";
+import dissolveNearCamera from "./dissolveNearCamera";
 import Manual from "./Manual";
 import usePodMotion from "./usePodMotion";
 
@@ -22,19 +23,17 @@ const FADE_TIME = 0.15;
 /** 0 while a camera looks at something that the player can be in front of. */
 const presence = uniform(1);
 
-function dissolveNearCamera(material: Material) {
-  const dissolving = new MeshStandardNodeMaterial().copy(material);
-  const distance = cameraPosition.distance(uniform(characterStatus.renderPosition));
-  const visibility = smoothstep(0.5, 0.9, distance).mul(presence);
-  dissolving.maskNode = visibility.greaterThan(interleavedGradientNoise(screenCoordinate.xy));
-  dissolving.maskShadowNode = bool(true);
-  return dissolving;
-}
+const createMaterial = (material: Material) =>
+  dissolveNearCamera(
+    new MeshStandardNodeMaterial().copy(material),
+    uniform(characterStatus.renderPosition),
+    presence,
+  );
 
 export default function Pod(props: JSX.IntrinsicElements["group"]) {
   const group = useRef<Group>(null);
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/pod.glb`, GLTF_OPTIONS);
-  const { armature, mesh } = useMemo(() => createPod(scene, dissolveNearCamera), [scene]);
+  const { armature, mesh } = useMemo(() => createPod(scene, createMaterial), [scene]);
 
   const { actions, mixer } = useAnimations(animations, group);
   usePodMotion(group, armature, mixer);

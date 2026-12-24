@@ -10,6 +10,7 @@ import { upgradeActions } from "./upgrades/actions";
 import { victoryActions } from "./victory/actions";
 import { waveActions } from "./waves/actions";
 import { world } from "./world";
+import { wreckActions } from "./wreck/actions";
 
 export function startGame() {
   useStatusStore.setState({ gameStarted: true });
@@ -28,6 +29,7 @@ function reset(start: StatusStore["start"]) {
   towerActions(world).reset();
   victoryActions(world).reset();
   playerActions(world).reset();
+  wreckActions(world).reset();
 }
 
 /** Opens the main menu. */

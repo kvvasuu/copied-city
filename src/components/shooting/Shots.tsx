@@ -29,7 +29,7 @@ const shotMaterial = createShotMaterial({
   brightness: 3.5,
 });
 
-/** Glowing shots that the player fires while the left mouse button is held. */
+/** Glowing shots that the player fires while the left mouse button is held, and the ones of the wreck. */
 export default function Shots() {
   const controlsEnabled = useStatusStore((state) => state.controlsEnabled && !state.paused);
   const mesh = useRef<Mesh>(null);
@@ -64,7 +64,7 @@ export default function Shots() {
         nextShot.current = Math.max(nextShot.current, time - delta) + 1 / rate;
         shootingActions(world).fire(camera);
       }
-      if (mesh.current) mesh.current.visible = time < nextShot.current + LIFETIME;
+      if (mesh.current) mesh.current.visible = time < playerShots.latest + LIFETIME;
     },
     // Once the camera has moved
     { after: "update" },

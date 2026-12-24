@@ -16,12 +16,14 @@ import { Training } from "./training/traits";
 import { UpgradeLevels } from "./upgrades/traits";
 import { Victory } from "./victory/traits";
 import { Wave } from "./waves/traits";
+import { wreckActions } from "./wreck/actions";
 
 export const world = createWorld();
 world.add(Energy, Guide, Time, Training, UpgradeLevels, Victory, Wave);
 
 itemActions(world).reset();
 trainingActions(world).reset();
+wreckActions(world).reset();
 world.spawn(IsTower, Health, LastHit, Position(new Vector3(...TOWER_POSITION)));
 world.spawn(
   IsFallenPod,

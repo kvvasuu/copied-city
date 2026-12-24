@@ -19,6 +19,7 @@ import LandingBeams from "./interactive/LandingBeams";
 import PickableItems from "./interactive/PickableItems";
 import Shards from "./interactive/Shards";
 import Terminal from "./interactive/Terminal";
+import WreckedPod from "./interactive/WreckedPod";
 import RotatingCube from "./RotatingCube";
 import CopiedCity, { cityCollider, Ground } from "./static-models/CopiedCity";
 import ForceField from "./static-models/ForceField";
@@ -67,6 +68,7 @@ export function Scene() {
       <Terminal />
       <GuideLine />
       <FallenPod />
+      <WreckedPod />
       <Shards />
       <Tank />
       <LandingBeams />
