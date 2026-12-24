@@ -1,3 +1,4 @@
+import { clearDebris } from "./debris/bursts";
 import { itemActions } from "./items/actions";
 import { playerActions } from "./player/actions";
 import { useCameraStore } from "./stores/cameraStore";
@@ -30,6 +31,7 @@ function reset(start: StatusStore["start"]) {
   victoryActions(world).reset();
   playerActions(world).reset();
   wreckActions(world).reset();
+  clearDebris();
 }
 
 /** Opens the main menu. */

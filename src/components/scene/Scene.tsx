@@ -13,6 +13,7 @@ import AimCrosshair from "../targeting/AimCrosshair";
 import LockMarker from "../targeting/LockMarker";
 import AirParticles from "./AirParticles";
 import Tank from "./boss/Tank";
+import Debris from "./debris/Debris";
 import FallenPod from "./interactive/FallenPod";
 import GuideLine from "./interactive/GuideLine";
 import LandingBeams from "./interactive/LandingBeams";
@@ -70,6 +71,7 @@ export function Scene() {
       <FallenPod />
       <WreckedPod />
       <Shards />
+      <Debris />
       <Tank />
       <LandingBeams />
 

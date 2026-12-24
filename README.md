@@ -47,7 +47,7 @@ The game opens at http://localhost:5180. It draws with WebGPU, or with WebGL 2 w
 
 ## What it is made with
 
-- [React Three Fiber](https://github.com/pmndrs/react-three-fiber) 10 and [three.js](https://threejs.org) with TSL shaders. All the smaller enemies are [one instanced mesh](src/components/scene/interactive/Shards.tsx), and its shader moves their pieces.
+- [React Three Fiber](https://github.com/pmndrs/react-three-fiber) 10 and [three.js](https://threejs.org) with TSL shaders. All the smaller enemies are [one instanced mesh](src/components/scene/interactive/Shards.tsx), and its shader moves their pieces. Compute shaders move [what they leave on the ground](src/components/scene/debris/pieces.ts).
 - `@pmndrs/klipp` for all the cameras: [following, aiming and first person](src/components/functional/CameraController.tsx), [cutscenes](src/components/functional/BossIntro.tsx), blends and shakes.
 - [koota](https://github.com/pmndrs/koota) for the state of the game, as an ECS. [One list](src/schedule.ts) has all the systems of a frame in their order.
 - `@pmndrs/glyph` for the text. It is drawn in the canvas, like [the rest of the UI](src/components/hud).
@@ -63,6 +63,7 @@ Most of these are canary versions, so their APIs can still change.
 | `src/player`, `src/targeting`, `src/interaction`, `src/items`, `src/upgrades`, `src/wreck` | What the player has and does, built the same way |
 | `src/training`, `src/guide`, `src/victory`, `src/defeat` | How a game starts and ends, built the same way |
 | `src/collision` | What the player runs into, without a physics engine |
+| `src/debris` | The pieces that stay after a fight, and how many there are |
 | `src/sound` | The sounds, and how loud each of them is |
 | `src/schedule.ts` | The order in which the systems run in each frame |
 | `src/components/functional` | The cameras, the input and the game loop |
