@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { abs, length, min, mod, positionGeometry } from "three/tsl";
+import { IS_TOUCH } from "../../device";
+import { useHalfSize } from "../hud/units";
 import Billboard from "./Billboard";
 import Box from "./Box";
 import Fade from "./Fade";
@@ -16,6 +18,8 @@ const MARGIN = 14;
 /** From the pod to the right edge and to the middle. */
 const RIGHT = -92;
 const MIDDLE = 26;
+/** From the pod up to the middle, on an upright phone that has no room next to it. Over what the player looks at. */
+const HIGH_MIDDLE = 290;
 
 /** Between the dots on the plate, in slanted rows. */
 const DOTS_STEP = 9.5;
@@ -33,10 +37,12 @@ interface NoteProps {
 
 /** What the pod tells the player, on its upper left. */
 export default function Note({ visible, width = 264, children }: NoteProps) {
+  const isOver = useHalfSize().isPortrait && IS_TOUCH;
+
   return (
     <Fade visible={visible} weight={WEIGHT}>
-      <Billboard position={[0, 0.3, 0]}>
-        <group position={[RIGHT - width / 2, MIDDLE, 0]}>
+      <Billboard position={[0, 0.3, 0]} phoneScale={1.1}>
+        <group position={isOver ? [0, HIGH_MIDDLE, 0] : [RIGHT - width / 2, MIDDLE, 0]}>
           <group position-y={BODY_HEIGHT / 2}>
             <Box width={width} height={HEADER_HEIGHT} color="#5c5248" />
             <Label size={14} letterSpacing={1.5} color={PAPER} anchor="left" position={[MARGIN - width / 2, 0, 0]}>

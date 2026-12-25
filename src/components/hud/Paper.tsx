@@ -1,5 +1,6 @@
 import { abs, length, max, min, mix, mod, round, select, sRGBTransferEOTF, step, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { IS_TOUCH } from "../../device";
 import { useFade } from "../world-ui/fadeContext";
 import { boxDistance } from "../world-ui/shapes";
 import { BACK_LAYER, BROWN, PAPER } from "../world-ui/theme";
@@ -35,8 +36,8 @@ const FROM_RIGHT = [
 const MARKS_MARGIN = 72;
 const MARKS_STEP = 77;
 /** From the top and from the bottom of the screen. */
-const TOP_ROW = 38;
-const BOTTOM_ROW = 66;
+const TOP_ROW = IS_TOUCH ? 14 : 38;
+const BOTTOM_ROW = IS_TOUCH ? 38 : 66;
 
 const { x, y } = screenPoint;
 const fromRight = x.sub(screenWidth);
@@ -82,6 +83,8 @@ function paperColor() {
   const corner = boxDistance(vec2(inStrip.x.sub(stripHalf.x).add(23), inStrip.y.sub(23)), vec2(8, 8));
 
   const lined = mix(mix(paper, brown, sharp(backgroundLines()).mul(0.12)), brown, marks());
+  if (IS_TOUCH) return lined.mul(edgeShadow.mul(0.4).oneMinus());
+
   const shaded = mix(lined, brown, sharp(boxDistance(inStrip.sub(vec2(3, 4)), stripHalf)).mul(0.5));
   const withStrip = mix(shaded, strip, sharp(boxDistance(inStrip, stripHalf)));
   const details = mix(withStrip, brown, sharp(max(min(edge, corner), boxDistance(inStrip, stripHalf))));
@@ -91,7 +94,7 @@ function paperColor() {
 // The colors above are those of the screen, and `HudLayer` converts to them
 const colorNode = sRGBTransferEOTF(paperColor()) as Node<"vec3">;
 
-/** The background of a page, with a strip for hints at the bottom. */
+/** The background of a page, with a strip for hints at the bottom, which a phone doesn't need. */
 export default function Paper() {
   const { halfWidth, halfHeight } = useHalfSize();
   const { opacity } = useFade();
