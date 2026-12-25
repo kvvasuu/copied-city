@@ -7,6 +7,7 @@ import DebugPanel from "./components/debug/DebugPanel";
 import DebugStats from "./components/debug/DebugStats";
 import { CameraController } from "./components/functional/CameraController";
 import GameLoop from "./components/functional/GameLoop";
+import PixelSaver from "./components/functional/PixelSaver";
 import PostProcessing from "./components/functional/PostProcessing";
 import { Preload } from "./components/functional/Preload";
 import Sounds from "./components/functional/Sounds";
@@ -32,6 +33,13 @@ import { useStatusStore } from "./stores/statusStore";
 import { LEAVE_TIME } from "./victory/config";
 import { Victory } from "./victory/traits";
 import { world } from "./world";
+
+/**
+ * Pixels of the canvas in one of the page. A phone has more of its own, and a text needs some of them, but it doesn't have
+ * the graphics card of a computer.
+ */
+const PIXEL_RATIO = IS_TOUCH ? Math.min(devicePixelRatio, 1.5) : 1;
+const SHADOW_MAP_SIZE = IS_TOUCH ? 2048 : 4096;
 
 const cut = { curve: BlendCurves.linear, time: 0 };
 
@@ -83,7 +91,7 @@ export default function App() {
           forceWebGL: false,
           shadows: true,
         }}
-        dpr={1}
+        dpr={PIXEL_RATIO}
         camera={{
           position: [0, 0, 0],
           fov: 80,
@@ -94,6 +102,7 @@ export default function App() {
         <GameLoop />
         <Sounds />
         <DebugStats />
+        {IS_TOUCH && <PixelSaver />}
 
         {/* Around the scene too, so <MeshObstacles> in it reach the cameras. */}
         <Director>
@@ -107,8 +116,8 @@ export default function App() {
               intensity={2}
               color={0xffffff}
               castShadow
-              shadow-mapSize-width={4096}
-              shadow-mapSize-height={4096}
+              shadow-mapSize-width={SHADOW_MAP_SIZE}
+              shadow-mapSize-height={SHADOW_MAP_SIZE}
               shadow-camera-near={0.5}
               shadow-camera-far={100}
               shadow-camera-left={-50}
