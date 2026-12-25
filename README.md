@@ -2,7 +2,7 @@
 
 [![A pod in front of a tank that attacks the tower of a white city](public/preview.jpg)](https://kvvasuu.github.io/copied-city/)
 
-**[Play it in the browser](https://kvvasuu.github.io/copied-city/)**. It needs a computer with a keyboard and a mouse.
+**[Play it in the browser](https://kvvasuu.github.io/copied-city/)**, on a computer or on a phone.
 
 A small tower defence game in the browser. You fly a pod through an abandoned city, get to its tower and defend it from what falls from the sky.
 
@@ -27,6 +27,8 @@ pnpm dev
 
 The game opens at http://localhost:5180. It draws with WebGPU, or with WebGL 2 where there is no WebGPU.
 
+For a phone in the same network, `pnpm dev` prints another address. Browsers have no WebGPU there, as it isn't `https`.
+
 `pnpm build` checks the types and builds the page into `dist`.
 
 ## Controls
@@ -44,6 +46,17 @@ The game opens at http://localhost:5180. It draws with WebGPU, or with WebGL 2 w
 | Mouse wheel | Camera distance |
 | `Esc` | Pause |
 | `` ` `` | Performance counters. While they are on, `N` skips a wave and `U` gives an upgrade |
+
+On a phone or a tablet the pod shoots on its own at what is ahead, and there is no first person:
+
+| Touch | What it does |
+| --- | --- |
+| Left thumb | Move. The stick is wherever it lands |
+| Right thumb | Look around |
+| `>>` | Dash. It goes right at an enemy that is close and about ahead |
+| `^` | Jump |
+| Tap | Interact, or else lock on a target |
+| Pinch | Camera distance |
 
 ## What it is made with
 
