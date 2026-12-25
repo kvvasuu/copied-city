@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useHas } from "koota/react";
 import { useEffect, useRef } from "react";
+import { IS_TOUCH } from "../../device";
 import { updateClock } from "../../gameClock";
 import { runSchedule } from "../../schedule";
 import { playSound } from "../../sound/sounds";
@@ -13,7 +14,8 @@ import { world } from "../../world";
 
 /**
  * Runs the clock and the systems of the game, and stops its frames while it is paused, with `Escape` or when the window
- * loses focus. Between pauses the pointer stays locked, except under the screen of the victory, where the game runs.
+ * loses focus. Between pauses the pointer stays locked, except under the screen of the victory, where the game runs. A
+ * touch screen has no pointer to lock.
  */
 export default function GameLoop() {
   const gameStarted = useStatusStore((state) => state.gameStarted);
@@ -43,8 +45,9 @@ export default function GameLoop() {
   useEffect(() => {
     if (!playing) return;
     const pause = () => useStatusStore.setState({ paused: true });
+    const pauseHidden = () => document.hidden && pause();
     const lockPointer = () => {
-      if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch(() => {});
+      if (!IS_TOUCH && document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch(() => {});
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Escape") pause();
@@ -60,11 +63,14 @@ export default function GameLoop() {
     window.addEventListener("pointerdown", lockPointer);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("blur", pause);
+    // A phone that switches to another app doesn't always take the focus away
+    document.addEventListener("visibilitychange", pauseHidden);
     document.addEventListener("pointerlockchange", onLockChange);
     return () => {
       window.removeEventListener("pointerdown", lockPointer);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("blur", pause);
+      document.removeEventListener("visibilitychange", pauseHidden);
       document.removeEventListener("pointerlockchange", onLockChange);
       document.exitPointerLock?.();
     };

@@ -1,6 +1,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { Mesh } from "three";
+import { Hittable } from "../../combat/traits";
+import { IS_TOUCH } from "../../device";
 import { gameTime } from "../../gameClock";
 import { EXHAUSTED_FIRE_RATE } from "../../player/config";
 import { isExhausted } from "../../player/values";
@@ -8,6 +10,7 @@ import { shootingActions } from "../../shooting/actions";
 import { MUZZLE_DISTANCE, RANGE, SPEED } from "../../shooting/config";
 import { playerShots } from "../../shooting/shots";
 import { useStatusStore } from "../../stores/statusStore";
+import { getTarget } from "../../targeting/values";
 import { getUpgradeValue } from "../../upgrades/values";
 import { world } from "../../world";
 import createShotMaterial from "./createShotMaterial";
@@ -29,11 +32,25 @@ const shotMaterial = createShotMaterial({
   brightness: 3.5,
 });
 
-/** Glowing shots that the player fires while the left mouse button is held, and the ones of the wreck. */
+/** Fires at the target on its own, so that the thumbs only have to move and to look around. */
+function useAutomaticFire(enabled: boolean) {
+  useFrame(() => {
+    if (!enabled) return;
+    const firing = !!getTarget(world)?.has(Hittable);
+    if (firing !== useStatusStore.getState().firing) useStatusStore.setState({ firing });
+  });
+}
+
+/**
+ * Glowing shots that the player fires while the left mouse button is held, and the ones of the wreck. With fingers they
+ * go off on their own.
+ */
 export default function Shots() {
   const controlsEnabled = useStatusStore((state) => state.controlsEnabled && !state.paused);
   const mesh = useRef<Mesh>(null);
   const nextShot = useRef(0);
+
+  useAutomaticFire(IS_TOUCH && controlsEnabled);
 
   useEffect(() => {
     if (!controlsEnabled) return;

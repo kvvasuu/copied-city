@@ -47,7 +47,7 @@ function recharge() {
 }
 
 /** A line with round ends, and the same one turned upside down. */
-function lines(from: Vector2Tuple, to: Vector2Tuple, radius: number) {
+export function lines(from: Vector2Tuple, to: Vector2Tuple, radius: number) {
   const way = vec2(to[0] - from[0], to[1] - from[1]);
   const fromStart = vec2(point.x, point.y.abs()).sub(vec2(...from));
   const along = dot(fromStart, way).div(dot(way, way)).clamp(0, 1);

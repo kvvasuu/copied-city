@@ -1,8 +1,9 @@
 import type { Vec3 } from "math";
 import type { ShardsShape } from "../combat/traits";
+import { IS_TOUCH } from "../device";
 
-/** In points of `Health`. */
-export const DUMMY_HEALTH = 40;
+/** In points of `Health`. With fingers the pod shoots on its own, so they last until the player has read what to do. */
+export const DUMMY_HEALTH = IS_TOUCH ? 240 : 40;
 /** Of the ball that shots hit, in meters. */
 export const DUMMY_RADIUS = 0.6;
 export const DUMMY_SHAPE: ShardsShape = { radius: 0.48, front: 0.66, back: 0.66, spin: 0.5 };

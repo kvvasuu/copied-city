@@ -1,18 +1,21 @@
 import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { lerp } from "math";
+import { degreesToRadians, lerp } from "math";
 import { easing } from "math/time";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Line3, Object3D, Quaternion, Vector3, type Group } from "three";
 import { findContact, findGround } from "../../collision/colliders";
+import { IS_TOUCH } from "../../device";
 import { Position } from "../../ecs/traits";
 import { characterStatus } from "../../player/characterStatus";
 import { EXHAUSTED_JUMP_SPEED, EXHAUSTED_SPEED } from "../../player/config";
+import { readTouchInput } from "../../player/touchInput";
 import { isExhausted } from "../../player/values";
 import { playSound } from "../../sound/sounds";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useStatusStore } from "../../stores/statusStore";
 import { IsLocked } from "../../targeting/traits";
+import { getTarget } from "../../targeting/values";
 import { FIELD_Z } from "../../tower/config";
 import { Hologram } from "../../tower/traits";
 import { getTower } from "../../tower/values";
@@ -27,6 +30,11 @@ const WALK_SPEED = 8;
 const DASH_SPEED = 20;
 /** In seconds. */
 const DASH_TIME = 0.45;
+/**
+ * A thumb isn't as exact as a mouse. So with fingers a dash goes right at the target if it's this close, in meters, and
+ * about where the player wants to go.
+ */
+const DASH_HELP = { distance: 9, alignment: Math.cos(degreesToRadians(40)) };
 const ACCELERATION = 24;
 const COUNTER_ACCELERATION = 36;
 const DECELERATION = 16;
@@ -62,6 +70,7 @@ export const getDashRecharge = () => DASH_TIME + getUpgradeValue(world, "dash");
 
 const ahead = new Vector3();
 const right = new Vector3();
+const aim = new Vector3();
 const change = new Vector3();
 const facing = new Quaternion();
 const axis = new Line3();
@@ -101,7 +110,10 @@ export default function CharacterController({ children }: { children: ReactNode 
     ({ camera, delta }) => {
       if (!sceneRendered) return;
       const { position, quaternion, linvel, blast, recoil, inputDir } = characterStatus;
-      const { forward, backward, leftward, rightward, dash, jump } = getKeys();
+      const { forward, backward, leftward, rightward, ...keys } = getKeys();
+      const thumbs = readTouchInput();
+      const dash = keys.dash || thumbs.dash;
+      const jump = keys.jump || thumbs.jump;
 
       motion.previousPosition.copy(position);
       motion.previousQuaternion.copy(quaternion);
@@ -125,8 +137,8 @@ export default function CharacterController({ children }: { children: ReactNode 
       const stunned = motion.sinceBlast < STUN_TIME;
       const exhausted = isExhausted(world);
 
-      const target = world.queryFirst(IsLocked)?.get(Position);
-      if (target) ahead.subVectors(target, position);
+      const locked = world.queryFirst(IsLocked)?.get(Position);
+      if (locked) ahead.subVectors(locked, position);
       else camera.getWorldDirection(ahead);
       ahead.setY(0).normalize();
       right.crossVectors(ahead, Object3D.DEFAULT_UP);
@@ -135,8 +147,14 @@ export default function CharacterController({ children }: { children: ReactNode 
       if (backward) inputDir.sub(ahead);
       if (rightward) inputDir.add(right);
       if (leftward) inputDir.sub(right);
+      inputDir.addScaledVector(ahead, thumbs.stick.y).addScaledVector(right, thumbs.stick.x);
       if (stunned) inputDir.set(0, 0, 0);
-      inputDir.normalize();
+      inputDir.clampLength(0, 1);
+
+      const target = getTarget(world)?.get(Position);
+      const targetDistance = target ? aim.subVectors(target, position).setY(0).length() : Infinity;
+      if (target) aim.normalize();
+      else aim.copy(ahead);
 
       motion.sinceDash += delta;
       const recharged = motion.sinceDash > getDashRecharge();
@@ -146,8 +164,12 @@ export default function CharacterController({ children }: { children: ReactNode 
       if (!stunned) motion.dashHeld = dash;
       if (characterStatus.dashed) {
         const held = inputDir.lengthSq() > 0;
-        // With no direction held, a dash goes where the camera looks or at the locked target
-        const { x, z } = motion.dashDirection.copy(held ? inputDir : ahead);
+        const isHelped =
+          IS_TOUCH &&
+          targetDistance < DASH_HELP.distance &&
+          inputDir.dot(aim) > DASH_HELP.alignment * inputDir.length();
+        // With no direction held, a dash goes where the camera looks or at the target
+        const { x, z } = motion.dashDirection.copy(held && !isHelped ? inputDir : aim).normalize();
         linvel.set(x * DASH_SPEED, Math.max(linvel.y, 0), z * DASH_SPEED);
         motion.dashEndSpeed = held ? WALK_SPEED : 0;
         motion.sinceDash = 0;
@@ -160,9 +182,9 @@ export default function CharacterController({ children }: { children: ReactNode 
       if (dashing) inputDir.copy(motion.dashDirection);
 
       const moving = inputDir.lengthSq() > 0;
-      characterStatus.aiming = !!target || useCameraStore.getState().zoomed || useStatusStore.getState().firing;
+      characterStatus.aiming = !!locked || useCameraStore.getState().zoomed || useStatusStore.getState().firing;
       if (moving || characterStatus.aiming) {
-        const { x, z } = characterStatus.aiming ? ahead : inputDir;
+        const { x, z } = characterStatus.aiming ? aim : inputDir;
         facing.setFromAxisAngle(Object3D.DEFAULT_UP, Math.atan2(x, z));
         quaternion.slerp(facing, TURN_SPEED * delta);
       }

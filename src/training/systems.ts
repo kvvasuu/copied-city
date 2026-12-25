@@ -2,6 +2,7 @@ import { createQuery, Not, R, Self, system, type World } from "koota";
 import { vec3 } from "math";
 import { combatActions } from "../combat/actions";
 import { Armored, Destroyed } from "../combat/traits";
+import { IS_TOUCH } from "../device";
 import { Position } from "../ecs/traits";
 import { IsDrop, PickedUp } from "../items/traits";
 import { characterStatus, distanceToPlayer } from "../player/characterStatus";
@@ -22,11 +23,13 @@ import { IsDummy, Training } from "./traits";
 
 const player = vec3.create();
 
+const hasRead = (world: World, since: number) => world.get(Time)!.elapsed > since + READ_TIME;
+
 const isLearned: Record<Lesson, (world: World, since: number) => boolean> = {
-  shoot: () => useStatusStore.getState().firing,
+  // With fingers it starts on its own
+  shoot: (world, since) => useStatusStore.getState().firing && (!IS_TOUCH || hasRead(world, since)),
   // The drop can be picked up before the player has read what it is
-  collect: (world, since) =>
-    !world.queryFirst(IsDrop, Not(PickedUp)) && world.get(Time)!.elapsed > since + READ_TIME,
+  collect: (world, since) => !world.queryFirst(IsDrop, Not(PickedUp)) && hasRead(world, since),
   lock: (world) => !!world.queryFirst(IsLocked),
   dash: (world) => !world.queryFirst(IsDummy, Armored),
 };

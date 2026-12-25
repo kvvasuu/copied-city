@@ -19,12 +19,14 @@ import MainMenu from "./components/hud/MainMenu";
 import PauseScreen from "./components/hud/PauseScreen";
 import SettingsScreen from "./components/hud/SettingsScreen";
 import SightCaption from "./components/hud/SightCaption";
+import TouchControls from "./components/hud/TouchControls";
 import UpgradeScreen from "./components/hud/UpgradeScreen";
 import VictoryScreen from "./components/hud/VictoryScreen";
 import WaveTitle from "./components/hud/WaveTitle";
 import Loading from "./components/loading/Loading";
 import { Scene } from "./components/scene/Scene";
 import Sky, { SUN_POSITION } from "./components/scene/Sky";
+import { IS_TOUCH } from "./device";
 import { loadSounds } from "./sound/sounds";
 import { useStatusStore } from "./stores/statusStore";
 import { LEAVE_TIME } from "./victory/config";
@@ -122,6 +124,7 @@ export default function App() {
             <Sky />
 
             <HudLayer>
+              {IS_TOUCH && <TouchControls />}
               <SightCaption />
               <WaveTitle />
               <BossBar />
