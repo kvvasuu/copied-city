@@ -1,6 +1,7 @@
 import { lerp } from "math";
 import { random } from "math/random";
 import { Vector3, type Camera, type Vector3Like } from "three";
+import { IS_TOUCH } from "../device";
 import {
   LIMITER,
   MASTER_GAIN,
@@ -60,7 +61,12 @@ let listener: Camera | null = null;
 
 const isEffect = (name: SoundName) => (SOUNDS[name].channel ?? "effects") === "effects";
 
+/** Only in Safari, so the types leave it out. */
+const { audioSession } = navigator as { audioSession?: { type: string } };
+
 function createMixer() {
+  // Otherwise the silent mode of an iPhone also silences the page
+  if (IS_TOUCH && audioSession) audioSession.type = "playback";
   const context = new AudioContext({ sampleRate: SAMPLE_RATE });
   const master = new GainNode(context, { gain: volume ** 2 * MASTER_GAIN });
   master.connect(new DynamicsCompressorNode(context, LIMITER)).connect(context.destination);

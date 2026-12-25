@@ -55,16 +55,22 @@ export default function Sounds() {
   });
 
   useEffect(() => {
-    // Before the handlers of the menus, so that the first click sounds too
+    const sleepHidden = () => (document.hidden ? sleep() : wake());
+
+    // Before the handlers of the menus, so that the first click sounds too. A finger counts only once it's lifted
     window.addEventListener("pointerdown", wake, true);
+    window.addEventListener("pointerup", wake, true);
     window.addEventListener("keydown", wake, true);
     window.addEventListener("focus", wake);
     window.addEventListener("blur", sleep);
+    document.addEventListener("visibilitychange", sleepHidden);
     return () => {
       window.removeEventListener("pointerdown", wake, true);
+      window.removeEventListener("pointerup", wake, true);
       window.removeEventListener("keydown", wake, true);
       window.removeEventListener("focus", wake);
       window.removeEventListener("blur", sleep);
+      document.removeEventListener("visibilitychange", sleepHidden);
     };
   }, []);
 
