@@ -133,6 +133,61 @@
   }
 }
 
+/* A phone shows less of it, but bigger. The same as in `units.ts` */
+@media (pointer: coarse) {
+  .loading:not(.message) {
+    --u: min(100dvh / 540, 100vw / 540, 1px);
+
+    header {
+      top: calc(48 * var(--u));
+      left: calc(48 * var(--u));
+      flex-direction: column;
+      gap: calc(12 * var(--u));
+    }
+
+    /* As many as there is room for. After that the first ones go up and out */
+    .steps {
+      --line: calc(36 * var(--u));
+
+      top: calc(170 * var(--u));
+      left: calc(48 * var(--u));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: round(down, calc(100dvh - 200 * var(--u)), var(--line));
+      overflow: hidden;
+      line-height: var(--line);
+
+      &::after {
+        margin-bottom: auto;
+      }
+    }
+
+    .rings {
+      top: calc(48 * var(--u));
+      right: calc(56 * var(--u));
+    }
+
+    .wordmark {
+      --u: min(100dvh / 1080, 100vw / 1000, 1px);
+    }
+  }
+
+  /* Its edges are where a phone on its side has its camera */
+  @media (orientation: landscape) {
+    .loading:not(.message) {
+      header,
+      .steps {
+        left: calc(110 * var(--u));
+      }
+
+      .rings {
+        right: calc(110 * var(--u));
+      }
+    }
+  }
+}
+
 /* In the flow of the page and never too small, as it also has to fit on a phone */
 .message {
   --u: max(100vh / 1080, 0.7px);

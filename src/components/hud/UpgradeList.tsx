@@ -1,4 +1,5 @@
 import { useTrait } from "koota/react";
+import { IS_TOUCH } from "../../device";
 import { UPGRADES, type UpgradeName } from "../../upgrades/config";
 import { UpgradeLevels } from "../../upgrades/traits";
 import { getUnit, getValue } from "../../upgrades/values";
@@ -8,9 +9,12 @@ import Label from "../world-ui/Label";
 import Shape from "../world-ui/Shape";
 import { BROWN, PAPER } from "../world-ui/theme";
 import { ICON_HEIGHT, ICON_WIDTH } from "./Card";
+import { useHalfSize } from "./units";
 import { upgradeIcons } from "./upgradeIcons";
 
-const STEP = 76;
+const STEP = IS_TOUCH ? 66 : 76;
+/** What an upright phone has over and under the rows, from the first one to the last. On a short one they get closer. */
+const OTHERS_HEIGHT = 530;
 const WIDTH = 330;
 const ICON_SCALE = 0.72;
 const TEXT_X = ICON_WIDTH * ICON_SCALE + 18;
@@ -24,6 +28,9 @@ const names = Object.keys(UPGRADES) as UpgradeName[];
 export default function UpgradeList() {
   const levels = useTrait(world, UpgradeLevels)!;
   const taken = names.filter((name) => levels[name] > 0);
+  const { halfHeight, isPortrait } = useHalfSize();
+  const room = IS_TOUCH && isPortrait ? 2 * halfHeight - OTHERS_HEIGHT : Infinity;
+  const step = Math.min(room / Math.max(taken.length - 1, 1), STEP);
 
   // The others are there too, so that nothing compiles once they show up
   return names.map((name) => {
@@ -34,7 +41,7 @@ export default function UpgradeList() {
     const row = taken.length - 1 - taken.indexOf(name);
 
     return (
-      <group key={name} visible={level > 0} position={[-WIDTH, row * STEP + (ICON_HEIGHT * ICON_SCALE) / 2, 0]}>
+      <group key={name} visible={level > 0} position={[-WIDTH, row * step + (ICON_HEIGHT * ICON_SCALE) / 2, 0]}>
         <group position-x={(ICON_WIDTH * ICON_SCALE) / 2} scale={ICON_SCALE}>
           <Box width={ICON_WIDTH} height={ICON_HEIGHT} color={PAPER} opacity={0.85} />
           <Shape width={ICON_WIDTH} height={ICON_HEIGHT} color={BROWN} opacityNode={upgradeIcons[name]} />

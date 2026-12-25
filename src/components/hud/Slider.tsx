@@ -1,6 +1,7 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { floor, fract, min, positionGeometry, select, step, uniform, uv, vec2 } from "three/tsl";
+import { IS_TOUCH } from "../../device";
 import Shape from "../world-ui/Shape";
 import { boxDistance } from "../world-ui/shapes";
 import { CREAM } from "../world-ui/theme";
@@ -9,11 +10,11 @@ import { sharp } from "./units";
 /** It goes from 0 to this. */
 export const MAX_LEVEL = 20;
 
-const CELL = 9.6;
+const CELL = IS_TOUCH ? 9 : 9.6;
 const CELLS = MAX_LEVEL + 1;
 export const SLIDER_WIDTH = CELLS * CELL;
-/** With some room for the pointer. */
-const HEIGHT = 44;
+/** With some room for the pointer, or for a finger. */
+const HEIGHT = IS_TOUCH ? 63 : 44;
 
 /** Half of the heights of what stands in a cell. */
 const BAR = 9.5;

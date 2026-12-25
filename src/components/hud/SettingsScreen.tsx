@@ -1,3 +1,4 @@
+import { IS_TOUCH } from "../../device";
 import { NORMAL_VOLUME, useSettingsStore } from "../../stores/settingsStore";
 import { toggleFullscreen, useFullscreen } from "./fullscreen";
 import Page from "./Page";
@@ -20,7 +21,7 @@ export default function SettingsScreen() {
       wide
       buttons={[
         {
-          text: "Mouse sensitivity",
+          text: IS_TOUCH ? "Sensitivity" : "Mouse sensitivity",
           hint: "Adjust how fast the camera follows the mouse.",
           slider: {
             level: Math.round(sensitivity * NORMAL_SENSITIVITY),
@@ -38,7 +39,7 @@ export default function SettingsScreen() {
           },
         },
         {
-          text: "Camera shake",
+          text: IS_TOUCH ? "Shake" : "Camera shake",
           hint: "Adjust how much hits and landings shake the camera.",
           slider: {
             level: Math.round(shake * MAX_LEVEL),
@@ -52,12 +53,17 @@ export default function SettingsScreen() {
           value: onOff(fpsCounter),
           onClick: () => setState({ fpsCounter: !fpsCounter }),
         },
-        {
-          text: "Fullscreen",
-          hint: "Play on the whole screen.",
-          value: onOff(fullscreen),
-          onClick: toggleFullscreen,
-        },
+        // An iPhone has none
+        ...(document.fullscreenEnabled
+          ? [
+              {
+                text: "Fullscreen",
+                hint: "Play on the whole screen.",
+                value: onOff(fullscreen),
+                onClick: toggleFullscreen,
+              },
+            ]
+          : []),
       ]}
     />
   );

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import { IS_TOUCH } from "../../device";
 import Box from "../world-ui/Box";
 import Fade from "../world-ui/Fade";
 import usePointer from "./usePointer";
 
-export const CORNER_BUTTON_HEIGHT = 44;
+export const CORNER_BUTTON_HEIGHT = IS_TOUCH ? 66 : 44;
 
 interface CornerButtonProps {
   width: number;

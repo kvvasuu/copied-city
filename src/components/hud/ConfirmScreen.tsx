@@ -11,19 +11,21 @@ import { BACK_LAYER, BROWN, CREAM, DARK_PLATE, FRONT_LAYER } from "../world-ui/t
 import Button from "./Button";
 import { setCursor } from "./cursor";
 import Marker from "./Marker";
+import { useHalfSize } from "./units";
 import useMenuKeys from "./useMenuKeys";
 
-const WIDTH = 780;
+/** With the buttons from the left of the window. */
+const WIDE = { width: 780, buttonWidth: 180, yesLeft: 132, noLeft: 468 };
+/** On an upright phone, where the message takes two lines. */
+const NARROW = { width: 500, buttonWidth: 156, yesLeft: 54, noLeft: 290 };
 const HEIGHT = 355;
-const LEFT = -WIDTH / 2;
 const TOP = HEIGHT / 2;
 const HEADER_HEIGHT = 48;
 
-const BUTTON_WIDTH = 180;
-/** From the left and the top of the window. */
-const YES_LEFT = 132;
-const NO_LEFT = 468;
+/** From the top of the window. */
+const MESSAGE_Y = 80;
 const BUTTONS_Y = 300;
+const LINE_HEIGHT = 40;
 /** From the left edge of a button to the marker. */
 const MARKER_GAP = 41;
 const MARKER_TIME = 0.06;
@@ -33,7 +35,8 @@ const NO = 1;
 
 interface ConfirmScreenProps {
   visible: boolean;
-  message: string;
+  /** In sentences. */
+  message: string[];
   onYes: () => void;
   onNo: () => void;
 }
@@ -42,11 +45,14 @@ interface ConfirmScreenProps {
 export default function ConfirmScreen({ visible, message, onYes, onNo }: ConfirmScreenProps) {
   const marker = useRef<Group>(null);
   const [chosen, setChosen] = useState(NO);
-  const [markerX] = useState(() => spring.create(NO_LEFT));
+  const isNarrow = 2 * useHalfSize().halfWidth < WIDE.width;
+  const { width, buttonWidth, yesLeft, noLeft } = isNarrow ? NARROW : WIDE;
+  const lines = isNarrow ? message : [message.join(" ")];
+  const [markerX] = useState(() => spring.create(noLeft));
 
   const buttons = [
-    { text: "Yes", left: YES_LEFT, onClick: onYes },
-    { text: "No", left: NO_LEFT, onClick: onNo },
+    { text: "Yes", left: yesLeft, onClick: onYes },
+    { text: "No", left: noLeft, onClick: onNo },
   ];
 
   const choose = (index: number) => {
@@ -77,12 +83,13 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
 
   return (
     <Fade visible={visible}>
-      <group position={[LEFT, TOP, 0]}>
+      {/* A new one for each width, as materials keep the nodes they started with */}
+      <group key={width} position={[-width / 2, TOP, 0]}>
         <Box
-          width={WIDTH}
+          width={width}
           height={HEADER_HEIGHT}
           color={DARK_PLATE}
-          position={[WIDTH / 2, -HEADER_HEIGHT / 2, 0]}
+          position={[width / 2, -HEADER_HEIGHT / 2, 0]}
           renderOrder={BACK_LAYER - 1}
         />
         <Box width={24} height={24} color={CREAM} position={[30, -HEADER_HEIGHT / 2, 0]} renderOrder={FRONT_LAYER} />
@@ -91,16 +98,25 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
         </Label>
 
         <Box
-          width={WIDTH}
+          width={width}
           height={HEIGHT - HEADER_HEIGHT}
           color={CREAM}
-          position={[WIDTH / 2, -(HEIGHT + HEADER_HEIGHT) / 2, 0]}
+          position={[width / 2, -(HEIGHT + HEADER_HEIGHT) / 2, 0]}
           renderOrder={BACK_LAYER - 1}
         />
-        <Label size={26} letterSpacing={1.5} color={BROWN} anchor="left" position={[28, -80, 0]}>
-          {message}
-        </Label>
-        <Box width={WIDTH - 24} height={2} color={BROWN} opacity={0.3} position={[WIDTH / 2, -241, 0]} />
+        {lines.map((line, index) => (
+          <Label
+            key={line}
+            size={26}
+            letterSpacing={1.5}
+            color={BROWN}
+            anchor="left"
+            position={[28, -MESSAGE_Y - index * LINE_HEIGHT, 0]}
+          >
+            {line}
+          </Label>
+        ))}
+        <Box width={width - 24} height={2} color={BROWN} opacity={0.3} position={[width / 2, -241, 0]} />
 
         <group ref={marker} position-y={-BUTTONS_Y}>
           <Marker />
@@ -110,7 +126,7 @@ export default function ConfirmScreen({ visible, message, onYes, onNo }: Confirm
             <Button
               text={text}
               chosen={index === chosen}
-              width={BUTTON_WIDTH}
+              width={buttonWidth}
               outlined={false}
               onPaper
               {...(visible && {

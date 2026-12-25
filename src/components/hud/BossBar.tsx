@@ -8,6 +8,7 @@ import { Vector3, type Camera, type Group } from "three";
 import { abs, length, max, min, mod, positionGeometry, select, uniform, vec2 } from "three/tsl";
 import { Boss } from "../../boss/traits";
 import { Health } from "../../combat/traits";
+import { IS_TOUCH } from "../../device";
 import { Position } from "../../ecs/traits";
 import { Landing } from "../../enemies/traits";
 import { afterSeconds, gameTime } from "../../gameClock";
@@ -43,8 +44,12 @@ const BAR = { width: 150, height: 5 };
 const LINE_WIDTH = 564;
 /** Where the line goes up to, as a part of the way from the middle of the screen to its top. */
 const TOP = 0.54;
-/** How close to the edges of the screen the bar gets, when the boss is out of it. */
-const MARGIN = { x: 210, y: 90 };
+/** How close to the edges of the screen the bar gets, when the boss is out of it. On a phone it stays under the button. */
+const MARGIN = { x: 210, y: IS_TOUCH ? 148 : 90 };
+/** On a phone the line goes as far up as it can, over what the pod says. */
+const getTop = (halfHeight: number) => (IS_TOUCH ? halfHeight - MARGIN.y : TOP * halfHeight);
+/** Between the ends of the thin line and the edges of a narrow screen. */
+const LINE_MARGIN = 30;
 /** Over the ground under the boss, in meters. */
 const ANCHOR_HEIGHT = 4.6;
 /** How slowly it follows, and how slowly lost life leaves it. */
@@ -106,7 +111,7 @@ function findOnScreen({ x, z }: Vector3, camera: Camera, halfWidth: number, half
   const maxX = halfWidth - MARGIN.x;
   const maxY = halfHeight - MARGIN.y;
   target[0] = isBehind ? side * maxX : clamp(anchor.x * halfWidth, -maxX, maxX);
-  target[1] = isBehind ? TOP * halfHeight : clamp(anchor.y * halfHeight, 0, maxY);
+  target[1] = isBehind ? getTop(halfHeight) : clamp(anchor.y * halfHeight, 0, maxY);
 }
 
 /** Warns of the boss with a strip over the screen. That turns into the bar of its life, which stays over it. */
@@ -156,7 +161,7 @@ export default function BossBar() {
     stripHeight.value = lerp(STRIP_HEIGHT / 2, BAR.height, close);
     barOpacity.value = smoothstep(0.6, 1, close);
     barWidth.value = lerp(halfWidth, BAR.width, shorten);
-    lineWidth.value = lerp(LINE_WIDTH, BAR.width, shorten);
+    lineWidth.value = lerp(Math.min(LINE_WIDTH, halfWidth - LINE_MARGIN), BAR.width, shorten);
     lineY.value = lerp(-18, 14, close);
     name.current.position.y = lerp(-52, 32, close);
 
@@ -171,7 +176,7 @@ export default function BossBar() {
     findOnScreen(boss.get(Position)!, game.getState().camera, halfWidth, halfHeight);
     const follow = smoothstep(FOLLOW[0], FOLLOW[1], time);
     target[0] *= follow;
-    target[1] = lerp(TOP * halfHeight, target[1], follow);
+    target[1] = lerp(getTop(halfHeight), target[1], follow);
     if (rise === 1) spring2.damp(place, target, FOLLOW_TIME, uiClock.delta);
     else {
       place.value[0] = target[0];

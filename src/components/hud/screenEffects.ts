@@ -18,6 +18,7 @@ import {
   vec2,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { IS_TOUCH } from "../../device";
 import { NEVER, progressSince, towerPulse } from "../scene/interactive/eventProgress";
 import { boxDistance } from "../world-ui/shapes";
 import { LIGHT, RED } from "../world-ui/theme";
@@ -40,15 +41,16 @@ const light = displayColor(LIGHT);
 /** Brighter than the one of the theme, because it's thin and gone in a moment. */
 const alarm = displayColor(RED).mul(1.4);
 
-/** Of the bars of cinematic shots, as a part of the screen. */
+/** Of the bars of cinematic shots, as a part of the screen, and at least, for a phone on its side. */
 export const BAR_HEIGHT = 0.09;
+export const MIN_BAR_HEIGHT = 76;
 /** Of the shadow along the edges. */
 const SHADOW_WIDTH = 400;
 /** Top left corner and size of the logo. */
 const LOGO_MARGIN = 32;
 const LOGO_SIZE = 80;
-/** Left end and middle of the bar of life, and how long it is. */
-const LIFE_LEFT = 92;
+/** Left end and middle of the bar of life, and how long it is. An upright phone needs room for a button next to it. */
+const LIFE_LEFT = IS_TOUCH ? 62 : 92;
 const LIFE_TOP = 63.5;
 const LIFE_WIDTH = 351;
 /** How long a hit tears it into rows, in seconds, how high they are and how far they can jump. */
@@ -125,7 +127,8 @@ function lifeBar(color: Node<"vec3">) {
 /** What lies over the whole picture: a shadow along the edges, the bars of cinematic shots, the logo and the life. */
 export function screenEffects(picture: Node<"vec3">) {
   const shadow = edgeShadow.mul(0.25).mul(menuGrid.add(1));
-  const bars = step(float(0.5).sub(cinematicBars.mul(BAR_HEIGHT)), screenUV.y.sub(0.5).abs()).mul(0.4);
+  const barHeight = max(BAR_HEIGHT, float(MIN_BAR_HEIGHT).div(screenHeight));
+  const bars = step(float(0.5).sub(cinematicBars.mul(barHeight)), screenUV.y.sub(0.5).abs()).mul(0.4);
 
   const shaded = grid(picture, menuGrid).mul(shadow.oneMinus()).mul(bars.oneMinus());
   return lifeBar(mix(shaded, light, sharp(logoDistance()).mul(logoOpacity)));

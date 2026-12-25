@@ -3,6 +3,7 @@ import { clamp } from "math";
 import { spring } from "math/time";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
+import { IS_TOUCH } from "../../device";
 import { playSound } from "../../sound/sounds";
 import { uiClock, wakeUi } from "../../uiClock";
 import Box from "../world-ui/Box";
@@ -15,17 +16,18 @@ import Marker from "./Marker";
 import Slider, { MAX_LEVEL, SLIDER_WIDTH, type SliderProps } from "./Slider";
 import useMenuKeys from "./useMenuKeys";
 
-const STEP = 76;
+const STEP = IS_TOUCH ? 63 : 76;
 const BUTTONS_LEFT = 67;
 const MARKER_TIME = 0.06;
 
-const WIDTH = 503;
+/** On a phone they fit in its width. */
+const WIDTH = IS_TOUCH ? 390 : 503;
 /** For the buttons with a value or a slider on the right. */
-const WIDE_WIDTH = 745;
-const WIDE_EXTENSION = 58;
+const WIDE_WIDTH = IS_TOUCH ? 420 : 745;
+const WIDE_EXTENSION = IS_TOUCH ? 8 : 58;
 /** From the right edge of a button. */
 const VALUE_MARGIN = 19;
-const SLIDER_MARGIN = 54;
+const SLIDER_MARGIN = IS_TOUCH ? 10 : 54;
 
 export const getListHeight = (length: number) => (length - 1) * STEP + BUTTON_HEIGHT;
 

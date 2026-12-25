@@ -1,5 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { useState } from "react";
+import { IS_TOUCH } from "../../device";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { useStatusStore } from "../../stores/statusStore";
 import Label from "../world-ui/Label";
@@ -8,7 +9,8 @@ import { useHalfSize } from "./units";
 
 /** How often the number changes, in milliseconds. */
 const INTERVAL = 500;
-const MARGIN = 32;
+/** From the right and from the top of the screen. On a phone it's under the button of the pause. */
+const MARGIN = IS_TOUCH ? { x: 40, y: 118 } : { x: 32, y: 32 };
 
 function Counter() {
   const playing = useStatusStore((state) => state.gameStarted && !state.paused);
@@ -32,7 +34,7 @@ function Counter() {
   });
 
   return (
-    <group visible={playing} position={[halfWidth - MARGIN, halfHeight - MARGIN, 0]}>
+    <group visible={playing} position={[halfWidth - MARGIN.x, halfHeight - MARGIN.y, 0]}>
       <Label size={20} color={CREAM} anchor="right">
         {String(fps)}
       </Label>
