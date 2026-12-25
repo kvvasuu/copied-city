@@ -147,7 +147,8 @@
 
     /* As many as there is room for. After that the first ones go up and out */
     .steps {
-      --line: calc(36 * var(--u));
+      /* Safari has lines of whole pixels only */
+      --line: round(36 * var(--u), 1px);
 
       top: calc(170 * var(--u));
       left: calc(48 * var(--u));
