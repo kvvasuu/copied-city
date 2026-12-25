@@ -28,6 +28,8 @@ import TowerVictory from "./TowerVictory";
 /** Mouse look of each player camera. Also on the right button, which takes over the mouse while it is held to zoom. */
 const FOLLOW_LOOK = { axes: { x: "horizontal", y: "vertical" }, gain: 0.25, zoomAxis: "zoom" };
 const FIRST_PERSON_LOOK = { axes: { x: "pan", y: "tilt" }, gain: 0.15, zoomAxis: "zoom" };
+/** A finger has less room than a mouse. `useThumbs` keeps the ones that move the player or press a button. */
+const TOUCH_LOOK = { axes: { x: "horizontal", y: "vertical" }, gain: 0.4 };
 
 /** How far the follow camera starts, as the natural log of a multiple of its orbits. The wheel goes from half to twice. */
 const DEFAULT_ZOOM = Math.log(1.3);
@@ -86,6 +88,7 @@ function Cameras() {
   const shake = useSettingsStore((state) => state.shake);
   const followLook = useLook(FOLLOW_LOOK);
   const firstPersonLook = useLook(FIRST_PERSON_LOOK);
+  const touchLook = useLook(TOUCH_LOOK);
   const isPortrait = useThree(({ size }) => size.width < size.height);
 
   const orbitRef = useRef<OrbitFollowBodyThree>(null);
@@ -128,9 +131,7 @@ function Cameras() {
         />
         <InputController
           mouseButtons={{ left: followLook, right: followLook }}
-          touches={{
-            one: { axes: { x: "horizontal", y: "vertical" } },
-          }}
+          touches={{ one: touchLook }}
           suppressContextMenu
           blendThreshold={0.7}
           enabled={!locked}

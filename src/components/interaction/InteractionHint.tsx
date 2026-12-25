@@ -1,6 +1,7 @@
 import type { Entity } from "koota";
 import { useTag } from "koota/react";
 import type { Vector3Tuple } from "three";
+import { IS_TOUCH } from "../../device";
 import { IsFocused } from "../../interaction/traits";
 import Billboard from "../world-ui/Billboard";
 import Box from "../world-ui/Box";
@@ -13,7 +14,7 @@ interface InteractionHintProps {
   entity: Entity;
   showLine?: boolean;
   labelPosition?: Vector3Tuple;
-  /** What `E` does, where it isn't clear. `textWidth` is in pixels. */
+  /** What `E` or a tap does, where it isn't clear. `textWidth` is in pixels. */
   text?: string;
   textWidth?: number;
   /** What it is, over the key. */
@@ -24,6 +25,7 @@ const LINE_HEIGHT = 0.4;
 
 /** In pixels, with the plate for the text next to the key. */
 const KEY_SIZE = 80;
+const KEY = IS_TOUCH ? { text: "Tap", textSize: 25, size: 60 } : { text: "E", textSize: 36, size: 52 };
 const PLATE_HEIGHT = 56;
 const PLATE_GAP = 8;
 const PLATE_MARGIN = 18;
@@ -60,10 +62,10 @@ export default function InteractionHint({
   return (
     <group position={labelPosition}>
       <Fade visible={show}>
-        <Billboard position={[0, showLine ? LINE_HEIGHT : 0, 0]}>
+        <Billboard position={[0, showLine ? LINE_HEIGHT : 0, 0]} phoneScale={1.5}>
           <Box width={KEY_SIZE} height={KEY_SIZE} color={LIGHT} />
-          <Box width={52} height={52} radius={26} color={BROWN} renderOrder={FRONT_LAYER} />
-          <Label size={36}>E</Label>
+          <Box width={KEY.size} height={KEY.size} radius={KEY.size / 2} color={BROWN} renderOrder={FRONT_LAYER} />
+          <Label size={KEY.textSize}>{KEY.text}</Label>
           {caption && (
             <Label
               size={25}

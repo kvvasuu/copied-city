@@ -1,6 +1,7 @@
 import { useQueryFirst, useTrait } from "koota/react";
 import { useEffect, useState } from "react";
 import { Armored, HasDeflected } from "../../combat/traits";
+import { IS_TOUCH } from "../../device";
 import { afterSeconds } from "../../gameClock";
 import { Guide } from "../../guide/traits";
 import { useRecordStore } from "../../stores/recordStore";
@@ -13,14 +14,36 @@ import Label from "../world-ui/Label";
 import Note from "../world-ui/Note";
 import { CREAM } from "../world-ui/theme";
 
-const HINTS = [
+interface Hint {
+  lesson: string;
+  keys?: string[];
+  action: string;
+  width?: number;
+}
+
+const KEY_HINTS: Hint[] = [
   { lesson: "move", keys: ["W", "A", "S", "D"], action: "Move" },
-  { lesson: "follow", action: "Follow the light to the tower", width: 406 },
   { lesson: "shoot", keys: ["Left mouse"], action: "Shoot" },
-  { lesson: "collect", action: "Drops repair the tower", width: 331 },
   { lesson: "lock", keys: ["Q"], action: "Lock on" },
   { lesson: "dash", keys: ["Shift"], action: "Dash into armor", width: 336 },
 ];
+const TOUCH_HINTS: Hint[] = [
+  { lesson: "move", keys: ["Left thumb"], action: "Move" },
+  { lesson: "look", keys: ["Right thumb"], action: "Look around", width: 336 },
+  { lesson: "shoot", action: "The pod shoots on its own", width: 380 },
+  { lesson: "lock", keys: ["Tap"], action: "Lock on" },
+  { lesson: "dash", keys: [">>"], action: "Dash into armor", width: 306 },
+];
+const HINTS: Hint[] = [
+  ...(IS_TOUCH ? TOUCH_HINTS : KEY_HINTS),
+  { lesson: "follow", action: "Follow the light to the tower", width: 406 },
+  { lesson: "collect", action: "Drops repair the tower", width: 331 },
+];
+
+/** What a run on the road starts with, one after the other, and how long it shows each, in seconds. */
+const START_LESSONS = IS_TOUCH ? ["move", "look"] : ["move"];
+const START_DELAY = 1;
+const START_TIME = 5;
 
 /**
  * What the training teaches now, until the player has done it. In a fight only how to break armor, once shots bounce
@@ -40,11 +63,11 @@ function useLesson() {
  * where to go, for who has never got there.
  */
 export default function Manual() {
-  const [isStart, setStart] = useState(false);
+  const [startLesson, setStartLesson] = useState<string>();
   const towerReached = useRecordStore((state) => state.towerReached);
   const { goal, trained } = useTrait(world, Guide)!;
   const isLeaving = trained && goal === 0 && !towerReached;
-  const current = useLesson() ?? (isStart ? "move" : isLeaving ? "follow" : undefined);
+  const current = useLesson() ?? startLesson ?? (isLeaving ? "follow" : undefined);
 
   const gameStarted = useStatusStore((state) => state.gameStarted);
   const onRoad = useStatusStore((state) => state.gameStarted && state.start === "road");
@@ -52,12 +75,12 @@ export default function Manual() {
 
   useEffect(() => {
     if (!onRoad) return;
-    const cancelShow = afterSeconds(1, () => setStart(true));
-    const cancelHide = afterSeconds(6, () => setStart(false));
+    const cancels = [...START_LESSONS, undefined].map((lesson, index) =>
+      afterSeconds(START_DELAY + index * START_TIME, () => setStartLesson(lesson)),
+    );
     return () => {
-      cancelShow();
-      cancelHide();
-      setStart(false);
+      cancels.forEach((cancel) => cancel());
+      setStartLesson(undefined);
     };
   }, [onRoad]);
 

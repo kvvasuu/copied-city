@@ -7,7 +7,8 @@ import { Position, Velocity } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
 import { playSound } from "../sound/sounds";
 import { useCameraStore } from "../stores/cameraStore";
-import { IsLocked, Lockable } from "../targeting/traits";
+import { Lockable } from "../targeting/traits";
+import { getTarget } from "../targeting/values";
 import { Time } from "../time/traits";
 import castHittables from "./castHittables";
 import { MUZZLE_DISTANCE, RANGE, SPEED, SPREAD, WRECK_MUZZLE_DISTANCE } from "./config";
@@ -54,14 +55,14 @@ export const shootingActions = createActions((world) => {
   };
 
   return {
-    /** Shoots from the player at the locked target, or else around what is in the middle of the screen. */
+    /** Shoots from the player at the target, or else around what is in the middle of the screen. */
     fire: (camera: Camera) => {
       characterStatus.renderPosition.toArray(from);
-      const locked = world.queryFirst(IsLocked);
-      if (locked) aimAt(locked);
+      const target = getTarget(world);
+      if (target) aimAt(target);
       else aimAhead(camera);
       vec3.normalize(direction, vec3.subtract(direction, aim, from));
-      if (!locked && !useCameraStore.getState().zoomed) {
+      if (!target && !useCameraStore.getState().zoomed) {
         vec3.scaleAndAdd(direction, direction, random.inSphere(stray, Math.random), SPREAD);
         vec3.normalize(direction, direction);
       }

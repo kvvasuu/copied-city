@@ -2,6 +2,7 @@ import type { Obstacles } from "@pmndrs/klipp";
 import { createQuery, system, type Entity, type World } from "koota";
 import { degreesToRadians, vec2, vec3 } from "math";
 import { Vector3, type Camera } from "three";
+import { IS_TOUCH } from "../device";
 import { moveTag } from "../ecs/moveTag";
 import { Position } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
@@ -16,6 +17,8 @@ const LOCK_DISTANCE = 25;
 const RELEASE_DISTANCE = 30;
 /** How far from the middle of the screen a target can be. */
 const MIN_ALIGNMENT = Math.cos(degreesToRadians(40));
+/** With fingers the pod shoots at it on its own. So it stays with one until another is this much closer to there. */
+const STICKINESS = IS_TOUCH ? 0.03 : 0;
 
 const lockables = createQuery(Lockable, Position);
 
@@ -32,10 +35,14 @@ function isWithin(entity: Entity, maxDistance: number) {
   return distance > MIN_DISTANCE && distance < maxDistance;
 }
 
+/** With fingers a target can't be past the sides of the screen either, which are close on an upright phone. */
+const getMinAlignment = ({ projectionMatrix }: Camera) =>
+  IS_TOUCH ? Math.max(MIN_ALIGNMENT, 1 / Math.hypot(1, 1 / projectionMatrix.elements[0])) : MIN_ALIGNMENT;
+
 /** The target in reach and in sight that is the nearest to the middle of the screen. */
 function findCandidate(world: World, camera: Camera, obstacles: Obstacles | null) {
   let best: Entity | undefined;
-  let bestAlignment = MIN_ALIGNMENT;
+  let bestAlignment = getMinAlignment(camera);
 
   camera.position.toArray(from);
   camera.getWorldDirection(direction).toArray(ahead);
@@ -44,7 +51,8 @@ function findCandidate(world: World, camera: Camera, obstacles: Obstacles | null
 
     const { x, y, z } = entity.get(Position)!;
     vec3.subtract(way, vec3.set(to, x, y + entity.get(Lockable)!.height / 2, z), from);
-    const alignment = vec3.dot(way, ahead) / vec3.length(way);
+    const stickiness = entity.has(IsLockCandidate) ? STICKINESS : 0;
+    const alignment = vec3.dot(way, ahead) / vec3.length(way) + stickiness;
     if (alignment <= bestAlignment || (obstacles && obstacles.cast(from, to, 0) < 1)) continue;
 
     best = entity;
