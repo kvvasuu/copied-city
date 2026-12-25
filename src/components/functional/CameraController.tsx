@@ -138,7 +138,7 @@ function Cameras() {
         />
         {/* On its own, as it works while locked too */}
         <InputController
-          pinch={{ axis: "radial" }}
+          pinch={{ axis: "radial", invert: true }}
           wheel={{ axis: "radial", gain: 0.003, invert: true }}
           blendThreshold={0.7}
         />
