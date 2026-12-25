@@ -1,9 +1,11 @@
 import { BlendHints } from "@pmndrs/klipp";
 import { Aim, Body, Extension, InputController, Noise, VirtualCamera } from "@pmndrs/klipp/react";
 import type { OrbitFollowBodyThree, PanTiltAimThree } from "@pmndrs/klipp/three";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useQueryFirst } from "koota/react";
 import { radiansToDegrees } from "math";
-import { useMemo, useRef } from "react";
+import { spring } from "math/time";
+import { useMemo, useRef, useState } from "react";
 import { Position } from "../../ecs/traits";
 import { characterStatus, STARTS } from "../../player/characterStatus";
 import { useCameraStore } from "../../stores/cameraStore";
@@ -30,18 +32,48 @@ const FIRST_PERSON_LOOK = { axes: { x: "pan", y: "tilt" }, gain: 0.15, zoomAxis:
 /** How far the follow camera starts, as the natural log of a multiple of its orbits. The wheel goes from half to twice. */
 const DEFAULT_ZOOM = Math.log(1.3);
 
+/**
+ * Of the screen, as its width by its height. On a narrower one, like an upright phone, the view gets wider to show as much
+ * to the sides. In a cutscene that has to be more.
+ */
+const MIN_ASPECT = 0.62;
+const MIN_CINEMATIC_ASPECT = 1;
+const WIDEN_TIME = 0.15;
+/** From the player to the camera, in meters. It is over the shoulder, but on an upright phone there is no room for that. */
+const SHOULDER = 0.3;
+/** How long the follow camera takes to catch up with the player, in seconds. The sides of an upright phone are close. */
+const CATCH_UP_TIME = 0.1;
+const UPRIGHT_CATCH_UP_TIME = 0.05;
+
 /** `look` with the sensitivity from the settings. */
 function useLook<T extends { gain: number }>(look: T) {
   const sensitivity = useSettingsStore((state) => state.sensitivity);
   return useMemo(() => ({ ...look, gain: look.gain * sensitivity }), [look, sensitivity]);
 }
 
-/** Where the menu shows the player. */
+/** Keeps the shots of all the cameras wide enough. */
+function useMinAspect() {
+  const [zoom] = useState(() => spring.create(1));
+
+  useFrame(({ camera, size, delta }) => {
+    const minAspect = useCameraStore.getState().cinematicMode ? MIN_CINEMATIC_ASPECT : MIN_ASPECT;
+    const target = Math.min(size.width / size.height / minAspect, 1);
+    if (zoom.value === target) return;
+    // Klipp sets the lens and leaves the zoom alone
+    camera.zoom = spring.damp(zoom, target, WIDEN_TIME, delta).value;
+    camera.updateProjectionMatrix();
+  });
+}
+
+/** Where the menu shows the player, and how far that is from the middle of the screen, also of an upright phone. */
 const MENU_TARGET = STARTS.road.position;
+const MENU_PLACE: [number, number] = [0.2, 0];
+const UPRIGHT_MENU_PLACE: [number, number] = [0.08, 0.2];
 
 /** Goes inside the `<Klipp>` in App, which also holds the city's `<MeshObstacles>`. */
 export function CameraController() {
   const run = useStatusStore((state) => state.run);
+  useMinAspect();
   return <Cameras key={run} />;
 }
 
@@ -54,6 +86,7 @@ function Cameras() {
   const shake = useSettingsStore((state) => state.shake);
   const followLook = useLook(FOLLOW_LOOK);
   const firstPersonLook = useLook(FIRST_PERSON_LOOK);
+  const isPortrait = useThree(({ size }) => size.width < size.height);
 
   const orbitRef = useRef<OrbitFollowBodyThree>(null);
   const panTiltRef = useRef<PanTiltAimThree>(null);
@@ -71,7 +104,7 @@ function Cameras() {
         <Extension.GroupFraming
           members={[{ target: MENU_TARGET, radius: 0.5 }]}
           padding={0.1}
-          screenPosition={[0.2, 0]}
+          screenPosition={isPortrait ? UPRIGHT_MENU_PLACE : MENU_PLACE}
           fitMode="rigid"
         />
         <PointerDriftPiece />
@@ -86,7 +119,7 @@ function Cameras() {
             center: { height: 0.4, radius: 1.5 },
             bottom: { height: -1, radius: 0.8 },
           }}
-          damping={0.1}
+          damping={isPortrait ? UPRIGHT_CATCH_UP_TIME : CATCH_UP_TIME}
           orbitStyle="threeRing"
           horizontal={{ center: startAngle, damping: 0.05, recentering }}
           vertical={{ damping: 0.05, recentering }}
@@ -128,7 +161,7 @@ function Cameras() {
           }}
           terrain={terrain?.current}
         />
-        <Extension.CameraOffset offset={[0.3, 0.4, 0]} />
+        <Extension.CameraOffset offset={[isPortrait ? 0 : SHOULDER, 0.4, 0]} />
 
         <PlayerLens fov={gameStarted ? 80 : 75} dashFov={100} fovDamping={0.3} />
         <Noise.ImpulseListener gain={shake} shake={{ rotationAmplitude: [3, 1, 3], frequencyGain: 8 }} />
