@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import { Destroyed, Shards } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
 import { throwDebris } from "./bursts";
-import { PIECES, REACH, SPEED } from "./config";
+import { PIECES, PUSH, REACH, SPEED } from "./config";
 
 const Added = createAdded();
 const justDestroyed = query(R(Position, Velocity, Shards, Destroyed), Added(Destroyed));
@@ -19,6 +19,7 @@ export const leaveDebris = system((world) => {
       amount: Math.round(PIECES * (2 * shape.radius) ** 1.5),
       speed: SPEED[kind],
       reach: REACH[kind],
+      push: PUSH.burst,
       isLight: isArmor,
     });
   });

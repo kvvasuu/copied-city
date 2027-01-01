@@ -3,7 +3,7 @@ import { lerp, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
 import { throwDebris } from "../debris/bursts";
-import { REACH, SPEED, TOWER_PIECES } from "../debris/config";
+import { PUSH, REACH, SPEED, TOWER_PIECES } from "../debris/config";
 import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { enemyActions } from "../enemies/actions";
@@ -54,6 +54,7 @@ export const defeatActions = createActions((world) => {
         amount: TOWER_PIECES,
         speed: SPEED.tower,
         reach: REACH.tower,
+        push: PUSH.burst,
         isLight: true,
       });
       raiseDust(tower, [0, 0.3, 0], 6, 2.6);

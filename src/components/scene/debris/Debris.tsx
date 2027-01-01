@@ -2,15 +2,19 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import type { Mesh } from "three";
 import type { WebGPURenderer } from "three/webgpu";
-import { debris } from "../../../debris/bursts";
-import { MAX_PIECES } from "../../../debris/config";
+import { debris, pushDebris } from "../../../debris/bursts";
+import { MAX_PIECES, PUSH, REACH } from "../../../debris/config";
 import { characterStatus } from "../../../player/characterStatus";
 import { useStatusStore } from "../../../stores/statusStore";
 import { Time } from "../../../time/traits";
 import { world } from "../../../world";
+import useImpact from "../../player/useImpact";
 import { useCity } from "../static-models/CopiedCity";
 import { drawHeightMap } from "./heightMap";
 import { clearPieces, createPiece, createPieceMaterial, movePieces, throwPieces, uniforms } from "./pieces";
+
+/** From the middle of the player to the ground as it lands, in meters. */
+const GROUND_DISTANCE = 1;
 
 const geometry = createPiece();
 const material = createPieceMaterial();
@@ -23,6 +27,12 @@ export default function Debris() {
   const { nodes } = useCity();
 
   useLayoutEffect(() => drawHeightMap([nodes.Buildings.geometry, nodes.Ground.geometry]), [nodes]);
+
+  useImpact(([, landed], strength) => {
+    if (landed === 0) return;
+    const { position } = characterStatus;
+    pushDebris(position.clone().setY(position.y - GROUND_DISTANCE), REACH.landing, PUSH.landing * strength);
+  });
 
   useFrame(() => {
     const { sceneRendered } = useStatusStore.getState();
@@ -39,7 +49,8 @@ export default function Debris() {
     }
 
     for (const burst of debris.bursts) {
-      hasPieces.current = true;
+      if (burst.amount > 0) hasPieces.current = true;
+      if (!hasPieces.current) continue;
       amount.value = Math.min(burst.amount, MAX_PIECES);
       seed.value++;
       light.value = burst.isLight ? 1 : 0;
@@ -48,6 +59,7 @@ export default function Debris() {
       burstUniforms.velocity.value.copy(burst.velocity);
       burstUniforms.speed.value = burst.speed;
       burstUniforms.reach.value = burst.reach;
+      burstUniforms.push.value = burst.push;
       renderer.compute(throwPieces);
       oldest.value = (oldest.value + amount.value) % MAX_PIECES;
     }

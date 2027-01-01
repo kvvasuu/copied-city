@@ -27,23 +27,26 @@ import {
 import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import {
   BOUNCE,
+  DUST,
   GRAVITY,
   KICK,
   KICK_REACH,
   MAX_PIECES,
   PIECE_SIZE,
-  PUSH,
   REST_SPEED,
   SETTLE,
   SHRINKING,
   SLIDE,
   STEP,
 } from "../../../debris/config";
+import { gameTime } from "../../../gameClock";
 import { CELL_SIZE, CELLS, EXTENT, heightMap } from "./heightMap";
 
 const COLORS = { dark: "#37342d", light: "#b5ae98", hot: "#ff2a12" };
 /** The slowest and the fastest that the hot ones glow at, in meters per second. */
 const HOT_SPEED = { min: 5, max: 10 };
+/** How long they stay hot after they flew off, in seconds. A dash can't make the old ones glow. */
+const COOL_TIME = 1;
 /** How low the flat side of a piece is, as a part of its size. */
 const BOTTOM = -0.35;
 
@@ -51,6 +54,8 @@ const BOTTOM = -0.35;
 const places = instancedArray(MAX_PIECES, "vec4");
 /** The velocity of each piece, and how far it has turned in radians. */
 const motions = instancedArray(MAX_PIECES, "vec4");
+/** When each piece flew off, in seconds of the game. */
+const births = instancedArray(MAX_PIECES, "float");
 
 export const uniforms = {
   delta: uniform(0),
@@ -67,6 +72,7 @@ export const uniforms = {
   velocity: uniform(new Vector3()),
   speed: uniform(0),
   reach: uniform(0),
+  push: uniform(0),
   light: uniform(0),
 };
 
@@ -91,7 +97,7 @@ export const clearPieces = Fn(() => {
 
 /** Puts the pieces of a burst in place of the oldest ones, and pushes away the others around it. */
 export const throwPieces = Fn(() => {
-  const { amount, seed, origin, spread, velocity, speed, reach, light } = uniforms;
+  const { amount, seed, origin, spread, velocity, speed, reach, push, light } = uniforms;
   const place = places.element(instanceIndex);
   const motion = motions.element(instanceIndex);
   const random = (index: number) => hash(instanceIndex.add(seed.mul(7919)).add(uint(index * 104729)));
@@ -106,11 +112,12 @@ export const throwPieces = Fn(() => {
     const thrown = direction.mul(speed).mul(mix(0.25, 1, random(6)));
     place.assign(vec4(origin.add(offset), size.add(light)));
     motion.assign(vec4(thrown.add(velocity.mul(mix(0.4, 1.2, random(7)))), random(8).mul(2 * Math.PI)));
+    births.element(instanceIndex).assign(gameTime);
   }).Else(() => {
     // From a bit below, so that they fly up
     const away = place.xyz.sub(origin).add(vec3(0, 0.6, 0)).toVar();
     const strength = smoothstep(0, reach, length(away)).oneMinus().mul(mix(0.5, 1, random(9)));
-    motion.xyz.addAssign(normalize(away).mul(strength).mul(PUSH));
+    motion.xyz.addAssign(normalize(away).mul(strength).mul(push));
   });
 })()
   .compute(MAX_PIECES)
@@ -191,6 +198,7 @@ export function createPieceMaterial() {
   const place = places.toAttribute();
   const motion = motions.toAttribute();
   const light = step(1, place.w);
+  const since = gameTime.sub(births.toAttribute());
 
   const size = place.w.sub(light).mul(smoothstep(0, SHRINKING * MAX_PIECES, age.toFloat()));
   const eitherWay = (seed: number) => select(own(seed).greaterThan(0.5), 1, -1);
@@ -205,9 +213,13 @@ export function createPieceMaterial() {
   const material = new MeshStandardNodeMaterial({ flatShading: true });
   material.positionNode = rotate(positionGeometry.mul(vec3(1, flatness, narrowness)).mul(size), turn).add(place.xyz);
   const shade = mix(0.75, 1.15, own(7));
-  material.colorNode = mix(color(COLORS.dark), color(COLORS.light), light).mul(shade).toVarying();
+  const dust = smoothstep(DUST.start, DUST.end, since).mul(DUST.amount);
+  const clean = mix(color(COLORS.dark), color(COLORS.light), light);
+  material.colorNode = mix(clean, color(DUST.color), dust).mul(shade).toVarying();
   // What just flew off an enemy
-  const heat = smoothstep(HOT_SPEED.min, HOT_SPEED.max, length(motion.xyz)).mul(light.oneMinus());
+  const heat = smoothstep(HOT_SPEED.min, HOT_SPEED.max, length(motion.xyz))
+    .mul(smoothstep(0, COOL_TIME, since).oneMinus())
+    .mul(light.oneMinus());
   material.emissiveNode = color(COLORS.hot).mul(heat).mul(3).toVarying();
   return material;
 }
