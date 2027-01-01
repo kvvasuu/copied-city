@@ -182,7 +182,7 @@ export function createPiece() {
     [-0.1, 0.6, 0.1],
   ];
   const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new Float32BufferAttribute([a, c, b, a, b, d, b, c, d, c, a, d].flat(), 3));
+  geometry.setAttribute("position", new Float32BufferAttribute([a, b, c, a, d, b, b, d, c, c, d, a].flat(), 3));
   geometry.computeVertexNormals();
   return geometry;
 }

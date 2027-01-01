@@ -1,7 +1,8 @@
 // To tune by eye: how many pieces there are, how big they are and how far they fly
 
 /**
- * What something with a radius of half a meter leaves. A runner is smaller and leaves 15, a heavy one with its armor 95.
+ * What something with a radius of half a meter leaves. A runner leaves 0.6 of that, and a heavy one with
+ * its armor 4 times as much.
  */
 export const PIECES = 12;
 /** What the tower leaves as it falls apart. */
