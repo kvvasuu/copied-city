@@ -34,7 +34,7 @@ export const itemActions = createActions((world) => {
 
     /** Takes every item away, and hides an upgrade for the next time. */
     reset: () => {
-      world.query(IsPickable).destroyAll();
+      world.query(IsPickable).destroy("all");
       hideUpgrade();
     },
 

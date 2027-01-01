@@ -26,7 +26,7 @@ export const wreckActions = createActions((world) => ({
 
   /** Puts the last lost pod where it lies, if there is one that the player hasn't woken up yet. */
   reset: () => {
-    world.query(Wreck).destroyAll();
+    world.query(Wreck).destroy("all");
     const { wreck } = useRecordStore.getState();
     if (!wreck) return;
     const [x, ground, z] = wreck.position;

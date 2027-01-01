@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import type { Object3D } from "three";
-import { InspectorBase, type Material, type Mesh, type WebGPURenderer } from "three/webgpu";
+import { InspectorBase, type ComputeNode, type Material, type Mesh, type WebGPURenderer } from "three/webgpu";
 import { useStatusStore } from "../../stores/statusStore";
 import { upgradeActions } from "../../upgrades/actions";
 import { waveActions } from "../../waves/actions";
@@ -24,10 +24,26 @@ class PassTimer extends InspectorBase {
   beginRender(_uid: string, scene: Object3D) {
     const name = scene.name || ((scene as Mesh).material as Material | undefined)?.name || scene.type;
     // Passes of one effect go together, like "Bloom / High Pass" and "Bloom / Composite"
-    this.passes.push({ name: name.split(" / ")[0], timer: this.getRenderer().backend.beginTimer(), inner: [] });
+    this.beginPass(name.split(" / ")[0]);
   }
 
   finishRender() {
+    this.finishPass();
+  }
+
+  beginCompute(_uid: string, { name }: ComputeNode) {
+    this.beginPass(name);
+  }
+
+  finishCompute() {
+    this.finishPass();
+  }
+
+  private beginPass(name: string) {
+    this.passes.push({ name, timer: this.getRenderer().backend.beginTimer(), inner: [] });
+  }
+
+  private finishPass() {
     const { name, timer, inner } = this.passes.pop()!;
     const span = this.getRenderer().backend.endTimer(timer);
     this.passes.at(-1)?.inner.push(span);

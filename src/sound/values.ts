@@ -1,4 +1,4 @@
-import { createQuery, Not, type World } from "koota";
+import { Not, query, type World } from "koota";
 import { Boss } from "../boss/traits";
 import { Destroyed } from "../combat/traits";
 import { IsEnemy, Landing } from "../enemies/traits";
@@ -6,8 +6,8 @@ import { Time } from "../time/traits";
 import { isTowerLost } from "../tower/values";
 import { Wave } from "../waves/traits";
 
-const bosses = createQuery(Boss);
-const alive = createQuery(IsEnemy, Not(Destroyed));
+const bosses = query(Boss);
+const alive = query(IsEnemy, Not(Destroyed));
 
 /** The music from the first enemy of a wave to the last one. The boss has its own, once it has landed. */
 export function getMusic(world: World): "battle" | "boss" | null {

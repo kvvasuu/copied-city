@@ -1,4 +1,4 @@
-import { createQuery, Global, Not, Or, R, Self, system } from "koota";
+import { Global, Not, Or, query, R, Self, system } from "koota";
 import { lerp, remapClamp, smoothstep } from "math";
 import { easing } from "math/time";
 import { combatActions } from "../combat/actions";
@@ -24,7 +24,7 @@ import {
 import { damages, enemyShots } from "./shots";
 import { IsDrone, IsHeavy, IsRunner, Landing, Shooter } from "./traits";
 
-const falling = createQuery(Position, Shards, R(Landing, Global(Time)), Or(IsRunner, IsHeavy), Not(Destroyed), Self);
+const falling = query(Position, Shards, R(Landing, Global(Time)), Or(IsRunner, IsHeavy), Not(Destroyed), Self);
 
 /** Runners and heavy ones fall straight down and get stuck in the ground with their front. Then they rise. */
 export const landOnGround = system((world) => {
@@ -44,7 +44,7 @@ export const landOnGround = system((world) => {
 /** How far up a drone comes from, in meters. */
 const SKY = FALL_SPEED * FALL_TIME;
 
-const arriving = createQuery(Position, R(Landing, Global(Time)), IsDrone, Not(Destroyed), Self);
+const arriving = query(Position, R(Landing, Global(Time)), IsDrone, Not(Destroyed), Self);
 
 /** Drones come down fast and slow down over their place. They start to shoot a moment after that. */
 export const landDrones = system((world) => {
@@ -54,7 +54,7 @@ export const landDrones = system((world) => {
   });
 });
 
-const flying = createQuery(R(Position, Velocity, Global(Time)), IsRunner, Not(Landing), Not(Destroyed), Self);
+const flying = query(R(Position, Velocity, Global(Time)), IsRunner, Not(Landing), Not(Destroyed), Self);
 
 /** Runners that get to the tower blow up there. */
 export const moveRunners = system((world) => {
@@ -65,7 +65,7 @@ export const moveRunners = system((world) => {
   });
 });
 
-const armed = createQuery(R(Shards, Shooter, Global(Time)), Not(Landing), Not(Staggered), Not(Destroyed), Self);
+const armed = query(R(Shards, Shooter, Global(Time)), Not(Landing), Not(Staggered), Not(Destroyed), Self);
 
 export const fireShooters = system((world) => {
   if (isTowerLost(world)) return;
@@ -84,8 +84,8 @@ export const landEnemyShots = system((world) => {
   }
 });
 
-const runners = createQuery(R(Position), IsRunner, Not(Destroyed), Self);
-const heavies = createQuery(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
+const runners = query(R(Position), IsRunner, Not(Destroyed), Self);
+const heavies = query(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
 
 /**
  * Runners that touch the player blow up there, also the ones that fall or rest. The tower loses nothing then. Off heavy

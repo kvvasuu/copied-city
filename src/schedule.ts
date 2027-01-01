@@ -1,6 +1,7 @@
 import type { World } from "koota";
 import { callRunners, closeBossArmor, endBoss, landBoss, moveBoss } from "./boss/systems";
 import { moveStaggered, ramTargets, spreadBlasts, sway, touchSolids, updateDestroyed } from "./combat/systems";
+import { leaveDebris } from "./debris/systems";
 import { endRun } from "./defeat/systems";
 import { fireShooters, landDrones, landEnemyShots, landOnGround, moveRunners, touchPlayer } from "./enemies/systems";
 import { guidePlayer } from "./guide/systems";
@@ -38,6 +39,7 @@ const schedule = [
   endWave,
   endRun,
   celebrate,
+  leaveDebris,
   updateDestroyed,
   recoverEnergy,
   updateTraining,

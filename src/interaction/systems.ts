@@ -1,5 +1,5 @@
 import type { Obstacles } from "@pmndrs/klipp";
-import { createQuery, system, type Entity, type World } from "koota";
+import { query, system, type Entity, type World } from "koota";
 import { vec3 } from "math";
 import { moveTag } from "../ecs/moveTag";
 import { Position } from "../ecs/traits";
@@ -8,7 +8,7 @@ import { useCameraStore } from "../stores/cameraStore";
 import { useStatusStore } from "../stores/statusStore";
 import { Interactable, IsFocused } from "./traits";
 
-const interactables = createQuery(Interactable, Position);
+const interactables = query(Interactable, Position);
 
 const from = vec3.create();
 const to = vec3.create();

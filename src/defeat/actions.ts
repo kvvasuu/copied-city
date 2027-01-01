@@ -2,6 +2,8 @@ import { createActions } from "koota";
 import { lerp, type Vec3 } from "math";
 import { Vector3 } from "three";
 import { combatActions } from "../combat/actions";
+import { throwDebris } from "../debris/bursts";
+import { PUSH, REACH, SPEED, TOWER_PIECES } from "../debris/config";
 import { Position } from "../ecs/traits";
 import { kickUpDust } from "../effects/dust";
 import { enemyActions } from "../enemies/actions";
@@ -10,6 +12,9 @@ import { characterStatus } from "../player/characterStatus";
 import { playSound } from "../sound/sounds";
 import { getTower } from "../tower/values";
 import { BLASTS, SWEEP_SPEED, THROW_LIFT, THROW_RADIUS, THROW_SPEED } from "./config";
+
+/** Of the part of the tower that debris comes from, in meters. */
+const TOWER_HEIGHT = 8;
 
 const away = new Vector3();
 
@@ -42,6 +47,16 @@ export const defeatActions = createActions((world) => {
       playSound("collapse", tower);
       combatActions(world).blast(tower, 2, 1.3);
       combatActions(world).blast(tower, 5.5, 0.8);
+      throwDebris({
+        origin: tower.clone().setY(TOWER_HEIGHT / 2),
+        spread: new Vector3(1.2, TOWER_HEIGHT / 2, 1.2),
+        velocity: new Vector3(),
+        amount: TOWER_PIECES,
+        speed: SPEED.tower,
+        reach: REACH.tower,
+        push: PUSH.burst,
+        isLight: true,
+      });
       raiseDust(tower, [0, 0.3, 0], 6, 2.6);
       raiseDust(tower, [0, 3, 0], 3.5, 2);
       combatActions(world).shake(tower, 3, 1);

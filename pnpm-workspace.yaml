@@ -20,7 +20,7 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/utils@8.76.0'
   - '@typescript-eslint/visitor-keys@8.76.0'
   - typescript-eslint@8.76.0
-  - koota@0.7.0-canary.1813f71 || 0.7.0-canary.3f6b968 || 0.7.0-canary.6a7de31 || 0.7.0-canary.d2f4716 || 0.7.0-canary.d675f02 || 0.7.0-canary.eac1820 || 0.7.0-canary.f044e54
+  - koota@0.7.0-canary.1813f71 || 0.7.0-canary.3f6b968 || 0.7.0-canary.6a7de31 || 0.7.0-canary.a301826 || 0.7.0-canary.d2f4716 || 0.7.0-canary.d675f02 || 0.7.0-canary.eac1820 || 0.7.0-canary.f044e54
   - '@pmndrs/glyph@0.2.0-canary-068695ce-20261219 || 0.2.0-canary-5f54b399-20261223 || 0.2.0-canary-68e6eec1-20261215'
   - three@0.188.0
   - math@0.2.0

@@ -1,4 +1,4 @@
-import { createQuery, Not, R, Self, system, type Entity, type TraitRecord, type World } from "koota";
+import { Not, query, R, Self, system, type Entity, type TraitRecord, type World } from "koota";
 import { vec3 } from "math";
 import { spring, spring3 } from "math/time";
 import { Vector3, type Camera } from "three";
@@ -46,7 +46,7 @@ const from = vec3.create();
 const goal = vec3.create();
 
 /** Shots bounce off armor, and nothing hits what is still coming down. */
-const targets = createQuery(R(Position, Lockable), IsEnemy, Not(Armored), Not(Landing), Not(Destroyed), Self);
+const targets = query(R(Position, Lockable), IsEnemy, Not(Armored), Not(Landing), Not(Destroyed), Self);
 
 /** What the player has locked on, or else the nearest one to the tower, if it is in sight from `origin`. */
 function findTarget(world: World, origin: Vector3): Entity | undefined {

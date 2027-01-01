@@ -1,4 +1,4 @@
-import { createQuery, Global, Not, R, Self, system } from "koota";
+import { Global, Not, query, R, Self, system } from "koota";
 import { Vector3 } from "three";
 import { Position, Velocity } from "../ecs/traits";
 import { characterStatus, distanceToPlayer } from "../player/characterStatus";
@@ -17,7 +17,7 @@ import {
 import { findTouch } from "./solids";
 import { Armored, Destroyed, Hittable, Shards, Solid, Staggered, Sturdy, Sway } from "./traits";
 
-const swaying = createQuery(R(Sway, Position, Velocity, Global(Time)));
+const swaying = query(R(Sway, Position, Velocity, Global(Time)));
 
 export const sway = system((world) => {
   world.query(swaying).each(({ middle, way, since }, position, velocity, { elapsed }) => {
@@ -27,7 +27,7 @@ export const sway = system((world) => {
   });
 });
 
-const staggered = createQuery(R(Position, Velocity, Staggered, Global(Time)), Not(Destroyed), Self);
+const staggered = query(R(Position, Velocity, Staggered, Global(Time)), Not(Destroyed), Self);
 
 /** Pushes back what a ram or a blast has taken the armor from, slower and slower. */
 export const moveStaggered = system((world) => {
@@ -38,7 +38,7 @@ export const moveStaggered = system((world) => {
   });
 });
 
-const solids = createQuery(R(Position, Shards, Solid), Not(Destroyed));
+const solids = query(R(Position, Shards, Solid), Not(Destroyed));
 
 /** The player bounces off what is solid, also without its armor. */
 export const touchSolids = system((world) => {
@@ -49,7 +49,7 @@ export const touchSolids = system((world) => {
   });
 });
 
-const rammable = createQuery(R(Position, Lockable, Shards), Hittable, Self);
+const rammable = query(R(Position, Lockable, Shards), Hittable, Self);
 
 /** A dash destroys what is in its way. */
 export const ramTargets = system((world) => {
@@ -64,8 +64,8 @@ export const ramTargets = system((world) => {
   });
 });
 
-const blasts = createQuery(R(Position, Destroyed, Global(Time)));
-const breakable = createQuery(R(Position), Hittable, Not(Sturdy), Self);
+const blasts = query(R(Position, Destroyed, Global(Time)));
+const breakable = query(R(Position), Hittable, Not(Sturdy), Self);
 const push = new Vector3();
 
 /** What blows up with a `reach` destroys the others around it, the closest first. Armor saves them once. */
@@ -83,7 +83,7 @@ export const spreadBlasts = system((world) => {
   });
 });
 
-const destroyed = createQuery(R(Position, Velocity, Destroyed, Global(Time)), Self);
+const destroyed = query(R(Position, Velocity, Destroyed, Global(Time)), Self);
 
 /** Moves what falls apart, and takes it out of the world after that. */
 export const updateDestroyed = system((world) => {

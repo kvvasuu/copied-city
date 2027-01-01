@@ -25,11 +25,13 @@ const MODEL = `${import.meta.env.BASE_URL}models/copied-city.glb`;
 
 useGLTF.preload(MODEL, GLTF_OPTIONS);
 
+export const useCity = () => useBakedGLTF<GLTFResult>(MODEL);
+
 /** The simpler, hidden shape of the city that the player can't go through. */
 export const cityCollider = createRef<Mesh>();
 
 export default function CopiedCity(props: JSX.IntrinsicElements["group"]) {
-  const { nodes, materials } = useBakedGLTF<GLTFResult>(MODEL);
+  const { nodes, materials } = useCity();
 
   return (
     <group {...props} dispose={null}>
@@ -43,7 +45,7 @@ export default function CopiedCity(props: JSX.IntrinsicElements["group"]) {
 }
 
 export function Ground() {
-  const { nodes, materials } = useBakedGLTF<GLTFResult>(MODEL);
+  const { nodes, materials } = useCity();
 
   return <mesh geometry={nodes.Ground.geometry} material={materials.ground} receiveShadow dispose={null} />;
 }

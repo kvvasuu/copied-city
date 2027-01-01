@@ -1,4 +1,4 @@
-import { createAdded, createQuery, Not, R, system } from "koota";
+import { createAdded, Not, query, R, system } from "koota";
 import { random } from "math/random";
 import { bossActions } from "../boss/actions";
 import { Boss } from "../boss/traits";
@@ -20,7 +20,7 @@ import { drawFormation } from "./formations";
 import { avoidHeavies, findPlace, findStart, isHidden, isNear } from "./places";
 import { Wave } from "./traits";
 
-const alive = createQuery(IsEnemy, Not(Destroyed));
+const alive = query(IsEnemy, Not(Destroyed));
 
 /** How many of the `count` still to come are in the next of the `groups`. By chance, but all until the last one. */
 const drawShare = (count: number, groups: number) => Math.floor(count / groups + Math.random());
@@ -76,7 +76,7 @@ export const spawnEnemies = system((world) => {
 });
 
 const Added = createAdded();
-const justDestroyed = createQuery(R(Health), IsEnemy, Not(Boss), Added(Destroyed));
+const justDestroyed = query(R(Health), IsEnemy, Not(Boss), Added(Destroyed));
 
 /** Slows the time down as the player destroys the last enemy of a wave. One that blows up still has some life. */
 export const slowLastKill = system((world) => {

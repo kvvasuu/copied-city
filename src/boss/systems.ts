@@ -1,4 +1,4 @@
-import { createAdded, createQuery, Global, Not, R, Self, system } from "koota";
+import { createAdded, Global, Not, query, R, Self, system } from "koota";
 import { remapClamp } from "math";
 import { spring } from "math/time";
 import { Armored, Destroyed, Health, Shards, Staggered } from "../combat/traits";
@@ -16,7 +16,7 @@ import { way, WAY_LENGTH } from "./way";
 
 const [towerX, , towerZ] = TOWER_POSITION;
 
-const landing = createQuery(Position, R(Boss, Landing, Global(Time)), Not(Destroyed), Self);
+const landing = query(Position, R(Boss, Landing, Global(Time)), Not(Destroyed), Self);
 
 /** Falls behind the force field, and stands there until the camera has shown it. */
 export const landBoss = system((world) => {
@@ -29,7 +29,7 @@ export const landBoss = system((world) => {
   });
 });
 
-const driving = createQuery(Boss, Shards, Position, R(Velocity, Global(Time)), Not(Landing), Not(Destroyed), Self);
+const driving = query(Boss, Shards, Position, R(Velocity, Global(Time)), Not(Landing), Not(Destroyed), Self);
 
 /** Goes to the tower and then around it, also backwards. It stands still while its armor is open. */
 export const moveBoss = system((world) => {
@@ -54,7 +54,7 @@ export const moveBoss = system((world) => {
   });
 });
 
-const open = createQuery(R(Boss, Health), Not(Armored), Not(Destroyed), Self);
+const open = query(R(Boss, Health), Not(Armored), Not(Destroyed), Self);
 
 /** Closes its armor after a while, or at once when it has lost what it can in this round. */
 export const closeBossArmor = system((world) => {
@@ -64,7 +64,7 @@ export const closeBossArmor = system((world) => {
   });
 });
 
-const calling = createQuery(Boss, R(Global(Time), Armored), Not(Landing), Not(Destroyed));
+const calling = query(Boss, R(Global(Time), Armored), Not(Landing), Not(Destroyed));
 
 /** Lets it call a group of runners from time to time, once it's on its circle and not while its armor is open. */
 export const callRunners = system((world) => {
@@ -76,7 +76,7 @@ export const callRunners = system((world) => {
 });
 
 const Added = createAdded();
-const fallen = createQuery(Boss, Added(Destroyed));
+const fallen = query(Boss, Added(Destroyed));
 
 /** Blows it up once it has lost the last of its life. Not when it goes down with the tower. */
 export const endBoss = system((world) => {

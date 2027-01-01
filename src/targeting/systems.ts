@@ -1,5 +1,5 @@
 import type { Obstacles } from "@pmndrs/klipp";
-import { createQuery, system, type Entity, type World } from "koota";
+import { query, system, type Entity, type World } from "koota";
 import { degreesToRadians, vec2, vec3 } from "math";
 import { Vector3, type Camera } from "three";
 import { IS_TOUCH } from "../device";
@@ -20,7 +20,7 @@ const MIN_ALIGNMENT = Math.cos(degreesToRadians(40));
 /** With fingers the pod shoots at it on its own. So it stays with one until another is this much closer to there. */
 const STICKINESS = IS_TOUCH ? 0.03 : 0;
 
-const lockables = createQuery(Lockable, Position);
+const lockables = query(Lockable, Position);
 
 const direction = new Vector3();
 const ahead = vec3.create();
