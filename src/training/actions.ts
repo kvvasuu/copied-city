@@ -46,7 +46,7 @@ export const trainingActions = createActions((world) => {
   return {
     /** Puts everything where the game starts. */
     reset: () => {
-      world.query(IsDummy).destroyAll();
+      world.query(IsDummy).destroy("all");
       if (!world.queryFirst(IsTerminal)) world.spawn(IsTerminal, Position(new Vector3(...TERMINAL_POSITION)));
       end();
     },

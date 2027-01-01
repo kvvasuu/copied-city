@@ -75,7 +75,7 @@ export const enemyActions = createActions((world) => {
 
     /** Takes every enemy away, and what they have shot. */
     clear: () => {
-      world.query(IsEnemy).destroyAll();
+      world.query(IsEnemy).destroy("all");
       clearShots(enemyShots);
     },
 

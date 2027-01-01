@@ -1,8 +1,8 @@
-import { createQuery, type World } from "koota";
+import { query, type World } from "koota";
 import { Health } from "../combat/traits";
 import { IsTower } from "./traits";
 
-const towers = createQuery(IsTower);
+const towers = query(IsTower);
 
 export const getTower = (world: World) => world.queryFirst(towers)!;
 

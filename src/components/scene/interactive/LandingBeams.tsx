@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { createQuery, Not, R, type TraitRecord } from "koota";
+import { Not, query, R, type TraitRecord } from "koota";
 import { useRef } from "react";
 import { CylinderGeometry, InstancedBufferAttribute, type Mesh, type Vector3Like } from "three";
 import { color, instancedDynamicBufferAttribute, positionGeometry, select, smoothstep, vec3 } from "three/tsl";
@@ -60,7 +60,7 @@ function createBeamMaterial() {
 
 const material = createBeamMaterial();
 
-const query = createQuery(R(Position, Landing, Shards), Not(HasModel));
+const landing = query(R(Position, Landing, Shards), Not(HasModel));
 let count = 0;
 
 function write({ x, y, z }: Vector3Like, { at }: TraitRecord<typeof Landing>, { height }: TraitRecord<typeof Shards>) {
@@ -77,7 +77,7 @@ export default function LandingBeams() {
   useFrame(() => {
     if (!mesh.current) return;
     count = 0;
-    world.query(query).each(write);
+    world.query(landing).each(write);
     mesh.current.visible = count > 0;
     if (count === 0) return;
     for (let i = count; i < COUNT; i++) landings.setZ(i, -NEVER);

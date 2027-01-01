@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { createQuery, Not } from "koota";
+import { Not, query } from "koota";
 import { clamp } from "math";
 import { useEffect } from "react";
 import { WAY_SPEED } from "../../boss/config";
@@ -17,7 +17,7 @@ import { getSpeed } from "../../time/values";
 import { world } from "../../world";
 import useImpact from "../player/useImpact";
 
-const driving = createQuery(Boss, Not(Landing), Not(Destroyed));
+const driving = query(Boss, Not(Landing), Not(Destroyed));
 
 /** The engine of the tank is louder and higher the faster it goes. */
 function updateEngine() {

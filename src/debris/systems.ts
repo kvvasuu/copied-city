@@ -1,4 +1,4 @@
-import { createAdded, createQuery, R, system } from "koota";
+import { createAdded, query, R, system } from "koota";
 import { Vector3 } from "three";
 import { Destroyed, Shards } from "../combat/traits";
 import { Position, Velocity } from "../ecs/traits";
@@ -6,7 +6,7 @@ import { throwDebris } from "./bursts";
 import { PIECES, REACH, SPEED } from "./config";
 
 const Added = createAdded();
-const justDestroyed = createQuery(R(Position, Velocity, Shards, Destroyed), Added(Destroyed));
+const justDestroyed = query(R(Position, Velocity, Shards, Destroyed), Added(Destroyed));
 
 /** What falls apart leaves pieces that stay on the ground. */
 export const leaveDebris = system((world) => {

@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { createQuery, Not, R, type TraitRecord } from "koota";
+import { Not, query, R, type TraitRecord } from "koota";
 import { useRef } from "react";
 import { BufferGeometry, Float32BufferAttribute, InstancedBufferAttribute, type Mesh, type Vector3Like } from "three";
 import {
@@ -195,9 +195,9 @@ function createMaterial() {
 const geometry = createPieces();
 const material = createMaterial();
 
-const wholeOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed), Not(HasModel));
-const armoredOnes = createQuery(R(Position, ShardsTrait, Armored), Not(Destroyed), Not(HasModel));
-const brokenOnes = createQuery(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed), Not(HasModel));
+const wholeOnes = query(R(Position, ShardsTrait, LastHit, LostPieces), Not(Destroyed), Not(HasModel));
+const armoredOnes = query(R(Position, ShardsTrait, Armored), Not(Destroyed), Not(HasModel));
+const brokenOnes = query(R(Position, ShardsTrait, LastHit, LostPieces, Destroyed), Not(HasModel));
 const neverHit = { time: -NEVER };
 const nothingLost = { at: [NEVER, NEVER, NEVER, NEVER] };
 const notDestroyed = { start: NEVER, blast: 0 };

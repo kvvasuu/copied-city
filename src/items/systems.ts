@@ -1,4 +1,4 @@
-import { createQuery, Global, Not, R, Self, system, type World } from "koota";
+import { Global, Not, query, R, Self, system, type World } from "koota";
 import { Health } from "../combat/traits";
 import { Position } from "../ecs/traits";
 import { characterStatus } from "../player/characterStatus";
@@ -25,7 +25,7 @@ function needsDrops(world: World) {
   return value > 0 && value < max;
 }
 
-const drops = createQuery(R(Position), IsDrop, Not(PickedUp), Self);
+const drops = query(R(Position), IsDrop, Not(PickedUp), Self);
 
 /** Picks up the drops around the player, if the tower needs them. */
 export const collectDrops = system((world) => {
@@ -37,7 +37,7 @@ export const collectDrops = system((world) => {
   });
 });
 
-const expiring = createQuery(R(Expires, Global(Time)), Not(PickedUp), Self);
+const expiring = query(R(Expires, Global(Time)), Not(PickedUp), Self);
 
 /** Takes the drops out of the world that the player has left for too long. */
 export const removeExpired = system((world) => {
@@ -46,7 +46,7 @@ export const removeExpired = system((world) => {
   });
 });
 
-const pickedUpItems = createQuery(R(PickedUp, Global(Time)), Self);
+const pickedUpItems = query(R(PickedUp, Global(Time)), Self);
 
 /**
  * Takes the items that have disappeared out of the world. After an upgrade the player chooses what it makes better, and the

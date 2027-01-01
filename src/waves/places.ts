@@ -1,4 +1,4 @@
-import { createQuery, Not, R, type World } from "koota";
+import { Not, query, R, type World } from "koota";
 import { deltaAngle, lerp, vec3 } from "math";
 import { random } from "math/random";
 import { Destroyed, Staggered } from "../combat/traits";
@@ -10,7 +10,7 @@ import { shotObstacles } from "../shooting/obstacles";
 import { FIELD_Z, TOWER_POSITION } from "../tower/config";
 import { FIELD_ROOM, HEAVY_ROOM, HIDDEN_TURN, SPAWN_DISTANCE } from "./config";
 
-const heavies = createQuery(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
+const heavies = query(R(Position), IsHeavy, Not(Staggered), Not(Destroyed));
 
 const [towerX, , towerZ] = TOWER_POSITION;
 const outwards = vec3.create();

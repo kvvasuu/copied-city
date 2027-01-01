@@ -1,5 +1,5 @@
 import type { Obstacles } from "@pmndrs/klipp";
-import { createQuery, system, type Entity, type World } from "koota";
+import { query, system, type Entity, type World } from "koota";
 import { degreesToRadians, vec2, vec3 } from "math";
 import { Vector3, type Camera } from "three";
 import { moveTag } from "../ecs/moveTag";
@@ -17,7 +17,7 @@ const RELEASE_DISTANCE = 30;
 /** How far from the middle of the screen a target can be. */
 const MIN_ALIGNMENT = Math.cos(degreesToRadians(40));
 
-const lockables = createQuery(Lockable, Position);
+const lockables = query(Lockable, Position);
 
 const direction = new Vector3();
 const ahead = vec3.create();

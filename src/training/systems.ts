@@ -1,4 +1,4 @@
-import { createQuery, Not, R, Self, system, type World } from "koota";
+import { Not, query, R, Self, system, type World } from "koota";
 import { vec3 } from "math";
 import { combatActions } from "../combat/actions";
 import { Armored, Destroyed } from "../combat/traits";
@@ -31,7 +31,7 @@ const isLearned: Record<Lesson, (world: World, since: number) => boolean> = {
   dash: (world) => !world.queryFirst(IsDummy, Armored),
 };
 
-const solids = createQuery(R(Position, Lockable), IsDummy, Not(Destroyed), Self);
+const solids = query(R(Position, Lockable), IsDummy, Not(Destroyed), Self);
 
 /** The player bounces off the dummies, like off the heavy enemies. */
 export const touchDummies = system((world) => {
