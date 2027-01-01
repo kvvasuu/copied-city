@@ -3,7 +3,7 @@
 /**
  * What something with a radius of half a meter leaves. A runner is smaller and leaves 15, a heavy one with its armor 95.
  */
-export const PIECES = 24;
+export const PIECES = 12;
 /** What the tower leaves as it falls apart. */
 export const TOWER_PIECES = 600;
 /** How many can lie around. After that the oldest ones shrink and make room for new ones. */
@@ -19,7 +19,7 @@ export const REACH = { shot: 1.5, blast: 3.5, tower: 8 };
 export const PUSH = 7;
 /** How far from the pod a dash kicks pieces away, in meters, and how hard. */
 export const KICK_REACH = 1.3;
-export const KICK = 9;
+export const KICK = 15;
 
 // How they move. It looks right like this, so there is less to tune
 
